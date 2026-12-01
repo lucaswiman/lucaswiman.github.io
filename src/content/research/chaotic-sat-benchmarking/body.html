@@ -3,7 +3,7 @@
 <ul>
 <li><a href="#why-single-run-sat-benchmarks-lie" id="toc-why-single-run-sat-benchmarks-lie">Why Single-Run SAT Benchmarks Lie</a></li>
 <li><a href="#experimental-setup-and-verification-protocol" id="toc-experimental-setup-and-verification-protocol">Experimental Setup and Verification Protocol</a></li>
-<li><a href="#hardware-hygiene-p-cores-e-cores-smt-and-randomized-dispatch" id="toc-hardware-hygiene-p-cores-e-cores-smt-and-randomized-dispatch">Hardware Hygiene: P-Cores, E-Cores, SMT, and Randomized Dispatch</a></li>
+<li><a href="#hardware-hygiene-core-class-contention-e-core-spillover-and-randomized-dispatch" id="toc-hardware-hygiene-core-class-contention-e-core-spillover-and-randomized-dispatch">Hardware Hygiene: Core-Class Contention, E-Core Spillover, and Randomized Dispatch</a></li>
 <li><a href="#perturbation-taxonomy-and-the-cadical-variable-renumbering-trap" id="toc-perturbation-taxonomy-and-the-cadical-variable-renumbering-trap">Perturbation Taxonomy — and the CaDiCaL Variable-Renumbering Trap</a></li>
 <li><a href="#hierarchical-bayesian-modeling-and-stress-testing-its-assumptions" id="toc-hierarchical-bayesian-modeling-and-stress-testing-its-assumptions">Hierarchical Bayesian Modeling — and Stress-Testing Its Assumptions</a></li>
 <li><a href="#hard-instances-and-right-censoring-stress-testing-survival-models-against-300-second-ground-truth" id="toc-hard-instances-and-right-censoring-stress-testing-survival-models-against-300-second-ground-truth">Hard Instances and Right-Censoring: Stress-Testing Survival Models Against 300-Second Ground Truth</a></li>
@@ -14,6 +14,7 @@
 </nav>
 <section id="why-single-run-sat-benchmarks-lie" class="level2">
 <h2>Why Single-Run SAT Benchmarks Lie</h2>
+<p><em>This report was written up by Gemini Neon and GPT Astra.</em></p>
 <p>Modern Conflict-Driven Clause Learning (CDCL) SAT solvers <span class="citation" data-cites="marquessilva1999grasp moskewicz2001chaff audemard2009glucose">(Marques-Silva and Sakallah 1999; Moskewicz et al. 2001; Audemard and Simon 2009)</span> are deterministic programs that behave like chaotic dynamical systems. A single flipped tie-break in the variable decision queue, a different initial phase, or a clause arriving one slot earlier in a watched-literal list changes which conflict is hit first; that conflict produces a different learnt clause, which perturbs VSIDS/VMTF activity scores, restart EMA windows, and inprocessing triggers. Within milliseconds, two runs of the <em>same</em> solver on two logically identical encodings of the <em>same</em> Boolean formula diverge onto completely unrelated search trajectories.</p>
 <p>This phenomenon — classically linked to heavy-tailed search distributions <span class="citation" data-cites="gomes1998boosting gomes2000heavy">(Gomes, Selman, and Kautz 1998; Gomes et al. 2000)</span> — makes empirical SAT research treacherous. Consider two examples from the data we collect below on SAT Competition 2022–2025 benchmarks:</p>
 <ul>
@@ -22,9 +23,9 @@
 <li>On the harder satisfiable argumentation formula <code>arg_sat_975</code> at a 300-second timeout, <strong>Kissat 4.0.4</strong> finishes one isomorphism in <strong>4.94 s</strong> and times out past <strong>300.0 s</strong> on two others (<strong>&gt;60×</strong>).</li>
 </ul>
 <p>When a single solver’s runtime varies by one to two orders of magnitude across equivalent inputs, the standard practice of running each benchmark once on its canonical DIMACS file and comparing PAR-2 totals <span class="citation" data-cites="froleyks2021satcomp">(Froleyks et al. 2021)</span> turns small algorithmic evaluations into a coin flip. In our empirical A/A null test below — pitting <strong>Kissat 4.0.4 against an identical copy of Kissat 4.0.4</strong> across 16 competition benchmarks — a single-replicate benchmark produces an apparent geometric-mean speedup or slowdown exceeding <strong>10%</strong> in <strong>64.9%</strong> of trials, and exceeding <strong>20%</strong> in <strong>35.4%</strong> of trials (95th percentile apparent swing: <strong>1.52×</strong>).</p>
-<p>This report uses <strong>1,952 controlled, P-core-pinned single-core runs</strong> of two flagship open-source CDCL solvers — <strong>Kissat 4.0.4</strong> and <strong>CaDiCaL 3.1.0</strong> — across <strong>32 SAT Competition 2022–2025 instances</strong> to answer four concrete questions:</p>
+<p>This report uses <strong>2,536 controlled single-core runs</strong> (<code>1,832</code> P-core-pinned perturbation runs plus <code>704</code> hardware-hygiene and contention runs) of two flagship open-source CDCL solvers — <strong>Kissat 4.0.4</strong> and <strong>CaDiCaL 3.1.0</strong> — across <strong>32 SAT Competition 2022–2025 instances</strong> to answer four concrete questions:</p>
 <ol type="1">
-<li><strong>Hardware hygiene:</strong> How much systematic distortion comes from hybrid P/E-core scheduling, SMT hyperthreading, and parallel cache/memory contention — even when conflict counts are bit-for-bit identical?</li>
+<li><strong>Hardware hygiene:</strong> When you run <span class="math inline">\(N\)</span> identical copies of the <em>same</em> solver with the <em>same</em> seed on the <em>same</em> instance under varying levels of concurrency, how badly does unpinned hybrid P/E-core scheduling fracture the runtime distribution — even when every copy executes bit-for-bit identical conflict counts?</li>
 <li><strong>Perturbation taxonomy:</strong> How much trajectory variance is induced by internal PRNG seeding, variable renumbering, clause/literal shuffling, polarity flipping, and strictly logically equivalent clause rewrites? Do Kissat and CaDiCaL react the same way? <em>(Spoiler: CaDiCaL 3.1.0 is completely invariant to pure variable renumbering — a silent trap for multi-seed harnesses.)</em></li>
 <li><strong>Bayesian modeling and its assumptions:</strong> How well do hierarchical log-runtime models hold up when we empirically test log-normality, homoscedasticity, and cross-solver seed pairing on <span class="math inline">\(N = 40\)</span> replicate distributions?</li>
 <li><strong>Hard instances and right-censoring:</strong> When runtimes hit timeouts, how do complete-case filtering, PAR-2, right-censored hierarchical Log-Normal survival models, and right-censored Student-<span class="math inline">\(t\)</span> survival models compare — and where does parametric censoring extrapolation itself break down against real 300-second ground truth?</li>
@@ -95,10 +96,10 @@
 <tr>
 <td><strong>D. Hardware Hygiene</strong></td>
 <td>3 UNSAT (<code>col5_100</code>, <code>belpyramid_u</code>, <code>vliw_9bp</code>)</td>
-<td>Canonical <code>orig</code> across 5 core-pinning / contention regimes</td>
-<td style="text-align: right;">60 s</td>
-<td style="text-align: right;">120</td>
-<td>Measure P-core vs. E-core vs. SMT vs. 8-way contention</td>
+<td>Same-solver contention sweep <span class="math inline">\(N \in \{1..24\}\)</span> (<code>584</code> runs) + 5-regime SMT/pinning (<code>120</code> runs)</td>
+<td style="text-align: right;">60–90 s</td>
+<td style="text-align: right;">704</td>
+<td>Measure unpinned P/E-core spillover variance vs. homogeneous pinning &amp; SMT</td>
 </tr>
 </tbody>
 </table>
@@ -118,105 +119,201 @@
 <hr />
 </section>
 </section>
-<section id="hardware-hygiene-p-cores-e-cores-smt-and-randomized-dispatch" class="level2">
-<h2>Hardware Hygiene: P-Cores, E-Cores, SMT, and Randomized Dispatch</h2>
-<p>Before modeling algorithmic variance, we must eliminate <em>measurement</em> variance. Modern desktop and workstation CPUs (Intel 12th–15th generation hybrid architectures, Apple Silicon performance/efficiency clusters, and heterogeneous ARM servers) contain asymmetric cores whose single-thread throughput differs dramatically, and run multiple single-core jobs concurrently over shared L3 caches, DRAM controllers, and thermal/turbo power envelopes.</p>
-<p>To isolate pure hardware and scheduling effects from search chaos, Panel D ran the exact same untouched canonical UNSAT formulas (<code>--seed=0</code>) across five pinning regimes on our Intel i7-14700K, asserting <strong>bit-for-bit identical conflict counts</strong> on every single run (<code>col5_100</code>: <code>146,335</code> Kissat / <code>147,452</code> CaDiCaL; <code>belpyramid_u</code>: <code>194,567</code> / <code>109,377</code>; <code>vliw_9bp</code>: <code>206,660</code> / <code>104,150</code>):</p>
+<section id="hardware-hygiene-core-class-contention-e-core-spillover-and-randomized-dispatch" class="level2">
+<h2>Hardware Hygiene: Core-Class Contention, E-Core Spillover, and Randomized Dispatch</h2>
+<p>Before modeling algorithmic variance, we must eliminate <em>measurement</em> variance. Modern desktop and workstation CPUs (Intel 12th–15th generation hybrid architectures, Apple Silicon performance/efficiency clusters, and heterogeneous ARM servers) combine fast performance cores (<strong>P-cores</strong>) with slower efficiency cores (<strong>E-cores</strong>), alongside SMT hyperthreads and shared L3/DRAM bandwidth. In a naive parallel SAT benchmark that leaves CPU affinity unset, <strong>one of the largest hidden sources of runtime variance is simply getting scheduled onto an E-core when P-cores are exhausted</strong> — pitting Solver A on a P-core directly against Solver B (or even an identical copy of Solver A!) on an E-core or SMT sibling.</p>
+<p>To expose this failure mode cleanly without any confounding from search chaos, we ran a <strong>same-solver, same-seed, same-instance contention sweep</strong> on our Intel i7-14700K (8 physical P-cores = 16 P-SMT logical CPUs <code>0–15</code>; 12 E-cores on CPUs <code>16–27</code>). For both <strong>Kissat 4.0.4 on <code>belpyramid_u</code></strong> (<code>194,567</code> exact conflicts) and <strong>CaDiCaL 3.1.0 on <code>vliw_9bp</code></strong> (<code>104,150</code> exact conflicts, memory-bandwidth heavy), we launched <span class="math inline">\(N\)</span> identical concurrent copies (<code>--seed=0</code>, untouched canonical CNF) simultaneously at varying levels of concurrency <span class="math inline">\(N \in \{1, 4, 8, 12, 16, 20, 24\}\)</span> under default unpinned OS scheduling, and compared their runtime distributions directly against homogeneous physical P-core pinning (<span class="math inline">\(N \in \{1, 4, 8\}\)</span>) and homogeneous E-core pinning (<span class="math inline">\(N \in \{1, 4, 8, 12\}\)</span>). Every single run across all <strong>584 executions</strong> was asserted to execute <strong>bit-for-bit identical conflict counts</strong>, while a lightweight sampler polled <code>/proc/&lt;pid&gt;/stat</code> every 25 ms to measure the exact fraction of each run spent on P-cores vs. E-cores:</p>
 <figure>
-<img src="/research/drafts/chaotic-sat-benchmarking/figures/fig6_hardware_hygiene.svg" alt="Hardware-pinning and contention slowdown across five regimes on an Intel i7-14700K with bit-for-bit identical conflict counts." />
-<figcaption aria-hidden="true">Hardware-pinning and contention slowdown across five regimes on an Intel i7-14700K with bit-for-bit identical conflict counts.</figcaption>
+<img src="/research/drafts/chaotic-sat-benchmarking/figures/fig6_hardware_hygiene.svg" alt="Same-solver runtime distributions across concurrency N=1..24 under unpinned vs. P-core/E-core pinning (A–B), linear dependence on measured E-core residency (C), and same-wave A/A false-speedup rates (D), all with bit-for-bit identical conflict counts." />
+<figcaption aria-hidden="true">Same-solver runtime distributions across concurrency N=1..24 under unpinned vs. P-core/E-core pinning (A–B), linear dependence on measured E-core residency (C), and same-wave A/A false-speedup rates (D), all with bit-for-bit identical conflict counts.</figcaption>
 </figure>
-<table style="width:100%;">
+<table>
 <colgroup>
-<col style="width: 10%" />
-<col style="width: 10%" />
-<col style="width: 13%" />
-<col style="width: 13%" />
-<col style="width: 13%" />
-<col style="width: 13%" />
-<col style="width: 13%" />
-<col style="width: 13%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
 </colgroup>
 <thead>
 <tr>
-<th>Instance</th>
-<th>Solver</th>
-<th style="text-align: right;">Conflicts (exact)</th>
-<th style="text-align: right;">Solo P-core (<code>CPU 0</code>)</th>
-<th style="text-align: right;">8× Physical P-cores (<code>0,2..14</code>)</th>
-<th style="text-align: right;">Solo E-core (<code>CPU 16</code>)</th>
-<th style="text-align: right;">2× SMT Siblings (<code>CPUs 0,1</code>)</th>
-<th style="text-align: right;">8× Physical E-cores (<code>16..23</code>)</th>
+<th>Benchmark (exact conflicts)</th>
+<th>Pinning mode</th>
+<th style="text-align: right;">Concurrency <span class="math inline">\(N\)</span> (obs)</th>
+<th style="text-align: right;">Median / solo P</th>
+<th style="text-align: right;">Within-<span class="math inline">\(N\)</span> gSD</th>
+<th style="text-align: right;"><code>max / min</code> spread</th>
+<th style="text-align: right;">Same-wave pairs <span class="math inline">\(&gt;10\%\)</span></th>
+<th style="text-align: right;">Same-wave pairs <span class="math inline">\(&gt;20\%\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(r(\text{E-core \%}, T)\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>col5_100</code></td>
-<td>Kissat</td>
-<td style="text-align: right;">146,335</td>
-<td style="text-align: right;">2.21 s (1.00×)</td>
-<td style="text-align: right;">2.27 s (1.02×)</td>
-<td style="text-align: right;">3.10 s (1.40×)</td>
-<td style="text-align: right;">3.14 s (1.42×)</td>
-<td style="text-align: right;">3.20 s (1.45×)</td>
+<td><strong><code>belpyramid_u</code> (Kissat, 194,567 cf)</strong></td>
+<td>Pinned P-cores (<code>0,2..14</code>)</td>
+<td style="text-align: right;">1 / 4 / 8 (46)</td>
+<td style="text-align: right;">1.00× / 1.00× / 1.06×</td>
+<td style="text-align: right;">1.002–1.009×</td>
+<td style="text-align: right;"><strong>1.01–1.03×</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;">—</td>
 </tr>
 <tr>
-<td><code>col5_100</code></td>
-<td>CaDiCaL</td>
-<td style="text-align: right;">147,452</td>
-<td style="text-align: right;">2.64 s (1.00×)</td>
-<td style="text-align: right;">2.66 s (1.01×)</td>
-<td style="text-align: right;">3.73 s (1.41×)</td>
-<td style="text-align: right;">3.67 s (1.39×)</td>
-<td style="text-align: right;">3.88 s (1.47×)</td>
+<td></td>
+<td>Pinned E-cores (<code>16..27</code>)</td>
+<td style="text-align: right;">1 / 4 / 8 (32)</td>
+<td style="text-align: right;">1.42× / 1.54× / 1.56×</td>
+<td style="text-align: right;">1.001–1.003×</td>
+<td style="text-align: right;"><strong>1.00–1.01×</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;">—</td>
 </tr>
 <tr>
-<td><code>belpyramid_u</code></td>
-<td>Kissat</td>
-<td style="text-align: right;">194,567</td>
-<td style="text-align: right;">4.77 s (1.00×)</td>
-<td style="text-align: right;">4.89 s (1.03×)</td>
-<td style="text-align: right;">6.75 s (1.41×)</td>
-<td style="text-align: right;">6.81 s (1.43×)</td>
-<td style="text-align: right;">7.47 s (1.56×)</td>
+<td></td>
+<td>Pinned E-cores (saturated)</td>
+<td style="text-align: right;">12 (24)</td>
+<td style="text-align: right;">1.60×</td>
+<td style="text-align: right;">1.101×</td>
+<td style="text-align: right;">1.49×</td>
+<td style="text-align: right;">34.8%</td>
+<td style="text-align: right;">20.5%</td>
+<td style="text-align: right;">—</td>
 </tr>
 <tr>
-<td><code>belpyramid_u</code></td>
-<td>CaDiCaL</td>
-<td style="text-align: right;">109,377</td>
-<td style="text-align: right;">2.71 s (1.00×)</td>
-<td style="text-align: right;">2.93 s (1.08×)</td>
-<td style="text-align: right;">3.85 s (1.42×)</td>
-<td style="text-align: right;">3.96 s (1.46×)</td>
-<td style="text-align: right;">4.74 s (1.75×)</td>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">4 (16)</td>
+<td style="text-align: right;">1.28×</td>
+<td style="text-align: right;"><strong>1.140×</strong></td>
+<td style="text-align: right;"><strong>1.45×</strong></td>
+<td style="text-align: right;"><strong>66.7%</strong></td>
+<td style="text-align: right;"><strong>45.8%</strong></td>
+<td style="text-align: right;"><strong>0.997</strong></td>
 </tr>
 <tr>
-<td><code>vliw_9bp</code></td>
-<td>Kissat</td>
-<td style="text-align: right;">206,660</td>
-<td style="text-align: right;">5.99 s (1.00×)</td>
-<td style="text-align: right;">6.25 s (1.04×)</td>
-<td style="text-align: right;">8.75 s (1.46×)</td>
-<td style="text-align: right;">8.87 s (1.48×)</td>
-<td style="text-align: right;">9.92 s (1.66×)</td>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">8 (24)</td>
+<td style="text-align: right;">1.10×</td>
+<td style="text-align: right;"><strong>1.127×</strong></td>
+<td style="text-align: right;"><strong>1.46×</strong></td>
+<td style="text-align: right;"><strong>48.8%</strong></td>
+<td style="text-align: right;"><strong>29.8%</strong></td>
+<td style="text-align: right;"><strong>0.992</strong></td>
 </tr>
 <tr>
-<td><code>vliw_9bp</code></td>
-<td>CaDiCaL</td>
-<td style="text-align: right;">104,150</td>
-<td style="text-align: right;">3.84 s (1.00×)</td>
-<td style="text-align: right;">4.65 s (<strong>1.21×</strong>)</td>
-<td style="text-align: right;">5.60 s (1.46×)</td>
-<td style="text-align: right;">6.02 s (<strong>1.57×</strong>)</td>
-<td style="text-align: right;">7.60 s (<strong>1.98×</strong>)</td>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">12 (24)</td>
+<td style="text-align: right;">1.19×</td>
+<td style="text-align: right;"><strong>1.114×</strong></td>
+<td style="text-align: right;"><strong>1.40×</strong></td>
+<td style="text-align: right;"><strong>60.6%</strong></td>
+<td style="text-align: right;"><strong>25.8%</strong></td>
+<td style="text-align: right;"><strong>0.993</strong></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">16 (32)</td>
+<td style="text-align: right;">1.37×</td>
+<td style="text-align: right;"><strong>1.137×</strong></td>
+<td style="text-align: right;"><strong>1.47×</strong></td>
+<td style="text-align: right;"><strong>63.8%</strong></td>
+<td style="text-align: right;"><strong>37.5%</strong></td>
+<td style="text-align: right;"><strong>0.993</strong></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">20 / 24 (88)</td>
+<td style="text-align: right;">1.52× / 1.76×</td>
+<td style="text-align: right;">1.091 / 1.030×</td>
+<td style="text-align: right;">1.38 / 1.14×</td>
+<td style="text-align: right;">47.1% / 2.9%</td>
+<td style="text-align: right;">13.9% / 0.0%</td>
+<td style="text-align: right;">0.960 / 0.339</td>
+</tr>
+<tr>
+<td><strong><code>vliw_9bp</code> (CaDiCaL, 104,150 cf)</strong></td>
+<td>Pinned P-cores (<code>0,2..14</code>)</td>
+<td style="text-align: right;">1 / 4 / 8 (46)</td>
+<td style="text-align: right;">1.00× / 1.09× / 1.25×</td>
+<td style="text-align: right;">1.003–1.008×</td>
+<td style="text-align: right;"><strong>1.01–1.02×</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td>Pinned E-cores (<code>16..27</code>)</td>
+<td style="text-align: right;">1 / 4 / 8 (32)</td>
+<td style="text-align: right;">1.46× / 1.81× / 1.98×</td>
+<td style="text-align: right;">1.002–1.008×</td>
+<td style="text-align: right;"><strong>1.00–1.02×</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">4 / 8 (40)</td>
+<td style="text-align: right;">1.09× / 1.23×</td>
+<td style="text-align: right;">1.082 / 1.058×</td>
+<td style="text-align: right;">1.28 / 1.20×</td>
+<td style="text-align: right;">25.0% / 28.6%</td>
+<td style="text-align: right;">25.0% / 1.2%</td>
+<td style="text-align: right;">0.995 / 0.989</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">12 (24)</td>
+<td style="text-align: right;">1.42×</td>
+<td style="text-align: right;"><strong>1.095×</strong></td>
+<td style="text-align: right;"><strong>1.37×</strong></td>
+<td style="text-align: right;"><strong>32.6%</strong></td>
+<td style="text-align: right;"><strong>20.5%</strong></td>
+<td style="text-align: right;"><strong>0.982</strong></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">16 (32)</td>
+<td style="text-align: right;">1.70×</td>
+<td style="text-align: right;"><strong>1.096×</strong></td>
+<td style="text-align: right;"><strong>1.38×</strong></td>
+<td style="text-align: right;"><strong>47.9%</strong></td>
+<td style="text-align: right;"><strong>20.8%</strong></td>
+<td style="text-align: right;"><strong>0.994</strong></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Unpinned OS default</strong></td>
+<td style="text-align: right;">20 / 24 (88)</td>
+<td style="text-align: right;">2.09× / 2.56×</td>
+<td style="text-align: right;">1.100 / 1.062×</td>
+<td style="text-align: right;"><strong>1.49 / 1.45×</strong></td>
+<td style="text-align: right;">49.7% / 13.9%</td>
+<td style="text-align: right;">17.4% / 4.2%</td>
+<td style="text-align: right;">0.933 / 0.050</td>
 </tr>
 </tbody>
 </table>
-<p>Three practical rules follow immediately from these measurements:</p>
+<p>Look at what happens when you compare a solver <strong>against itself</strong> under contention:</p>
 <ol type="1">
-<li><strong>Pin explicitly to one homogeneous core class (never let the OS float jobs across P- and E-cores).</strong> A single E-core runs CDCL <strong>1.40×–1.46× slower</strong> than a P-core on the exact same instruction stream; when 8 E-cores run in parallel over shared L2 clusters and DRAM, slowdown reaches <strong>1.45×–1.98×</strong>. Leaving <code>taskset</code> / CPU affinity unset on a hybrid CPU injects a latent 40–98% bimodal scheduling bias whenever the Linux scheduler migrates a long-running job onto an E-core. If you pin to P-cores, use physical cores only (<code>0,2,4,6,8,10,12,14</code> on i7-14700K); if you run on E-cores (e.g., to maximize throughput on a separate partition), keep <em>every</em> arm on E-cores — never mix classes.</li>
-<li><strong>Never oversubscribe SMT hyperthread siblings.</strong> Running two single-core CDCL workers on hyperthread siblings (<code>CPUs 0,1</code>) of the same physical P-core slowed both solvers by <strong>1.39×–1.57×</strong> — slower than an idle E-core! CDCL unit propagation is heavily branch- and cache-bound; two solvers sharing one core’s L1/L2 cache and branch predictor thrash each other mercilessly. By contrast, running 8 workers on <strong>8 distinct physical P-cores</strong> achieved 8× throughput at just <strong>1–8% overhead</strong> on five of six series.</li>
-<li><strong>Randomize and interleave execution order across arms when running in parallel.</strong> Notice <code>vliw_9bp</code> under CaDiCaL on 8 distinct physical P-cores: even with zero SMT sharing and zero E-core migration, wall time rose <strong>+21.1%</strong> (<code>3.84 s → 4.65 s</code>) because large hardware-verification watch lists spill out of per-core L2 into shared L3 and DRAM bandwidth. If you run all of Solver A’s jobs first and Solver B’s jobs second — or run instances in fixed order so Solver A finishes its easy instances early and runs its final hard instances at higher single-core turbo clocks and lower memory-bus contention — you bake a systematic <strong>5–20% hardware bias</strong> directly into your benchmark. Deterministically shuffling the complete <code>(arm, instance, seed)</code> job list and dispatching from a single shared pool guarantees that thermal drift, turbo-boost state, and L3/DRAM contention hit all arms symmetrically.</li>
+<li><strong>Unpinned hybrid scheduling turns identical deterministic runs into a 1.37×–1.49× lottery — and E-core residency explains &gt;96% of it.</strong> When pinned to homogeneous physical P-cores (<span class="math inline">\(N \in \{1, 4, 8\}\)</span>) or homogeneous physical E-cores (<span class="math inline">\(N \in \{1, 4, 8\}\)</span>), identical concurrent copies finish within <strong>1.00×–1.03×</strong> of each other (<code>0.0%</code> of same-wave pairs differ by <code>&gt;10%</code>). Leave CPU affinity unset, and the distribution immediately fractures: at <span class="math inline">\(N = 12\)</span> and <span class="math inline">\(N = 16\)</span> (once the 8 physical P-cores are exhausted, and on Kissat even at <span class="math inline">\(N = 4\)</span>–<span class="math inline">\(8\)</span> when the Linux scheduler places some threads on E-cores for energy/load balance), <strong>33%–67% of identical same-wave pairs differ by &gt;10%</strong> and <strong>20%–46% differ by &gt;20%</strong> (<code>max/min</code> up to <strong>1.49×</strong>). Figure 6C proves the exact mechanism: across <span class="math inline">\(N \in \{4, 8, 12, 16\}\)</span>, within-<span class="math inline">\(N\)</span> correlation between measured E-core residency and wall time is <strong><span class="math inline">\(r = 0.992\text{–}0.997\)</span></strong> for Kissat and <strong><span class="math inline">\(r = 0.982\text{–}0.995\)</span></strong> for CaDiCaL (<span class="math inline">\(R^2 = 0.96\text{–}0.994\)</span>). Even at <span class="math inline">\(N = 24\)</span>, where <span class="math inline">\(r\)</span> finally drops because <em>every</em> P-core is now throttled by SMT sharing down to E-core speed, wall time has already degraded to <strong>1.76×–2.56×</strong> solo P-core speed.</li>
+<li><strong>Never mix core classes, avoid SMT sibling sharing, and leave OS headroom.</strong> A complementary 120-run 5-regime check across <code>col5_100</code>, <code>belpyramid_u</code>, and <code>vliw_9bp</code> (<code>data/hardware_hygiene.csv</code>) isolates SMT hyperthreading directly: running two single-core CDCL workers on SMT siblings (<code>CPUs 0,1</code>) of one physical P-core slows both solvers by <strong>1.39×–1.57×</strong> (<code>col5_100</code>: <code>1.42×</code>/<code>1.39×</code>; <code>belpyramid_u</code>: <code>1.43×</code>/<code>1.46×</code>; <code>vliw_9bp</code>: <code>1.48×</code>/<code>1.57×</code>) — actually <em>slower</em> than an idle solo E-core (<code>1.40×–1.46×</code>) because CDCL unit propagation thrashes the shared L1/L2 cache and branch predictor. Meanwhile, saturating all 12 E-cores (<code>pinned_e</code>, <span class="math inline">\(N=12\)</span>) breaks homogeneity (<code>max/min</code> jumps from <code>1.01×</code> at <span class="math inline">\(N=8\)</span> to <code>1.49×</code> at <span class="math inline">\(N=12\)</span>) as OS housekeeping preempts workers. Pin all compared arms strictly to one homogeneous physical-core class (e.g., <code>0,2,4,6,8,10,12,14</code> on i7-14700K, leaving SMT siblings and E-cores idle for the OS).</li>
+<li><strong>Randomize and interleave dispatch order across arms when running in parallel.</strong> Even with zero E-core spillover and zero SMT sharing (<code>pinned_p</code>, <span class="math inline">\(N=8\)</span>), memory-heavy <code>vliw_9bp</code> under CaDiCaL still slowed by <strong>+25%</strong> (<code>3.83 s → 4.78 s</code>, <code>1.00× → 1.09× → 1.25×</code> across <span class="math inline">\(N=1, 4, 8\)</span>) as large watch lists spilled from per-core L2 into shared L3 and DRAM bandwidth. If you execute all of Solver A’s jobs first and Solver B’s jobs second — or dispatch in fixed order so one arm finishes its easy instances early and runs its remaining hard instances under lower bus contention and higher turbo clocks — you inject a systematic <strong>5–25% hardware bias</strong>. Deterministically shuffling the complete <code>(arm, instance, seed)</code> job queue and dispatching from one shared pinned pool ensures L3/DRAM contention and thermal state affect every arm symmetrically.</li>
 </ol>
 <hr />
 </section>
@@ -891,10 +988,10 @@ y_{j,a,k} &amp;\sim \mathcal{D}\!\left(\alpha_j + \beta_j \cdot \mathbb{I}[a = \
 </section>
 <section id="a-practical-playbook-for-trustworthy-sat-benchmarking" class="level2">
 <h2>A Practical Playbook for Trustworthy SAT Benchmarking</h2>
-<p>Synthesizing our 1,952 runs into a concrete checklist for solver developers and benchmark authors <span class="citation" data-cites="bischl2016aslib">(Bischl et al. 2016)</span>:</p>
+<p>Synthesizing our 2,536 runs into a concrete checklist for solver developers and benchmark authors <span class="citation" data-cites="bischl2016aslib">(Bischl et al. 2016)</span>:</p>
 <ol type="1">
-<li><strong>Pin to homogeneous physical cores and never share SMT siblings.</strong> On hybrid CPUs (e.g., Intel P/E cores), pin workers to distinct physical P-cores (<code>taskset -c 0,2,4,6,...</code>) and leave SMT siblings idle. Leaving cores unpinned or sharing SMT threads introduces <strong>1.4×–2.0×</strong> wall-time distortions on identical conflict counts.</li>
-<li><strong>Shuffle and interleave <code>(arm, instance, seed)</code> dispatch order.</strong> Parallel L3/DRAM contention alone shifted wall time by <strong>+21%</strong> on memory-heavy <code>vliw_9bp</code> even across separate physical P-cores. Never run Arm A before Arm B in batches.</li>
+<li><strong>Pin to homogeneous physical cores, never share SMT siblings, and leave OS headroom.</strong> On hybrid CPUs (e.g., Intel P/E cores), pin workers to distinct physical P-cores (<code>taskset -c 0,2,4,6,...</code>) and keep SMT siblings and idle E-cores free for the OS. Under unpinned concurrency, P-core exhaustion spills identical runs onto E-cores (<span class="math inline">\(r = 0.98\text{–}0.997\)</span>), causing <strong>33%–67% of identical same-solver pairs to differ by &gt;10%</strong> (and up to <strong>1.49×</strong> spread) on bit-for-bit identical conflict counts; pinned P- or E-cores (<span class="math inline">\(N \le 8\)</span>) cut that distortion to <strong>0.0%</strong>.</li>
+<li><strong>Shuffle and interleave <code>(arm, instance, seed)</code> dispatch order.</strong> Parallel L3/DRAM contention alone shifted wall time by <strong>+25%</strong> on memory-heavy <code>vliw_9bp</code> even across 8 distinct physical P-cores. Never run Arm A before Arm B in batches.</li>
 <li><strong>Randomize with full DIMACS isomorphism (<code>full_iso</code>), never variable renumbering alone.</strong> Pure variable renumbering produces <strong>0% trajectory diversity on CaDiCaL 3.1.0</strong> (<code>15/15</code> bit-for-bit identical conflict counts). Always combine variable permutation, polarity flipping, and clause/literal shuffling — and lift &amp; verify every SAT witness against the untouched original CNF.</li>
 <li><strong>Never pool <span class="math inline">\(\sigma\)</span> across instances, and check tails.</strong> SAT instances are ~5× noisier than UNSAT instances and exhibit heavy, left-skewed tails from lucky early hits. Use per-instance (or per-<code>(instance, arm)</code>) scales with a <strong>Student-<span class="math inline">\(t\)</span> likelihood</strong> (<code>+401</code> ELPD over pooled Normal; immune to 100× lucky-hit outliers).</li>
 <li><strong>Do not assume seed pairing cancels variance across different solvers.</strong> Distinct solvers (Kissat vs. CaDiCaL) have near-zero within-instance correlation (<span class="math inline">\(r = +0.01\)</span>) on identical scrambled CNFs; treat instance — never <code>(instance, seed)</code> cell — as the independent clustering unit to prevent pseudoreplication.</li>
@@ -905,7 +1002,7 @@ y_{j,a,k} &amp;\sim \mathcal{D}\!\left(\alpha_j + \beta_j \cdot \mathbb{I}[a = \
 </section>
 <section id="reproducibility-and-data" class="level2">
 <h2>Reproducibility and Data</h2>
-<p>All raw per-run measurements (<code>instances.csv</code>, <code>moderate_panel.csv</code>, <code>tail_panel.csv</code>, <code>hard_300s_panel.csv</code>, <code>hardware_hygiene.csv</code>), complete PyMC posterior summaries (<code>bayes_fits.json</code>), figure generation code (<code>make_figures.py</code>), and benchmark/modeling scripts are included in the source archive for this report.</p>
+<p>This report was written up by Gemini Neon and GPT Astra. All raw per-run measurements (<code>instances.csv</code>, <code>moderate_panel.csv</code>, <code>tail_panel.csv</code>, <code>hard_300s_panel.csv</code>, <code>hardware_hygiene.csv</code>, <code>hardware_contention.csv</code>), complete PyMC posterior summaries (<code>bayes_fits.json</code>), figure generation code (<code>make_figures.py</code>), and benchmark/modeling scripts (including <code>scripts/run_hw_contention.py</code>) are included in the source archive for this report.</p>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
 <div id="ref-abrilpla2023pymc" class="csl-entry" role="listitem">
 Abril-Pla, Oriol, Virgile Andreani, Colin Carroll, Larry Dong, Christopher J. Fonnesbeck, Maxim Kochurov, Ravin Kumar, et al. 2023. <span>“<span>PyMC</span>: A Modern, and Comprehensive Probabilistic Programming Framework in <span>Python</span>.”</span> <em>PeerJ Computer Science</em> 9: e1516. <a href="https://doi.org/10.7717/peerj-cs.1516">https://doi.org/10.7717/peerj-cs.1516</a>.

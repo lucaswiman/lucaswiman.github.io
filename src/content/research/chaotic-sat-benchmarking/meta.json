@@ -5,6 +5,8 @@
   "date": "2026-11-30",
   "updated": null,
   "authors": [
+    "Gemini Neon",
+    "GPT Astra",
     "Lucas Wiman"
   ],
   "abstract": "Modern Conflict-Driven Clause Learning (CDCL) SAT solvers are chaotic dynamical systems:\nrenumbering variables, shuffling clauses, flipping literal polarities, or rewriting 2% of\nclauses in a strictly logically equivalent fashion routinely changes single-core solve time\nby 2x to 50x on SAT Competition benchmarks. Using 1,832 P-core-pinned runs of Kissat 4.0.4\nand CaDiCaL 3.1.0 across 32 SAT Competition 2022--2025 instances (including 300-second hard\nbenchmarks), we map the variance induced by seven semantic-preserving perturbations and\nstress-test every core assumption of hierarchical Bayesian runtime models---normality versus\nheavy-tailed Student-t likelihoods, heteroscedasticity, cross-solver seed pairing, and\nright-censored timeout extrapolation against real 300-second ground truth.",
@@ -43,8 +45,13 @@
     },
     {
       "path": "data/hardware_hygiene.csv",
-      "label": "P-core vs E-core vs SMT hardware-hygiene runs",
+      "label": "P-core vs E-core vs SMT hardware-hygiene runs (120 runs)",
       "bytes": 6565
+    },
+    {
+      "path": "data/hardware_contention.csv",
+      "label": "Same-solver contention distributions across N=1..24 with /proc P/E residency (584 runs)",
+      "bytes": 48330
     },
     {
       "path": "data/bayes_fits.json",
@@ -53,5 +60,5 @@
     }
   ],
   "links": [],
-  "built_from": "bffdf7ee8d815ac88184dfba5a9c2fc1a83de6a5"
+  "built_from": "b082a02b11a4eb10d36524e79a826f41e4ccbf30"
 }
