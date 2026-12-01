@@ -1,0 +1,85 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { filesBase, formatBytes, formatDate, summary, type Report } from '../lib/research';
+
+interface Props {
+  report: Report;
+}
+
+const { report } = Astro.props;
+const d = report.data;
+const base = filesBase(report);
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site);
+const pdfUrl = d.pdf ? new URL(`${base}${d.pdf}`, site).href : undefined;
+const description = summary(report, 160);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: d.title,
+  description,
+  abstract: d.abstract || undefined,
+  datePublished: d.date.toISOString(),
+  dateModified: d.updated?.toISOString(),
+  keywords: d.tags.length ? d.tags.join(', ') : undefined,
+  url: canonical.href,
+  mainEntityOfPage: canonical.href,
+  author: d.authors.map((name) => ({ '@type': 'Person', name })),
+  encoding: pdfUrl ? { '@type': 'MediaObject', contentUrl: pdfUrl, encodingFormat: 'application/pdf' } : undefined,
+};
+
+// Google Scholar-style citation metadata (YYYY/MM/DD).
+const citationDate = d.date.toISOString().slice(0, 10).replaceAll('-', '/');
+---
+<BaseLayout title={d.title} description={description} ogType="article" publishedTime={d.date}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <meta name="citation_title" content={d.title} />
+    {d.authors.map((a) => <meta name="citation_author" content={a} />)}
+    <meta name="citation_publication_date" content={citationDate} />
+    {pdfUrl && <meta name="citation_pdf_url" content={pdfUrl} />}
+  </Fragment>
+
+  <article class="post report h-entry">
+    <header class="post-header">
+      <h1 class="post-title p-name">{d.title}</h1>
+      {d.subtitle && <p class="report-subtitle">{d.subtitle}</p>}
+      <p class="post-meta">
+        {d.authors.join(', ')} ·
+        <time class="dt-published" datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+        {d.updated && (
+          <> · updated <time class="dt-updated" datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time></>
+        )}
+      </p>
+
+      <ul class="report-downloads">
+        {d.pdf && <li><a href={`${base}${d.pdf}`}>PDF</a></li>}
+        {d.lean && (
+          <li>
+            <a href={`${base}${d.lean.archive}`}>Lean proofs</a>
+            <span class="report-badge" title={d.lean.toolchain ?? undefined}>
+              {d.lean.sorry_free ? 'checked, sorry-free' : 'checked, contains sorry'}
+            </span>
+          </li>
+        )}
+        {d.assets.map((a) => (
+          <li><a href={`${base}${a.path}`}>{a.label ?? a.path}</a> <span class="post-meta">({formatBytes(a.bytes)})</span></li>
+        ))}
+        {d.source && <li><a href={`${base}${d.source}`}>Source</a></li>}
+        {d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+      </ul>
+    </header>
+
+    {d.abstract && (
+      <section class="report-abstract">
+        <h2>Abstract</h2>
+        <p>{d.abstract}</p>
+      </section>
+    )}
+
+    <div class="post-content report-content e-content">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
