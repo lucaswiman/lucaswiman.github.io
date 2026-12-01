@@ -6,6 +6,8 @@ interface Props {
   pwa?: 'nn-chess';
   ogType?: 'website' | 'article';
   publishedTime?: Date;
+  /** Keep the page out of search engines (draft previews). */
+  noindex?: boolean;
 }
 
 const {
@@ -15,6 +17,7 @@ const {
   pwa,
   ogType = 'website',
   publishedTime,
+  noindex = false,
 } = Astro.props;
 const siteTitle = 'Lucas Wiman';
 const pageTitle = title ? `${title} | ${siteTitle}` : siteTitle;
@@ -22,6 +25,10 @@ const year = new Date().getFullYear();
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 import '../styles/main.scss';
+import { publishedReports } from '../lib/research';
+
+// The Research nav link appears once at least one report is out of draft.
+const showResearch = (await publishedReports()).length > 0;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -32,6 +39,7 @@ import '../styles/main.scss';
   <meta name="description" content={description}>
   <meta name="author" content="Lucas Wiman">
   <link rel="canonical" href={canonical}>
+  {noindex && <meta name="robots" content="noindex, nofollow">}
   <link rel="sitemap" href="/sitemap-index.xml">
 
   <meta property="og:site_name" content={siteTitle}>
@@ -229,6 +237,7 @@ import '../styles/main.scss';
     <div class="wrapper">
       <a class="site-title" href="/">{siteTitle}</a>
       <nav class="site-nav">
+        {showResearch && <a href="/research/">Research</a>}
         <a href="/about">About</a>
         <a href="/feed.xml">RSS</a>
       </nav>

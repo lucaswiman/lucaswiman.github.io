@@ -194,6 +194,99 @@ li { margin-bottom: 0.25rem; }
 }
 
 // ======================
+// Research reports (src/pages/research, src/layouts/ReportLayout.astro)
+// ======================
+
+.report-subtitle {
+  font-size: 1.15rem;
+  color: $text-muted;
+  margin: -0.5rem 0 0.5rem;
+}
+
+.report-downloads {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.95rem;
+
+  li { margin: 0; }
+}
+
+.report-badge {
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid $border;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  color: $text-muted;
+}
+
+.report-abstract {
+  margin-bottom: 2rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid $border;
+
+  h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: $text-muted; margin: 0 0 0.5rem; }
+  p:last-child { margin-bottom: 0; }
+}
+
+.report-content {
+  .report-toc {
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+    .report-toc-heading { font-size: 1rem; color: $text-muted; }
+    ul { list-style: none; padding-left: 1rem; }
+    > ul { padding-left: 0; }
+  }
+
+  .header-section-number, .toc-section-number { color: $text-muted; margin-right: 0.5rem; }
+
+  // pandoc's LaTeX reader turns amsthm environments into divs named after
+  // the environment, with a bold "Theorem 1." lead-in.
+  .theorem, .lemma, .proposition, .corollary, .conjecture, .claim {
+    font-style: italic;
+    margin: $spacing 0;
+    strong, em { font-style: normal; }
+  }
+  .definition, .example, .remark, .question { margin: $spacing 0; }
+  .proof {
+    margin: $spacing 0;
+    > p:last-child::after { content: "∎"; float: right; color: $text-muted; }
+  }
+
+  .math.display { display: block; overflow-x: auto; overflow-y: hidden; }
+
+  .references, #refs {
+    font-size: 0.9rem;
+    .csl-entry { margin-bottom: 0.5rem; }
+  }
+}
+
+.report-draft-banner {
+  padding: 0.5rem 1rem;
+  border: 1px dashed $link-hover;
+  color: $link-hover;
+  font-size: 0.9rem;
+  margin-bottom: $spacing;
+}
+
+.report-summary {
+  margin: 0.25rem 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.report-list-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+// ======================
 // Home / Post List
 // ======================
 

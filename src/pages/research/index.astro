@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReportList from '../../components/ReportList.astro';
+import { publishedReports } from '../../lib/research';
+
+const reports = await publishedReports();
+---
+<BaseLayout title="Research" noindex={reports.length === 0} description="Research reports and papers by Lucas Wiman, with PDFs, data, and machine-checked proofs.">
+  <div class="home">
+    <h2 class="post-list-heading">Research</h2>
+    <ReportList reports={reports} />
+  </div>
+</BaseLayout>

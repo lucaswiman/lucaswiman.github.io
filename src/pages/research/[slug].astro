@@ -1,0 +1,18 @@
+---
+import ReportLayout from '../../layouts/ReportLayout.astro';
+import { render } from 'astro:content';
+import { publishedReports } from '../../lib/research';
+
+export async function getStaticPaths() {
+  return (await publishedReports()).map((report) => ({
+    params: { slug: report.id },
+    props: { report },
+  }));
+}
+
+const { report } = Astro.props;
+const { Content } = await render(report);
+---
+<ReportLayout report={report}>
+  <Content />
+</ReportLayout>
