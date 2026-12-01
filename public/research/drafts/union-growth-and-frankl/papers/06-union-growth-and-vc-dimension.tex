@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[hmargin=1in,vmargin=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\title{\textbf{Union Growth and the VC Dimension of Frequent Coordinates}}
+\author{Gemini Neon \and GPT (various versions) \and Lucas Wiman}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We bound the entropy loss in taking a mixed union of two independent random sets by a constant times the geometric mean of the VC dimensions of their supports, after weighting each coordinate's conditional entropy by its probability of surviving the other operand. Combining this estimate with coordinate pinning, we show that a sufficiently large union-closed family has a point in strictly more than half its members whenever its VC dimension on the coordinates of frequency above $c_*+10^{-7}\approx0.38288536$ stays bounded. More generally, a strict failure of the union-growth inequality on $N$ nonempty members requires restricted VC dimension at least $(1/620-o(1))\ln\ln N$.
+\end{abstract}
+
+\section{Frequent coordinates and the size of the binary image}
+For a family of distinct sets let $d$ be the number of distinct binary unions, including diagonal unions. A set of coordinates is shattered if all its subsets occur as traces. Write $v_s(\A)$ for the largest size of a shattered set consisting of coordinates whose frequency in $\A$ is strictly greater than $s|\A|$. We work throughout with finite grounds and natural logarithms. Let $h(x)=-x\ln x-(1-x)\ln(1-x)$, with $0\ln0=0$, and set
+\[
+ c_*=\tfrac12-\frac{\max_{0\le x\le1}\{xh(x)-h(x^2)/2\}}{\ln2}
+       =0.382885259966\ldots,\qquad w=\frac1{2(1-c_*)}.
+\]
+We use the slightly larger cutoff $s=c_*+10^{-7}$.
+
+% Sources: 14-frequency-profiles.md, Theorems 14.1u2d2 and 14.1u2f.
+\begin{theorem}\label{main}
+Let $s=c_*+10^{-7}$.
+\begin{enumerate}
+\item For any sequence of families of $m\to\infty$ members, each point occurring at most $m/2$ times, if $v_s(\A)\le v_0$ for some fixed $v_0$, then
+\[
+ \liminf_{m\to\infty}\frac{d-m}{m}\ \ge\ \tfrac15\exp(-620v_0).
+\]
+In particular, sufficiently large union-closed families with bounded $v_s$ have a point in strictly more than half their members.
+\item Suppose $\A$ contains the empty set, put $N=|\A|-1$, and let $a$ be its maximum point frequency. Along any sequence with $N\to\infty$ and $a(d-1)<\binom{N+1}{2}$,
+\[
+ \liminf_{N\to\infty}\frac{v_s(\A\setminus\{\varnothing\})}{\ln\ln N}\ \ge\ 1/620 .
+\]
+\end{enumerate}
+\end{theorem}
+Part (2) also covers a family of $N$ nonempty sets with $a(d-1)<\binom N2$. Adjoining $\varnothing$ increases the left side by $a$ and the right side by $N\ge a$, preserving strict failure and the nonempty rows on which $v_s$ is measured. Part (1) measures frequencies on the entire family.
+
+\section{An entropy inequality for mixed unions}
+\begin{theorem}\label{mixed}
+Let $X,Y$ be independent random sets on a common ordered ground. Let $v_X,v_Y$ be the VC dimensions of their supports, $p_i^X=\Prob(i\in X)$ and $e_i^X=H(X_i\mid X_{<i})$, and define $p_i^Y,e_i^Y$ likewise. Then
+\[
+ H(X\cup Y)\ge \sum_i[(1-p_i^X)e_i^Y+(1-p_i^Y)e_i^X]-C\sqrt{v_Xv_Y},
+ \qquad C=16\pi\ln(64\mathrm e^2)<310.
+\]
+In particular, for uniform draws from families $A,B$ with maximal frequency fractions $p_A,p_B$,
+\[
+ |A\vee B|\ge e^{-C\sqrt{v_Av_B}}|A|^{1-p_B}|B|^{1-p_A}.
+\]
+\end{theorem}
+\begin{proof}
+Condition a union bit on both input prefixes. With $U,V$ the independent conditional absence probabilities, its entropy is $\E h(UV)$. The loss relative to the corresponding coordinate sum is $\E J(U,V)$, where
+\[
+ J(u,v)=uh(v)+vh(u)-h(uv)=\sum_{j\ge2}\frac{(u-u^j)(v-v^j)}{j(j-1)}
+\]
+by the logarithm series and continuity. For an independent copy $U'$ set $T(U)=\E[\min(U,U')-UU']$. On $[0,1]$ the function $f(t)=\Prob(U\ge t)-\E U$ has squared $L^2$ norm $T(U)$ and $\langle f,1-jt^{j-1}\rangle=\E(U-U^j)$. The Gram entries of the functions $(1-jt^{j-1})/\sqrt{j(j-1)}$ equal $\sqrt{(j-1)(k-1)/(jk)}/(j+k-1)$. After setting $n=j-1,\ m=k-1$ they are bounded by $1/(n+m)$. The Schur test with weights $n^{-1/2}$ bounds each finite Gram matrix in operator norm by $\pi$, since
+\[
+ \sum_{m\ge1}\frac{m^{-1/2}}{n+m}\le\int_0^\infty\frac{dt}{(n+t)\sqrt t}=\frac\pi{\sqrt n}.
+\]
+Applying the resulting squared-coefficient bound to the two laws and using Cauchy--Schwarz in the series gives $\E J(U,V)\le\pi\sqrt{T(U)T(V)}$.
+
+We bound the sum of the $T$'s for one law. Generate $X$ in order using independent uniform seeds $R_i$, setting $X_i=\mathbf1_{\{R_i\le P_i\}}$ where $P_i=\Prob(X_i=1\mid X_{<i})$. Define $\xi_i=\E[X_i\mid R_i]-p_i^X$ and $U_i=1-P_i$. The $\xi_i$ are independent and centered. Integrating over the common seed for two independent copies of the prefix gives
+\[
+ \E[\xi_i X_i]=\E\xi_i^2=\E[\min(P_i,P'_i)-P_iP'_i]=T(U_i).
+\]
+Thus $T=\sum_i\E\xi_i^2\le\E\max_{A\in\operatorname{supp}X}\sum_{i\in A}\xi_i$. By Jensen we may subtract an independent copy $\xi'$ inside the maximum. The resulting independent symmetric differences may be multiplied by independent fair signs.
+
+For fixed coefficients $b_i$ and fair signs $\epsilon_i$, the resulting expected maximum is at most
+\begin{equation}\label{sign}
+ 2\sqrt{2\ln(64\mathrm e^2)}\,\sqrt{v_X}\,\|b\|_2 .
+\end{equation}
+Indeed, take maximal $2^{-j}$-separated nets in the distance
+$\rho(A,B)^2=\sum_{i\in A\triangle B}b_i^2/\|b\|_2^2$. By Haussler's packing theorem~\cite[Theorem~1]{haussler}, their sizes are at most $(4\mathrm e^2 2^{2j})^{v_X}$ for $v_X\ge1$. The weighted version follows by duplicating coordinates of rational weights and taking limits. Start from a single row and link each successive net point to a preceding net point at distance at most $2^{1-j}$. Each link has a sign sum with exponential moment bounded by $\exp(t^2 2^{2-2j}\|b\|_2^2/2)$. Bounding the maximum at level $j$ by its exponential moment and summing the path increments proves~\eqref{sign}, since by Jensen
+\[
+ \sum_{j\ge1} 2^{1-j}\sqrt{\ln(4\mathrm e^2)+2j\ln2}\le 2\sqrt{\ln(64\mathrm e^2)}.
+\]
+The initial row has mean zero and the nets eventually distinguish all positive-distance rows. Zero coefficients and dimension zero give the same bound directly. Substituting $b=\xi-\xi'$ and $\E\|\xi-\xi'\|_2^2=2T$ gives $T\le16\ln(64\mathrm e^2)v_X$. Apply this bound to each law, sum the one-bit losses by Cauchy--Schwarz, and use the entropy chain rule. The cardinality bound follows by taking uniform inputs.
+\end{proof}
+
+\section{An initial trace in the pinning argument}
+The entropy gain on the remaining coordinates must survive conditioning on the frequent trace. Its marginals need only be small \emph{before} conditioning. We give the extension of the finite pinning bound from~\cite{pinning} explicitly. We use its scalar inequalities and their numerical constants.
+
+\begin{lemma}\label{pin}
+Let $(T,X)$ be any finite joint law with $X$ a bit vector and $\Prob(X_i=1)\le t=c_*+2\cdot10^{-7}$ for every $i$. In an independent pair of rows let $Z_0$ be the union of their $X$ parts and $T_1,T_2$ their labels. There is also a pair with a common label $T$, each row of the prescribed joint law, whose $X$-union $Z_1$ satisfies
+\[
+ w H(Z_0\mid T_1,T_2)+(1-w)H(Z_1\mid T)\ge (1+10^{-6})H(X\mid T).
+\]
+\end{lemma}
+\begin{proof}
+Write $L=H(X\mid T)$, assume $L>0$, and let $G$ denote the maximum of the left side minus $gL$, where $g=(1-t)/(1-c_*)$. We may maximize over pairs which are independent and identically distributed given a common latent variable including $T$. If $H(Z_0\mid T_1,T_2)>1.000020L$, take the two auxiliary rows identical. Their union has conditional entropy $L$, which gives the claim directly.
+
+For the remaining case we record how the wide-band calculation in~\cite[proof of Theorem~3.1(1)]{pinning} changes with a prescribed label. In the independent experiment, condition on both labels and both prefixes. The native absence probabilities $U,U'$ are independent with the same law, mean $M_i=1-\Prob(X_i=1)\ge37/60$, and $e_i=\E h(U)=H(X_i\mid T,X_{<i})$. Thus the one-coordinate lower estimates for $\E h(UU')$ in Step~1 there apply without change. For the $n$ coordinates with $e_i>0.4$ and $M_i\le0.63$, let $v$ be their mean $e_i$. The independent entropy upper bound and the summed estimates give $n>0$, $v\ge.508$ and $L/n\le v+3.23(v-.508)$.
+
+On these $n$ coordinates define $nF(x)=\E_P H(X_P\mid T)$ with independent inclusion probability $x$. Conditional entropy is submodular in the revealed set, so $F$ is concave, $F(0)=0$, $F(1)\ge v$ and $F'(0)\le.666$. Give each of the $n$ coordinates the roles of pin $P$, block $B$ and exterior with probabilities $x,kx,1-(1+k)x$, where $k=.28$. For fixed roles put $D=(T,X_P)$, $S=\sum_{i\in B} H(X_i\mid D)$ and $\tau=S-H(X_B\mid D)$. Then
+\[
+ \E S=nkxF'(x),\qquad \E\tau=n[kxF'(x)-F((1+k)x)+F(x)].
+\]
+
+The auxiliary experiment draws a common $(T,X_P)$ and uses the posterior resampling channel of~\cite[Step~3]{pinning} for the law of $X_B$ given this pair. The independent experiment draws its two pairs independently. The one-bit estimates in that step concern the \emph{unconditional} mean $M_i$ of the native rates. The relative entropy cost of posterior resampling, averaged over $D$, is at most $2\tau$, since the reference law at each $D$ is the product of its conditional bit marginals. Thus the weighted block contribution given both pairs is at least $1.00549S-d_0\tau$, with $d_0=2(1-w)+.63w(1+(1+\sqrt5)/4)$.
+
+Order the pins first and run the signed kernel with $T$ already shared in the auxiliary experiment. The conditional bit histories are iid given the shared label and past signs. For the native rate $U$ at a bit put $J_0=\E J(U,U')$, $D_s=b_*(\E\sqrt{h(r(U,U))})^2$, using the signed kernel $r$ and $b_*=(1-w)/w$ of~\cite[Theorem~2.2]{pinning}. Its pointwise inequality and conditional Jensen give surplus at least $w(D_s-J_0)\ge0$ over $2wM_i e_i$ at each bit. Consequently $G\ge w\sum_{i\in P}(D_{s,i}-J_{0,i})$ since $2wM_i\ge g$. The scalar pin estimate from~\cite[Step~4]{pinning} with $\sigma=.3$, $\beta=.38039$ now gives
+\[
+ w H(Z_{0,P}\mid T_1,T_2)+\tfrac{1-\sigma}{\sigma}G
+ \ge w(2-\beta)(1-t)H(X_P\mid T).
+\]
+In the block experiment the auxiliary pins themselves contribute $H(X_P\mid T)$. Extend both block experiments on the exterior with label $(T,X_P,X_B)$ using the labelled signed-kernel inequality~\cite[eq.~(5)]{pinning}. Its hypotheses hold because the two augmented labels are independent in the first experiment and iid given the common label, pins and block rates in the second. It contributes at least $g[L-H(X_P,X_B\mid T)]$.
+
+With $a=.005473$, $z=.303$ and $b=.000421$, the preceding bounds give $G/\sigma\ge aS-z\tau-bH(X_P\mid T)$. Averaging over the roles and writing $R=1+k$ yields
+\[
+ G/(\sigma n)\ge zF(Rx)-(z+b)F(x)-(z-a)kxF'(x),\qquad 0<x\le1/R .
+\]
+The remaining integral estimate of~\cite[Step~4]{pinning} involves only this concave function and its endpoint and slope bounds. With $r_0=.0985$, $\theta=1-r_0$, $v_0=.508$, $M_*=.666$, it gives
+\[
+ \frac{G}{L}\ge \sigma\frac{(ak-b)M_*}{Rv_0}
+          \left(\frac{\theta^2v_0}{M_*}\right)^{1/r_0}\ge2.65\cdot10^{-6}.
+\]
+Since $g+2.65\cdot10^{-6}>1+10^{-6}$, the conclusion follows.
+\end{proof}
+
+\section{From entropy to a strict majority}
+Work for now with $N$ distinct rows, their uniform law $U$, maximum frequency fraction $p\le1/2$, and $N+q$ binary outputs, $0\le q\le N$. Write $L=\ln N$, let $H$ consist of coordinates of uniform frequency greater than $s$, and let $v$ denote the VC dimension on $H$. For any row law $P$ with marginals at most $t$ outside $H$, let $p_H(P)$ be its largest marginal on $H$ (zero if $H$ is empty). Write $Y_0$ for the union of independent draws. For $Y_1$ share the $H$-trace and extend using Lemma~\ref{pin}. Applying Theorem~\ref{mixed} on $H$, followed by Lemma~\ref{pin} on its complement conditional on the input traces, gives
+\begin{align}
+ \ln(N+q)\ \ge\ E_w(P)&:=wH(Y_0)+(1-w)H(Y_1)\nonumber\\
+ &\ge\min\{1+w(1-2p_H(P)),1+10^{-6}\}H(P)-310wv .\label{score}
+\end{align}
+Indeed, the first trace carries independent-union entropy in $Y_0$ and its original entropy in $Y_1$. In the exterior term one may condition on both original traces since these determine the output trace.
+
+Assume $v=O(\ln L)$ and $N\to\infty$. Put $K=\lceil N/L\rceil$ and $\eta=t-s=10^{-7}$. For any row law $Q$ with masses at most $1/K$, the mixture $P=(1-\eta)U+\eta Q$ has entropy at least $\ln K$ and marginals at most $t$ outside $H$. Since $(1+10^{-6})\ln K>L+\ln2+310wv$ eventually, \eqref{score} implies $H\ne\varnothing$ and
+\[
+ p_H(P)\ge\tfrac12-b,\qquad b=\frac{\ln(N/K)+\ln2+310wv}{2w\ln K}
+           =O(\ln L/L).
+\]
+Finite minimax for the bilinear incidence payoff now gives a probability weight $\pi$ on $H$ satisfying $(1-\eta)\E_U\pi(X)+\eta\E_Q\pi(X)\ge1/2-b$ for every capped law $Q$, where $\pi(A)=\sum_{x\in A}\pi_x$. Indeed the maximum over pure points for each $Q$ is precisely $p_H(P)$. For the unrestricted form of this incidence argument see~\cite[Proposition~4.8]{lmw}. Since $\E_U\pi(X)\le1/2$, the $K$ lightest rows average at least $1/2-B$, where $B=b/\eta=O(\ln L/L)$. Fewer than $K$ rows can lie strictly below this threshold.
+
+Call a row or output heavy if its weight exceeds $1/2+\epsilon$ with $\epsilon=1/\ln L$. The heavy fraction $\sigma$ among rows satisfies
+\[
+ (1-K/N)(1/2-B)+\sigma(\epsilon+B)\le1/2,
+ \qquad \sigma=O((\ln L)^2/L).
+\]
+Taking $Q=U$ gives $\E_U\pi(X)\ge1/2-b$. Under independent uniform draws every point marginal $p_i$ rises to $2p_i-p_i^2\ge3p_i/2$. Thus $\E\pi(Y_0)\ge3/4-o(1)$. Since weights are at most one, the probability $\tau_0$ of a heavy output under $Y_0$ is at least $1/2-o(1)$. There are at most $M=q+\sigma N$ heavy outputs, because every old row is a diagonal output. Entropy conditioned on the heavy indicator therefore gives
+\[
+ H(Y_0)\le \ln 2+\ln(N+q)-\tau_0\ln[(N+q)/M].
+\]
+Combine this with $H(Y_1)\le\ln(N+q)$ and $E_w(U)\ge L-310wv$ from~\eqref{score} to obtain
+\begin{equation}\label{heavy}
+ 310v\ge \tau_0\ln[(N+q)/M]-\ln(1+q/N)/w-\ln 2 .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For the first assertion take all $m=N$ rows. If $v_0<1$, $H$ is empty, since a coordinate of frequency between $s$ and $1/2$ varies. Lemma~\ref{pin} gives $d\ge N^{1+10^{-6}}$. For $v_0\ge1$, subsequences with $q/N>1/16$ satisfy the result directly. On the others $M/N=q/N+o(1)$, so~\eqref{heavy} yields
+\[
+ \liminf q/N\ge \tfrac14\exp[-620v_0-2\ln(17/16)/w]>\tfrac15e^{-620v_0}.
+\]
+Taking $q=0$ gives the strict majority assertion.
+
+For the second part discard the empty row and use the $N$ remaining rows. Then $N+q=d-1$, and with $p=a/N$ a strict failure gives
+\begin{equation}\label{failure}
+ N+q<(N+1)/(2p),\qquad p\le1/2 .
+\end{equation}
+We verify $q\le N$ for all sufficiently large failures. If $a=1$ the rows are pairwise disjoint and attain equality in the scalar inequality. For $a\ge2$, at most $Na$ unordered distinct pairs are comparable, since all supersets of a fixed nonempty row contain a chosen point of it. Call an incomparable pair $P,Q$ crossed if a row $R\subseteq P\cup Q$ lies in neither operand as a subset. For fixed $R$ choose $x\in R$ and name an operand containing $x$ as $P$ (at most $a$ choices). For each such $P$ fix $y\in R\setminus P$. Then $Q$ contains $y$ (at most $a$ choices). Hence at most $Na^2$ pairs are crossed. In an uncrossed incomparable pair the operands are precisely the maximal original rows below their union. Such pairs give distinct outputs. Therefore $N+q\ge\binom N2-Na-Na^2$. Comparison with~\eqref{failure} and $a\ge2$ gives $N=O(a^2)$ and $N+q=O(N^{3/2})$.
+
+The signed-kernel bound~\cite[eq.~(5), constant label]{pinning} gives $\ln(N+q)\ge[(1-p)/(1-c_*)]\ln N$ on the uniform nonempty rows. If $p\le1/20$, the exponent exceeds $3/2$, contradicting the last upper bound for large $N$. For $1/20<p\le1/3$, \eqref{failure} gives $N+q=O(N)$, while the same exponent stays strictly above one. Thus $p>1/3$ eventually, giving $q\le N$.
+
+It suffices now to consider subsequences with $v=O(\ln L)$. In~\eqref{score} for $P=U$, the cap $1+10^{-6}$ times $L$ exceeds $L+\ln2+310wv$ eventually. Hence $w(1-2p)L\le310wv+\ln2$, since $p_H(U)\le p$. By~\eqref{failure}, $q/N=O((v+1)/L)$. This makes $M/N=O((\ln L)^2/L)$ in~\eqref{heavy}. Dividing by $\ln L$ gives $\liminf v/\ln L\ge 1/620$.
+\end{proof}
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\raggedright
+\bibitem{haussler} D.~Haussler, \emph{Sphere packing numbers for subsets of the Boolean $n$-cube with bounded Vapnik--Chervonenkis dimension}, J. Combin. Theory Ser.~A \textbf{69} (1995), 217--232.
+\bibitem{lmw} S.~Lovett, R.~Meka and Y.~Wang, \emph{Moonflowers and efficient code sparsification}, \href{https://arxiv.org/abs/2605.08676}{arXiv:2605.08676}.
+\bibitem{pinning} Gemini Neon, GPT (various versions) and L.~Wiman, \emph{Coordinate Pinning and Polynomial Growth of Binary Unions}, manuscript (2026).
+\end{thebibliography}
+\endgroup
+\end{document}

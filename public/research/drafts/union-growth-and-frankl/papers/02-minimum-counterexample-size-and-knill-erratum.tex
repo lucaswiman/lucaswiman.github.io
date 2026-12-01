@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\Lcal}{\mathcal{L}}
+
+\title{\textbf{Counterexample Size and Symmetric Covers in Frankl's Conjecture}}
+\author{Gemini Neon \and GPT (various versions) \and Lucas Wiman}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $q$ be the least possible size of the union of a counterexample to Frankl's conjecture. We prove that every counterexample has at least $4q+3$ members. The argument repairs a missing case in Hore's proof of the $4q+1$ bound and excludes equality. With the verified bound $q\ge13$, this gives a combinatorial derivation of the known 55-member lower bound.
+
+We also reduce Frankl's conjecture to families covered by three interchangeable points. In these families the three frequencies approach $1/3$, and the sections containing just one cover point have the same pairwise intersection. A final note identifies a failed cover relation in a survey proof of Knill's theorem.
+\end{abstract}
+
+\section{Two reductions of Frankl's conjecture}
+
+Frankl's conjecture asserts that in every finite union-closed family $\F$ with a nonempty member, some point belongs to at least $|\F|/2$ members~\cite{BruhnSchaudt2015}. We consider two ways of restricting a hypothetical counterexample. For the size bound we minimize the number of sets. For the cover reduction we take Cartesian powers, which preserve frequency fractions while allowing us to impose symmetry.
+
+Let $q$ be the minimum active universe size over all counterexamples. Lo Faro~\cite{LoFaro1994} and Roberts and Simpson~\cite{RobertsSimpson2010} obtained the bound $4q-1$. Hore~\cite{Hore2018} gave an argument for $4q+1$ that leaves open the case in which a point in the family avoiding two chosen points misses only the empty set. Theorem~\ref{thm:4q3} treats this case and rules out equality for a family of minimum size. Together with the verification on twelve points~\cite{VuckovicZivkovic2017}, it gives Frankl's conjecture through 54 members. Bhattacharjee and Bhattacharya~\cite{Bhattacharjee2026} obtained the same finite cutoff by a computer-assisted proof.
+
+Theorem~\ref{thm:3cover} gives the second reduction for each $k\ge3$ and frequency threshold $1/k<\rho\le1/2$. The appendix treats the graph lattice in Knill's theorem.
+
+\section{Every Counterexample Has at Least \texorpdfstring{$4q+3$}{4q+3} Members}\label{sec:4q3}
+
+We may minimize size among \emph{bottomed} families, those containing $\varnothing$. In an empty-free counterexample, replace an inclusion-minimal member by $\varnothing$. No union of remaining members equals the removed member, so this preserves union closure and size and weakly decreases every frequency. A counterexample has at least two members, so a nonempty member remains.
+
+\begin{lemma}[Minimal counterexample basics]\label{lem:min-basics}
+Suppose a counterexample to Frankl's conjecture exists, and choose a bottomed counterexample $\F$ minimizing first $|\F|$ and then $p = |\U(\F)|$, where $\U(\F) = \bigcup \F$.
+Write $\F_x = \{A \in \F : x \in A\}$ and $\overline{\F}_x = \{A \in \F : x \notin A\}$. Then:
+\begin{enumerate}
+ \item $|\F| = 2r + 1$ is odd, and $|\F_x| \le r$ for every $x \in \U(\F)$.
+ \item $\F$ is \emph{separating}: distinct elements $x, y \in \U(\F)$ have $\F_x \neq \F_y$.
+ \item Call $x \in \U(\F)$ \emph{critical} if $|\F_x| = r$. Then $\F$ has at least three critical elements.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $|\F|=2r$, deleting a minimal nonempty member preserves union closure and leaves every frequency at most $r-1<(2r-1)/2$. The remaining family is nontrivial, since a counterexample has more than two members. This contradicts minimality, proving (1). For (2), if $\F_x=\F_y$, deleting $y$ from each member preserves size, closure, and the other frequencies, contradicting the choice of $p$.
+
+For (3), write $|\F|=2r+1$. A minimal member containing a given point is union-irreducible. If there are one or two critical points, choose one such member for each, counting duplicates only once. Deleting these members preserves closure and brings every frequency down to at most $r-1$, strictly below half of the remaining $2r$ or $2r-1$ members. If there are no critical points, delete any minimal nonempty member with the same conclusion. A bottomed union-closed family of three distinct sets consists of the empty set, a nonempty set, and its strict superset, so it has an abundant point. Thus $r\ge2$, and each deletion leaves a nontrivial counterexample, contradicting minimality.
+\end{proof}
+
+\begin{theorem}[Repaired Roberts--Hore bound and equality exclusion]\label{thm:4q3}
+Let $q$ be the minimum active universe size among all counterexamples to Frankl's conjecture, and let $\F$ be a bottomed counterexample minimizing first $|\F|$ and then $p = |\U(\F)|$. Then
+\begin{equation}\label{eq:4p3}
+ |\F| \ge 4p + 3 \ge 4q + 3.
+\end{equation}
+Consequently, every counterexample to Frankl's conjecture has at least $4q + 3$ members. Combined with Vučković--Živković's bound $q \ge 13$~\cite{VuckovicZivkovic2017}, Frankl's conjecture holds for all union-closed families of at most $54$ sets.
+\end{theorem}
+
+\begin{proof}
+Write $|\F| = 2r + 1$, so $|\F_x| \le r$ for all $x \in \U(\F)$. For each $a \in \U(\F)$, define the maximal $a$-avoiding set (shell row)
+\[
+ C_a = \bigcup \overline{\F}_a, \qquad \C = \{C_a : a \in \U(\F)\},
+\]
+and the residual bank
+\[
+ \D = \F \setminus \bigl(\C \cup \{\U(\F)\}\bigr), \qquad D_a = \D \cap \F_a.
+\]
+Let $I \subseteq \U(\F)$ be the set of coordinates maximal under strict inclusion of their incidence columns $\F_a$.
+Because $\F$ is separating (Lemma~\ref{lem:min-basics}), the sets $C_a$ are pairwise distinct: if $C_a = C_b$, then no $a$-avoiding set contains $b$ and no $b$-avoiding set contains $a$, forcing $\F_a = \F_b$ and $a = b$. Thus $|\C| = p$.
+Every nonempty set $A \in \F$ contains at least one element of $I$ (ascend any $x \in A$ to a maximal column containing $\F_x$). Furthermore,
+\begin{equation}\label{eq:shell-inc}
+ a \in I \implies I \setminus \{a\} \subseteq C_a, \qquad
+ a \notin I \implies I \subseteq C_a.
+\end{equation}
+Indeed, for $b \in I \setminus \{a\}$, incomparability of $\F_a$ and $\F_b$ (or $\F_a \subsetneq \F_b$ if $a \notin I$) guarantees a set containing $b$ and avoiding $a$, so $b \in C_a$.
+Consequently, every $a \in I$ appears in exactly $p - 1$ shell rows and in $\U(\F)$, giving
+\begin{equation}\label{eq:Da}
+ |D_a| = |\F_a| - p \qquad (a \in I).
+\end{equation}
+Every critical element lies in $I$ (a strict dominator would have frequency $\ge r+1$), so $|I| \ge 3$ by Lemma~\ref{lem:min-basics}(3).
+
+\medskip
+\noindent\textbf{Claim 1 (Shell reducibility).} \emph{For every $a \in \U(\F)$, the shell row $C_a$ is not union-irreducible in $\F$.}
+
+\emph{Proof of Claim 1.}
+Suppose $C_a$ were union-irreducible.
+If $a \notin I$, then by~\eqref{eq:shell-inc} $C_a$ contains every element of $I$ (hence every critical element); deleting $C_a$ preserves union closure and leaves $2r$ sets in which every critical element has frequency $r - 1 < r$ and every noncritical element has frequency at most $r - 1 < r$, contradicting minimality.
+If $a \in I$, let $B_a$ be an inclusion-minimal member of $\F_a$. Then $B_a$ is union-irreducible and $B_a \neq C_a$ (since $a \in B_a \setminus C_a$). By~\eqref{eq:shell-inc}, $B_a \cup C_a$ contains $I$, so deleting both $B_a$ and $C_a$ preserves union closure and lowers every critical element's frequency at least once, leaving $2r - 1$ sets with every frequency at most $r - 1 < (2r-1)/2$, again contradicting minimality. \hfill$\diamond$
+
+\medskip
+For $a \in I$, let $H_a$ be the set of coordinates abundant in $\overline{\F}_a$ (occurring in at least $|\overline{\F}_a|/2$ rows of $\overline{\F}_a$), and $L_a$ those abundant in $\F_a$.
+If $a, b \in I$ are critical, then $|\overline{\F}_a| = r + 1$ and $|\F_a| = r$, so exact integer half-thresholds give
+\begin{equation}\label{eq:HaLa}
+ b \in H_a \iff b \notin L_a, \qquad b \in H_a \implies a \in H_b.
+\end{equation}
+Notice also that whenever $a, b \in I$ satisfy $b \in H_a$ and $D_a \cap D_b \neq \varnothing$, the occurrences of $b$ in $\overline{\F}_a$ (at least $\lceil(r+1)/2\rceil$ rows), the $p - 2$ shell rows other than $C_a, C_b$, the top $\U(\F)$, and at least one residual row in $D_a \cap D_b$ are pairwise disjoint. The frequency cap $|\F_b| \le r$ therefore yields
+\begin{equation}\label{eq:target-4p3}
+ \left\lceil\frac{r+1}{2}\right\rceil + p \le r
+ \quad\Longrightarrow\quad r \ge 2p + 1
+ \quad\Longrightarrow\quad |\F| = 2r + 1 \ge 4p + 3.
+\end{equation}
+Moreover, for any distinct $a, b \in I$, the union of all rows avoiding both $a$ and $b$ is never a shell row, because $|I| \ge 3$ and~\eqref{eq:shell-inc} imply that every shell row contains at least one of $a, b$; hence every nonempty union of double-avoiders belongs to $\D$.
+
+\medskip
+\noindent\textbf{Step 1: Proof of $|\F| \ge 4p + 1$ (including the repair of Hore's omitted case).}
+First suppose some $x \in I$ is noncritical, so $|\overline{\F}_x| \ge r + 2$. By minimality of $|\F|$, $\overline{\F}_x$ is Frankl-positive; ascending an abundant coordinate under incidence containment yields $y \in I$ with at least $\lceil(r+2)/2\rceil$ occurrences in $\overline{\F}_x$. Together with the $p - 2$ shell rows outside $\{C_x, C_y\}$ and $\U(\F)$, we obtain
+\begin{equation}\label{eq:noncrit}
+ \left\lceil\frac{r+2}{2}\right\rceil + p - 1 \le r,
+\end{equation}
+which implies $r \ge 2p$, i.e.\ $|\F| \ge 4p + 1$.
+
+Now suppose every coordinate of $I$ is critical. Choose $x \in I$, and by minimality of $|\F|$ choose $y \in I \cap H_x$. If $D_x \cap D_y \neq \varnothing$, then~\eqref{eq:target-4p3} gives $|\F| \ge 4p + 3$.
+Otherwise $D_x \cap D_y = \varnothing$, so $\F_x \cap \F_y$ consists solely of $\U(\F)$ and the $p - 2$ shell rows outside $\{C_x, C_y\}$ (total size $p - 1$). Inclusion--exclusion then gives
+\begin{equation}\label{eq:Axy}
+ A_{xy} := \overline{\F}_x \cap \overline{\F}_y \quad\text{is union-closed and}\quad |A_{xy}| = (2r+1) - 2r + (p-1) = p.
+\end{equation}
+Choose $z \in I$ maximizing frequency in $A_{xy}$. Since $\varnothing \in A_{xy}$, $z$ cannot occur in all $p$ rows of $A_{xy}$.
+
+\emph{Case 1a: $A_{xy}$ contains a nonempty $z$-avoiding row.}
+Pick $s \in I$ belonging to that nonempty $z$-avoiding row. By maximality of $z$ in $A_{xy}$, there is a $z$-containing row of $A_{xy}$ avoiding $s$, and their union is a row in $A_{xy} \subseteq \D$ containing both $z$ and $s$.
+Consider the three exhaustive alternatives $z \in H_x$, $z \in H_y$, or $z \in L_x \cap L_y$ (by~\eqref{eq:HaLa}).
+\begin{itemize}
+ \item If $z \in H_x$: incomparability of $x, s \in I$ provides an $x$-row avoiding $s$; a minimal such row $M$ is union-irreducible. By Claim~1, $M$ is not a shell row, and $D_x \cap D_y = \varnothing$ forces $y \notin M$. Thus $M$ avoids both $s$ and $y$. Its union with the chosen $z$-row avoiding $s$ (which also avoids $y$) is a nonempty $(s,y)$-avoider, hence lies in $\D$, and contains both $x$ and $z$, so $D_x \cap D_z \neq \varnothing$ and~\eqref{eq:target-4p3} yields $|\F| \ge 4p+3$.
+ \item If $z \in H_y$: symmetric to $z \in H_x$.
+ \item If $z \in L_x \cap L_y$: pick $u \in I \cap H_z$. If $u$ occurs in $A_{xy}$, taking the union of that row with the chosen $z$-row gives a row in $A_{xy} \subseteq \D$ belonging to $D_u \cap D_z$, so~\eqref{eq:target-4p3} applies. Otherwise $D_u \subseteq D_x \cup D_y$ and $u \neq s$ (since $s$ occurs in $A_{xy}$). Incomparability of $u, s \in I$ gives a union-irreducible $u$-row avoiding $s$, which lies in $D_u \subseteq D_x \cup D_y$ and hence avoids either $y$ or $x$; taking its union with the $z$-row avoiding $s$ produces a row in $D_u \cap D_z$ via either the $(s,y)$- or $(s,x)$-avoider, so~\eqref{eq:target-4p3} again applies.
+\end{itemize}
+
+\emph{Case 1b (Repair of Hore's omitted endpoint): $z$ occurs in all $p - 1$ nonempty rows of $A_{xy}$ and misses only $\varnothing$.}
+Those $p - 1$ rows lie in $D_z$, so~\eqref{eq:Da} gives $p - 1 \le |D_z| = r - p$, i.e.\ $r \ge 2p - 1$.
+This already gives $r \ge 2p$ unless $r = 2p - 1$.
+At $r = 2p - 1$, every $w \in \{x,y,z\}$ has $|D_w| = p - 1$, $D_z$ consists solely of the $p - 1$ nonempty rows of $A_{xy}$, and $D_x \cap D_y = \varnothing$; hence the eight $(x,y,z)$-trace fibre sizes $(|\F_{000}|;\, |\F_{100}|, |\F_{010}|, |\F_{001}|;\, |\F_{110}|, |\F_{101}|, |\F_{011}|;\, |\F_{111}|)$ are exactly
+\[
+ (1;\; p-1,\, p-1,\, p-1;\; 1,\, 1,\, 1;\; p-2).
+\]
+For each $i \in \{x,y,z\}$, let $K_i$ be the intersection of the $p - 1$ rows in the singleton-$i$ shore. Because every pair fibre $\{i,j\}$ has size $1$ (consisting solely of the shell row $C_k$ for $\{i,j,k\} = \{x,y,z\}$), every cross-union between shore $i$ and shore $j$ equals $C_k$, forcing $C_k = K_i \cup K_j$.
+If any element $g$ belonged to $K_i \cap K_j$, then $g$ would occur in all $p - 1$ rows of shore $i$, all $p - 1$ rows of shore $j$, the pair row $C_k$, and $\U(\F)$ (at least $2p > r = 2p - 1$ times), impossible.
+Thus $K_x, K_y, K_z$ are pairwise disjoint.
+Every row $A$ in shore $i$ satisfies $K_i \subseteq A \subseteq (K_i \cup K_j) \cap (K_i \cup K_k) = K_i$, collapsing all $p - 1 \ge 2$ distinct rows of shore $i$ to $K_i$, a contradiction.
+Therefore $r \ge 2p$, proving $|\F| \ge 4p + 1$.
+
+\medskip
+\noindent\textbf{Step 2: Eliminating equality $|\F| = 4p + 1$.}
+Suppose for contradiction that $|\F| = 4p + 1$, so $r = 2p$.
+
+\emph{Subcase 2a: Every element of $I$ is critical.}
+Repeat Step~1. Since~\eqref{eq:target-4p3} is excluded, only Case~1b can survive. Now $|D_x| = |D_y| = |D_z| = p$, $D_x \cap D_y = \varnothing$, and $p - 1$ rows of $D_z$ lie in $A_{xy}$, leaving a single extra row of $D_z$ in $D_x \cup D_y$ (say in $D_x$, by symmetry). The eight $(x,y,z)$-trace fibre sizes are therefore
+\[
+ (1;\; p-1,\, p,\, p-1;\; 1,\, 2,\, 1;\; p-2).
+\]
+The two pair fibres adjacent to the $p$-row shore $\F_{010}$ each have size $1$, so again $C_z = K_x \cup K_y$ and $C_x = K_y \cup K_z$.
+An element in $K_y \cap K_x$ (or $K_y \cap K_z$) occurs in the $p$-row shore, the $(p-1)$-row shore, their unique pair row, and $\U(\F)$---at least $2p + 1 > r$ times.
+An element in $K_x \cap K_z$ occurs in both $(p-1)$-row shores, both unique pair rows $C_z, C_x$, and $\U(\F)$---again at least $2p + 1 > r$ times.
+Hence $K_x, K_y, K_z$ are pairwise disjoint, so every row $A$ in the $p$-row shore $\F_{010}$ satisfies $K_y \subseteq A \subseteq (K_y \cup K_x) \cap (K_y \cup K_z) = K_y$, collapsing $p \ge 3$ distinct rows to one, a contradiction.
+
+\emph{Subcase 2b: Some element $x \in I$ is noncritical.}
+If $|\F_x| \le 2p - 2$, then $|\overline{\F}_x| \ge 2p + 3$, giving a witness $y \in I$ with at least $p + 2$ occurrences in $\overline{\F}_x$ plus $p - 1$ shell/top occurrences, exceeding the cap $r = 2p$.
+Thus $|\F_x| = 2p - 1$, $|\overline{\F}_x| = 2p + 2$, and any abundant witness $y \in I$ in $\overline{\F}_x$ has at least $p + 1$ occurrences in $\overline{\F}_x$ and $p - 1$ shell/top occurrences in $\F_x$, saturating $|\F_y| = 2p$ (so $y$ is critical) and forcing $D_x \cap D_y = \varnothing$.
+Thus the $(x,y)$-trace sizes are $(|\F_{00}|, |\F_{01}|, |\F_{10}|, |\F_{11}|) = (p+1, p+1, p, p-1)$, where $\F_{11}$ consists solely of $\U(\F)$ and the $p - 2$ shell rows other than $C_x, C_y$.
+
+Now apply minimality of $|\F|$ to the $(2p+1)$-row union-closed subfamily $\overline{\F}_y$, and ascend an abundant witness to $z \in I$.
+Among shell/top rows, only $C_y$ lies in $\overline{\F}_y$ and contains $z$, so $1 + |D_z \setminus D_y| \ge p + 1$, whereas $|D_z| \le p$ by~\eqref{eq:Da}.
+Hence $z$ is critical ($|D_z| = p$) and $D_z \cap D_y = \varnothing$. Clearly $z \notin \{x, y\}$ (neither occurs $p+1$ times in $\overline{\F}_y$).
+Writing $c = |D_z \cap D_x|$, the complete $(x,y,z)$-trace table is
+\[
+\begin{array}{c|rrrrrrrr}
+ xyz & 000 & 001 & 010 & 100 & 011 & 101 & 110 & 111 \\ \hline
+ |\F_{xyz}| & c+1 & p-c & p & p-1-c & 1 & c+1 & 1 & p-2.
+\end{array}
+\]
+Let $\mathcal{Z} = \F_{001}$ and $\mathcal{Y} = \F_{010}$. Every cross-union of a set in $\mathcal{Z}$ with a set in $\mathcal{Y}$ lies in the singleton fibre $\F_{011} = \{C_x\}$.
+If two distinct sets $B_1, B_2 \in \mathcal{Z}$ existed, choosing $g \in B_1 \setminus B_2$ gives $B_1 \subseteq C_x$ while $B_2 \cup A = C_x$ for every $A \in \mathcal{Y}$, forcing $g \in A$ for all $p$ sets $A \in \mathcal{Y}$ as well as $g \in B_1$.
+Ascending $g$ to $h \in I$ gives $p + 1$ residual occurrences of $h$ (in $\mathcal{Y} \cup \{B_1\}$) in addition to $h$'s $p$ shell/top occurrences, contradicting $|\F_h| \le 2p$.
+Therefore $|\mathcal{Z}| = p - c \le 1$, so $c = p - 1$.
+
+At $c = p - 1$, however, $\F_{100} = \varnothing$ and $\F_{110} = \{C_z\}$.
+By Claim~1, $C_z$ is the union of two proper subsets $A, B \in \F \setminus \{C_z\}$; both must avoid $z$ and at least one must contain $x$, placing it in $\F_{100} \cup (\F_{110} \setminus \{C_z\}) = \varnothing$, a contradiction.
+
+Thus $|\F| \neq 4p + 1$. Since $|\F|$ is odd, $|\F| \ge 4p + 3 \ge 4q + 3$.
+\end{proof}
+
+\section{Counterexamples with a symmetric cover}
+
+\begin{theorem}[Equal-frequency symmetric $k$-cover reduction]\label{thm:3cover}
+Fix an integer $k \ge 3$, a threshold $\rho \in (1/k, 1/2]$, $\varepsilon>0$, and a positive integer $s_0$.
+The assertion that every nontrivial finite union-closed family has a point of frequency at least $\rho$ is equivalent to its restriction to bottomed union-closed families $\F$ possessing a $k$-element cover $C = \{1, \dots, k\}$ (meeting every nonempty member of $\F$) such that:
+\begin{enumerate}
+ \item all $k$ cover points have the exact same frequency, at most $(1/k + \varepsilon)|\F|$;
+ \item fewer than $\varepsilon |\F|$ members of $\F$ contain two or more cover points;
+ \item writing $F_i$ for the exterior traces (on $\U(\F) \setminus C$) of members meeting $C$ in $\{i\}$, the families $F_1, \dots, F_k$ are union-closed of equal size and form a \emph{common-core sunflower}:
+ \[
+  F_i \vee F_j = F_i \cap F_j = K \qquad (i \neq j),
+ \]
+ every multitag section $F_J$ ($|J| \ge 2$) equals the same payload $K$, and $|K| \le \varepsilon |F_1|$;
+ \item every permutation of $C$ extends to a ground-set automorphism of $\F$, and every nonempty member of $\F$ has size at least $s_0$.
+\end{enumerate}
+The sections $F_i$ are upper ideals of the union-closed family $\mathcal U=\bigcup_i F_i$.
+\end{theorem}
+
+\begin{proof}
+The forward implication is restriction. For the converse, suppose a nontrivial finite union-closed family $\F_0$ has all coordinate frequency fractions strictly below $\rho$.
+Taking a Cartesian power on disjoint ground copies preserves all frequency fractions. Choose a large power and remove $\varnothing$ if present; the resulting empty-free union-closed family has at least two rows, keeps a strict gap below $\rho$, and has at least two inclusion-minimal rows (a unique minimum would contain a universal coordinate).
+Take a further power $G$ (with every nonempty row of size $\ge s_0$) and set $H = G^k$, choosing $G$ large enough that even after deleting any $k$ rows from $H$, every coordinate fraction remains at most $\rho - \delta$ for some fixed $\delta > 0$.
+
+Pick two distinct minimal rows $M, N$ of $G$. For $i \in [k]$, let $A_i \in H$ equal $N$ on block $i$ and $M$ on all other blocks; then $A_1, \dots, A_k$ are distinct minimal rows of $H$, permuted transitively by all permutations of the $k$ blocks of $H$.
+Set $B' = |H| - k + 1$, take $n$ fresh disjoint copies of the ground of $H$, and define on $C \sqcup E$ (where $E$ is the $n$-copy ground):
+\[
+ F_i = \bigl(H \setminus \{A_j : j \neq i\}\bigr)^n \quad (i \in [k]), \qquad
+ K = \bigl(H \setminus \{A_1, \dots, A_k\}\bigr)^n.
+\]
+Form the bottomed family
+\[
+ \F = \{\varnothing\} \;\cup\; \bigcup_{i=1}^k \bigl\{\{i\} \cup S : S \in F_i\bigr\} \;\cup\; \bigcup_{\substack{J \subseteq [k] \\ |J| \ge 2}} \bigl\{J \cup S : S \in K\bigr\}.
+\]
+Because $A_1, \dots, A_k$ are minimal in $H$, a coordinatewise union in $H$ equals $A_\ell$ if and only if both operands equal $A_\ell$. Hence for $i \neq j$, every mixed union of a word in $F_i$ with a word in $F_j$ avoids all of $A_1, \dots, A_k$ in every coordinate, giving $F_i \vee F_j = K = F_i \cap F_j$, and $\F$ is union-closed.
+
+Clearly $|F_i| = (B')^n$ and $|K| = (B' - 1)^n$, so $|K|/|F_1| = (1 - 1/B')^n \to 0$ as $n \to \infty$.
+The total multitag count is $(2^k - k - 1)(B'-1)^n = o(|\F|)$, all $k$ cover points have identical frequency approaching $1/k < \rho$, and every exterior point occurs in at most a $\rho - \delta$ fraction of the singleton sections (hence strictly below $\rho$ overall for large $n$).
+Simultaneously permuting $C$ and the $k$ blocks inside every copy of $H$ gives an $S_k$ automorphism action.
+Finally, the section identities imply that $\mathcal U$ is union-closed. If $X\in F_i$ and $X\subseteq Y\in F_j$ with $j\ne i$, then $Y=X\cup Y\in K\subseteq F_i$, which proves the upper-ideal assertion.
+\end{proof}
+
+\appendix
+\section{The graph lattice in Knill's theorem}\label{sec:knill}
+
+Knill~\cite{Knill1991,Knill1994} proved Frankl's conjecture for nontrivial union-closed families admitting generators in which each ground element occurs at most twice. The generators are vertex stars of a graph, with a loop for an element occurring in just one generator. Llano et al.~\cite{Llano2008} gave another proof for simple graphs.
+
+For a graph $G=(V,E)$ and $X\subseteq V$, let $E_X$ consist of the edges with both endpoints in $X$. The induced-edge family $\Lcal(G)=\{E_X:X\subseteq V\}$ is closed under intersection, and its complements are exactly the unions of stars. The survey argument applies Reinhold's theorem for lower semimodular lattices~\cite{Reinhold2000} to $\Lcal(G)$.
+Call a vertex subset $X \subseteq V$ \emph{canonical} (or \emph{proper}) if $G[X]$ has no isolated vertices; then $X \mapsto E_X$ is an order isomorphism from canonical subsets of $V$ onto $(\Lcal(G), \subseteq)$.
+
+Bruhn and Schaudt~\cite[\S3.2, proof of Theorem~4]{BruhnSchaudt2015} assert that $\Lcal(G)$ is lower semimodular. This would imply that whenever $a\vee b$ covers both $a$ and $b$, both cover $a\wedge b$.
+
+\begin{proposition}\label{prop:knill-gap}
+The induced-edge lattice $\Lcal(C_4)$ fails lower semimodularity.
+\end{proposition}
+
+\begin{proof}
+Number the vertices of the cycle in cyclic order. Let $A=\{0,1,3\}$ and $B=\{1,2,3\}$, and put $a=E_A$, $b=E_B$. Their join $E_V$ covers both, since $V$ is the only vertex set properly containing either triple. Their meet $E_{A\cap B}$ is empty, yet
+\[
+ \varnothing\subsetneq \{01\}=E_{\{0,1\}}\subsetneq a,
+ \qquad
+ \varnothing\subsetneq \{12\}=E_{\{1,2\}}\subsetneq b.
+\]
+\end{proof}
+
+In the survey proof, $A\cup B=B\cup\{v\}$ gives $A=(A\cap B)\cup\{v\}$, from which the authors infer that $E_A$ covers $E_{A\cap B}$. Their cover criterion assumes a canonical vertex set at the lower endpoint. Here $A\cap B=\{1,3\}$ has two isolated vertices. Knill's original proof uses local graph structure and Kleitman's lemma~\cite{Knill1994}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Bhattacharjee2026}
+D.~Bhattacharjee and U.~Bhattacharya,
+\emph{Attaining the entropy limit for union-closed families: paper, interval verification and checks},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.23645724}{doi:10.5281/zenodo.23645724}.
+
+\bibitem{BruhnSchaudt2015}
+H.~Bruhn and O.~Schaudt,
+\emph{The journey of the union-closed sets conjecture},
+Graphs Combin.\ \textbf{31} (2015), 2043--2074; arXiv:1309.3297.
+
+\bibitem{Hore2018}
+A.~Hore,
+\emph{A lower bound for the minimal counter-example to Frankl's conjecture},
+Australas.\ J.\ Combin.\ \textbf{72}(2) (2018), 350--356.
+
+\bibitem{Knill1991}
+E.~Knill,
+\emph{Families of sets with local structure},
+PhD thesis, University of Colorado at Boulder (1991).
+
+\bibitem{Knill1994}
+E.~Knill,
+\emph{Graph generated union-closed families of sets},
+arXiv:math/9409215 (1994).
+
+\bibitem{Llano2008}
+B.~Llano, J.~J.~Montellano-Ballesteros, E.~Rivera-Campo, and R.~Strausz,
+\emph{On conjectures of Frankl and El-Zahar},
+J.\ Graph Theory \textbf{57} (2008), 344--352.
+
+\bibitem{LoFaro1994}
+G.~Lo Faro,
+\emph{A note on the union-closed sets conjecture},
+J.\ Austral.\ Math.\ Soc.\ Ser.\ A \textbf{57} (1994), 230--236.
+
+\bibitem{Reinhold2000}
+J.~Reinhold,
+\emph{Frankl's conjecture is true for lower semimodular lattices},
+Graphs Combin.\ \textbf{16}(1) (2000), 115--116.
+
+\bibitem{RobertsSimpson2010}
+I.~Roberts and J.~Simpson,
+\emph{A note on the union-closed sets conjecture},
+Australas.\ J.\ Combin.\ \textbf{47} (2010), 265--267.
+
+\bibitem{VuckovicZivkovic2017}
+B.~Vučković and M.~Živković,
+\emph{The $12$-element case of Frankl's conjecture},
+IPSI BgD Trans.\ Internet Res.\ \textbf{13}(1) (2017), 65--71.
+
+\end{thebibliography}
+
+\end{document}

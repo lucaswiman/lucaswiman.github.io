@@ -1,0 +1,956 @@
+<nav class="report-toc" id="TOC" role="doc-toc">
+<h2 class="report-toc-heading">Contents</h2>
+<ul>
+<li><a href="#why-single-run-sat-benchmarks-lie" id="toc-why-single-run-sat-benchmarks-lie">Why Single-Run SAT Benchmarks Lie</a></li>
+<li><a href="#experimental-setup-and-verification-protocol" id="toc-experimental-setup-and-verification-protocol">Experimental Setup and Verification Protocol</a></li>
+<li><a href="#hardware-hygiene-p-cores-e-cores-smt-and-randomized-dispatch" id="toc-hardware-hygiene-p-cores-e-cores-smt-and-randomized-dispatch">Hardware Hygiene: P-Cores, E-Cores, SMT, and Randomized Dispatch</a></li>
+<li><a href="#perturbation-taxonomy-and-the-cadical-variable-renumbering-trap" id="toc-perturbation-taxonomy-and-the-cadical-variable-renumbering-trap">Perturbation Taxonomy — and the CaDiCaL Variable-Renumbering Trap</a></li>
+<li><a href="#hierarchical-bayesian-modeling-and-stress-testing-its-assumptions" id="toc-hierarchical-bayesian-modeling-and-stress-testing-its-assumptions">Hierarchical Bayesian Modeling — and Stress-Testing Its Assumptions</a></li>
+<li><a href="#hard-instances-and-right-censoring-stress-testing-survival-models-against-300-second-ground-truth" id="toc-hard-instances-and-right-censoring-stress-testing-survival-models-against-300-second-ground-truth">Hard Instances and Right-Censoring: Stress-Testing Survival Models Against 300-Second Ground Truth</a></li>
+<li><a href="#null-calibration-pseudoreplication-and-optimal-cpu-budget-allocation" id="toc-null-calibration-pseudoreplication-and-optimal-cpu-budget-allocation">Null Calibration, Pseudoreplication, and Optimal CPU Budget Allocation</a></li>
+<li><a href="#a-practical-playbook-for-trustworthy-sat-benchmarking" id="toc-a-practical-playbook-for-trustworthy-sat-benchmarking">A Practical Playbook for Trustworthy SAT Benchmarking</a></li>
+<li><a href="#reproducibility-and-data" id="toc-reproducibility-and-data">Reproducibility and Data</a></li>
+</ul>
+</nav>
+<section id="why-single-run-sat-benchmarks-lie" class="level2">
+<h2>Why Single-Run SAT Benchmarks Lie</h2>
+<p>Modern Conflict-Driven Clause Learning (CDCL) SAT solvers <span class="citation" data-cites="marquessilva1999grasp moskewicz2001chaff audemard2009glucose">(Marques-Silva and Sakallah 1999; Moskewicz et al. 2001; Audemard and Simon 2009)</span> are deterministic programs that behave like chaotic dynamical systems. A single flipped tie-break in the variable decision queue, a different initial phase, or a clause arriving one slot earlier in a watched-literal list changes which conflict is hit first; that conflict produces a different learnt clause, which perturbs VSIDS/VMTF activity scores, restart EMA windows, and inprocessing triggers. Within milliseconds, two runs of the <em>same</em> solver on two logically identical encodings of the <em>same</em> Boolean formula diverge onto completely unrelated search trajectories.</p>
+<p>This phenomenon — classically linked to heavy-tailed search distributions <span class="citation" data-cites="gomes1998boosting gomes2000heavy">(Gomes, Selman, and Kautz 1998; Gomes et al. 2000)</span> — makes empirical SAT research treacherous. Consider two examples from the data we collect below on SAT Competition 2022–2025 benchmarks:</p>
+<ul>
+<li>On the satisfiable prime-factoring formula <code>pyhala-braun-sat-35-4</code>, <strong>CaDiCaL 3.1.0</strong> <span class="citation" data-cites="biere2024cadical">(Biere et al. 2024)</span> solves 40 full DIMACS isomorphisms (same Boolean function, randomly renumbered variables, flipped polarities, and shuffled clauses) in anywhere from <strong>0.097 s to 11.08 s</strong> — a <strong>114.7×</strong> runtime spread.</li>
+<li>On the satisfiable cryptographic formula <code>vmpc_24</code>, <strong>CaDiCaL 3.1.0</strong> spans <strong>0.125 s to 25.96 s</strong> (<strong>207.4×</strong>), while <strong>Kissat 4.0.4</strong> <span class="citation" data-cites="biere2020kissat">(Biere et al. 2020)</span> spans <strong>0.369 s to 17.49 s</strong> (<strong>47.4×</strong>).</li>
+<li>On the harder satisfiable argumentation formula <code>arg_sat_975</code> at a 300-second timeout, <strong>Kissat 4.0.4</strong> finishes one isomorphism in <strong>4.94 s</strong> and times out past <strong>300.0 s</strong> on two others (<strong>&gt;60×</strong>).</li>
+</ul>
+<p>When a single solver’s runtime varies by one to two orders of magnitude across equivalent inputs, the standard practice of running each benchmark once on its canonical DIMACS file and comparing PAR-2 totals <span class="citation" data-cites="froleyks2021satcomp">(Froleyks et al. 2021)</span> turns small algorithmic evaluations into a coin flip. In our empirical A/A null test below — pitting <strong>Kissat 4.0.4 against an identical copy of Kissat 4.0.4</strong> across 16 competition benchmarks — a single-replicate benchmark produces an apparent geometric-mean speedup or slowdown exceeding <strong>10%</strong> in <strong>64.9%</strong> of trials, and exceeding <strong>20%</strong> in <strong>35.4%</strong> of trials (95th percentile apparent swing: <strong>1.52×</strong>).</p>
+<p>This report uses <strong>1,952 controlled, P-core-pinned single-core runs</strong> of two flagship open-source CDCL solvers — <strong>Kissat 4.0.4</strong> and <strong>CaDiCaL 3.1.0</strong> — across <strong>32 SAT Competition 2022–2025 instances</strong> to answer four concrete questions:</p>
+<ol type="1">
+<li><strong>Hardware hygiene:</strong> How much systematic distortion comes from hybrid P/E-core scheduling, SMT hyperthreading, and parallel cache/memory contention — even when conflict counts are bit-for-bit identical?</li>
+<li><strong>Perturbation taxonomy:</strong> How much trajectory variance is induced by internal PRNG seeding, variable renumbering, clause/literal shuffling, polarity flipping, and strictly logically equivalent clause rewrites? Do Kissat and CaDiCaL react the same way? <em>(Spoiler: CaDiCaL 3.1.0 is completely invariant to pure variable renumbering — a silent trap for multi-seed harnesses.)</em></li>
+<li><strong>Bayesian modeling and its assumptions:</strong> How well do hierarchical log-runtime models hold up when we empirically test log-normality, homoscedasticity, and cross-solver seed pairing on <span class="math inline">\(N = 40\)</span> replicate distributions?</li>
+<li><strong>Hard instances and right-censoring:</strong> When runtimes hit timeouts, how do complete-case filtering, PAR-2, right-censored hierarchical Log-Normal survival models, and right-censored Student-<span class="math inline">\(t\)</span> survival models compare — and where does parametric censoring extrapolation itself break down against real 300-second ground truth?</li>
+</ol>
+<hr />
+</section>
+<section id="experimental-setup-and-verification-protocol" class="level2">
+<h2>Experimental Setup and Verification Protocol</h2>
+<section id="solvers-and-hardware" class="level3">
+<h3>Solvers and Hardware</h3>
+<p>All experiments compare two single-core open-source competitive CDCL solvers with completely distinct codebases and heuristics:</p>
+<ul>
+<li><strong>Kissat 4.0.4</strong> (<code>kissat --seed=S --time=T</code>), a lean C solver emphasizing aggressive inprocessing (probing, vivification, congruence, factoring, BVE) and Focused/Stable alternation.</li>
+<li><strong>CaDiCaL 3.1.0</strong> (<code>cadical --modelalllits=true --seed=S -t T</code>), an extensible C++ CDCL solver with chronological backtracking, lucky phases, vivification, congruence, and bounded variable elimination.</li>
+</ul>
+<blockquote>
+<p><strong>Verification subtlety on CaDiCaL 3.1.0:</strong> By default (<code>--modelalllits=false</code>), CaDiCaL omits certain eliminated/unused literals from printed <code>v</code> witness lines, which causes strict full-assignment checkers to reject valid SAT models when unassigned variables default to <code>false</code>. Passing <code>--modelalllits=true</code> leaves search untouched while printing every variable <code>1..n</code>. Every single SAT result across all 1,832 perturbation runs was lifted through the inverse variable/polarity map and verified against every clause of the untouched original CNF (<code>100%</code> verified, <code>0</code> failures); every UNSAT result was cross-checked against official SAT Competition ground truth (<code>0</code> disagreements).</p>
+</blockquote>
+<p>All timed runs executed on a Linux workstation equipped with an <strong>Intel Core i7-14700K</strong> (8 physical P-cores with SMT on logical CPUs <code>0–15</code>, where <code>0,2,4,6,8,10,12,14</code> are distinct physical P-cores; plus 12 E-cores on CPUs <code>16–27</code>; 64 GiB RAM). Except in the dedicated hardware-hygiene experiment, every worker process was pinned via <code>os.sched_setaffinity</code> to its own dedicated physical P-core (<code>[0, 2, 4, 6, 8, 10, 12, 14]</code>), held an exclusive machine lock, and executed cells in a single deterministically shuffled order interleaved across solvers and perturbations.</p>
+</section>
+<section id="benchmark-corpus-and-four-experimental-panels" class="level3">
+<h3>Benchmark Corpus and Four Experimental Panels</h3>
+<p>We drew <strong>32 distinct SAT Competition 2022–2025 Main Track instances</strong> spanning 25+ benchmark families (planning, cryptography, multiplier circuits, prime factoring, coloring, hardware verification, model checking, scheduling, set covering, social golfer, quantum Kochen-Specker, argumentation, Tseitin parity, etc.):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th>Panel</th>
+<th>Instances</th>
+<th>Perturbations per <code>(instance, solver)</code></th>
+<th style="text-align: right;">Timeout</th>
+<th style="text-align: right;">Total Runs</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Perturbation Taxonomy</strong></td>
+<td>16 moderate (8 SAT, 8 UNSAT)</td>
+<td><code>orig</code> (1) + 6 single perturbations (5 each) + <code>full_iso</code> (10) = 41</td>
+<td style="text-align: right;">60 s</td>
+<td style="text-align: right;">1,312</td>
+<td>Compare chaos &amp; bias across 7 semantic-preserving transforms</td>
+</tr>
+<tr>
+<td><strong>B. Deep Tail Probe</strong></td>
+<td>6 from Panel A (3 SAT, 3 UNSAT)</td>
+<td>Extended to <span class="math inline">\(N = 40\)</span> <code>full_iso</code> reps (+30 new reps)</td>
+<td style="text-align: right;">60 s</td>
+<td style="text-align: right;">360 <em>(480 total)</em></td>
+<td>Test normality, skewness, heteroscedasticity, LOO, &amp; pairing</td>
+</tr>
+<tr>
+<td><strong>C. Hard Censoring Panel</strong></td>
+<td>16 hard (8 SAT, 8 UNSAT)</td>
+<td><code>orig</code> (1) + <code>full_iso</code> (4) = 5</td>
+<td style="text-align: right;">300 s</td>
+<td style="text-align: right;">160</td>
+<td>Stress-test right-censoring models vs. real 300 s outcomes</td>
+</tr>
+<tr>
+<td><strong>D. Hardware Hygiene</strong></td>
+<td>3 UNSAT (<code>col5_100</code>, <code>belpyramid_u</code>, <code>vliw_9bp</code>)</td>
+<td>Canonical <code>orig</code> across 5 core-pinning / contention regimes</td>
+<td style="text-align: right;">60 s</td>
+<td style="text-align: right;">120</td>
+<td>Measure P-core vs. E-core vs. SMT vs. 8-way contention</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="seven-semantic-preserving-perturbations" class="level3">
+<h3>Seven Semantic-Preserving Perturbations</h3>
+<p>For every <code>(instance, perturbation, rep)</code> triple, a deterministic hash seed produces the exact same perturbed CNF for both Kissat and CaDiCaL:</p>
+<ol type="1">
+<li><strong><code>solver_seed</code>:</strong> Byte-identical canonical DIMACS file; only <code>--seed=rep</code> (<code>1..5</code>) changes.</li>
+<li><strong><code>var_perm</code>:</strong> Random bijective variable renumbering <span class="math inline">\(\pi \in S_n\)</span>; clause order, literal order, and signs unchanged.</li>
+<li><strong><code>clause_perm</code>:</strong> Random shuffle of clause order and literal order inside every clause; variable IDs and signs unchanged.</li>
+<li><strong><code>pol_flip</code>:</strong> Independent uniform sign flip <span class="math inline">\(x_i \mapsto \pm x_i\)</span> for each variable; IDs and clause/literal order unchanged.</li>
+<li><strong><code>equiv_split</code> (strictly logically equivalent clause expansion):</strong> Randomly select <span class="math inline">\(\min(\max(1, \lfloor 0.02 m \rfloor), 500)\)</span> clauses <span class="math inline">\(C\)</span> with <span class="math inline">\(2 \le |C| \le 4\)</span>, choose an existing variable <span class="math inline">\(v \notin \operatorname{vars}(C)\)</span>, and replace <span class="math inline">\(C\)</span> with <span class="math inline">\((C \vee v) \wedge (C \vee \neg v)\)</span>. Exact same Boolean function and variable set.</li>
+<li><strong><code>equiv_res</code> (strictly logically equivalent redundant resolvent injection):</strong> Sample up to <span class="math inline">\(\min(\max(1, \lfloor 0.02 m \rfloor), 500)\)</span> clause pairs <span class="math inline">\((A \vee x), (B \vee \neg x)\)</span> whose resolvent <span class="math inline">\(A \vee B\)</span> is non-tautological, has length <span class="math inline">\(2 \le |A \vee B| \le 4\)</span>, and is not already in the CNF, and append them. Exact same Boolean function and variable set.</li>
+<li><strong><code>full_iso</code> (full hyperoctahedral DIMACS isomorphism):</strong> Simultaneous random variable permutation, uniform polarity flips, and clause/literal shuffling (<code>--seed=0</code>).</li>
+</ol>
+<hr />
+</section>
+</section>
+<section id="hardware-hygiene-p-cores-e-cores-smt-and-randomized-dispatch" class="level2">
+<h2>Hardware Hygiene: P-Cores, E-Cores, SMT, and Randomized Dispatch</h2>
+<p>Before modeling algorithmic variance, we must eliminate <em>measurement</em> variance. Modern desktop and workstation CPUs (Intel 12th–15th generation hybrid architectures, Apple Silicon performance/efficiency clusters, and heterogeneous ARM servers) contain asymmetric cores whose single-thread throughput differs dramatically, and run multiple single-core jobs concurrently over shared L3 caches, DRAM controllers, and thermal/turbo power envelopes.</p>
+<p>To isolate pure hardware and scheduling effects from search chaos, Panel D ran the exact same untouched canonical UNSAT formulas (<code>--seed=0</code>) across five pinning regimes on our Intel i7-14700K, asserting <strong>bit-for-bit identical conflict counts</strong> on every single run (<code>col5_100</code>: <code>146,335</code> Kissat / <code>147,452</code> CaDiCaL; <code>belpyramid_u</code>: <code>194,567</code> / <code>109,377</code>; <code>vliw_9bp</code>: <code>206,660</code> / <code>104,150</code>):</p>
+<figure>
+<img src="/research/drafts/chaotic-sat-benchmarking/figures/fig6_hardware_hygiene.svg" alt="Hardware-pinning and contention slowdown across five regimes on an Intel i7-14700K with bit-for-bit identical conflict counts." />
+<figcaption aria-hidden="true">Hardware-pinning and contention slowdown across five regimes on an Intel i7-14700K with bit-for-bit identical conflict counts.</figcaption>
+</figure>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th>Instance</th>
+<th>Solver</th>
+<th style="text-align: right;">Conflicts (exact)</th>
+<th style="text-align: right;">Solo P-core (<code>CPU 0</code>)</th>
+<th style="text-align: right;">8× Physical P-cores (<code>0,2..14</code>)</th>
+<th style="text-align: right;">Solo E-core (<code>CPU 16</code>)</th>
+<th style="text-align: right;">2× SMT Siblings (<code>CPUs 0,1</code>)</th>
+<th style="text-align: right;">8× Physical E-cores (<code>16..23</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>col5_100</code></td>
+<td>Kissat</td>
+<td style="text-align: right;">146,335</td>
+<td style="text-align: right;">2.21 s (1.00×)</td>
+<td style="text-align: right;">2.27 s (1.02×)</td>
+<td style="text-align: right;">3.10 s (1.40×)</td>
+<td style="text-align: right;">3.14 s (1.42×)</td>
+<td style="text-align: right;">3.20 s (1.45×)</td>
+</tr>
+<tr>
+<td><code>col5_100</code></td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">147,452</td>
+<td style="text-align: right;">2.64 s (1.00×)</td>
+<td style="text-align: right;">2.66 s (1.01×)</td>
+<td style="text-align: right;">3.73 s (1.41×)</td>
+<td style="text-align: right;">3.67 s (1.39×)</td>
+<td style="text-align: right;">3.88 s (1.47×)</td>
+</tr>
+<tr>
+<td><code>belpyramid_u</code></td>
+<td>Kissat</td>
+<td style="text-align: right;">194,567</td>
+<td style="text-align: right;">4.77 s (1.00×)</td>
+<td style="text-align: right;">4.89 s (1.03×)</td>
+<td style="text-align: right;">6.75 s (1.41×)</td>
+<td style="text-align: right;">6.81 s (1.43×)</td>
+<td style="text-align: right;">7.47 s (1.56×)</td>
+</tr>
+<tr>
+<td><code>belpyramid_u</code></td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">109,377</td>
+<td style="text-align: right;">2.71 s (1.00×)</td>
+<td style="text-align: right;">2.93 s (1.08×)</td>
+<td style="text-align: right;">3.85 s (1.42×)</td>
+<td style="text-align: right;">3.96 s (1.46×)</td>
+<td style="text-align: right;">4.74 s (1.75×)</td>
+</tr>
+<tr>
+<td><code>vliw_9bp</code></td>
+<td>Kissat</td>
+<td style="text-align: right;">206,660</td>
+<td style="text-align: right;">5.99 s (1.00×)</td>
+<td style="text-align: right;">6.25 s (1.04×)</td>
+<td style="text-align: right;">8.75 s (1.46×)</td>
+<td style="text-align: right;">8.87 s (1.48×)</td>
+<td style="text-align: right;">9.92 s (1.66×)</td>
+</tr>
+<tr>
+<td><code>vliw_9bp</code></td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">104,150</td>
+<td style="text-align: right;">3.84 s (1.00×)</td>
+<td style="text-align: right;">4.65 s (<strong>1.21×</strong>)</td>
+<td style="text-align: right;">5.60 s (1.46×)</td>
+<td style="text-align: right;">6.02 s (<strong>1.57×</strong>)</td>
+<td style="text-align: right;">7.60 s (<strong>1.98×</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>Three practical rules follow immediately from these measurements:</p>
+<ol type="1">
+<li><strong>Pin explicitly to one homogeneous core class (never let the OS float jobs across P- and E-cores).</strong> A single E-core runs CDCL <strong>1.40×–1.46× slower</strong> than a P-core on the exact same instruction stream; when 8 E-cores run in parallel over shared L2 clusters and DRAM, slowdown reaches <strong>1.45×–1.98×</strong>. Leaving <code>taskset</code> / CPU affinity unset on a hybrid CPU injects a latent 40–98% bimodal scheduling bias whenever the Linux scheduler migrates a long-running job onto an E-core. If you pin to P-cores, use physical cores only (<code>0,2,4,6,8,10,12,14</code> on i7-14700K); if you run on E-cores (e.g., to maximize throughput on a separate partition), keep <em>every</em> arm on E-cores — never mix classes.</li>
+<li><strong>Never oversubscribe SMT hyperthread siblings.</strong> Running two single-core CDCL workers on hyperthread siblings (<code>CPUs 0,1</code>) of the same physical P-core slowed both solvers by <strong>1.39×–1.57×</strong> — slower than an idle E-core! CDCL unit propagation is heavily branch- and cache-bound; two solvers sharing one core’s L1/L2 cache and branch predictor thrash each other mercilessly. By contrast, running 8 workers on <strong>8 distinct physical P-cores</strong> achieved 8× throughput at just <strong>1–8% overhead</strong> on five of six series.</li>
+<li><strong>Randomize and interleave execution order across arms when running in parallel.</strong> Notice <code>vliw_9bp</code> under CaDiCaL on 8 distinct physical P-cores: even with zero SMT sharing and zero E-core migration, wall time rose <strong>+21.1%</strong> (<code>3.84 s → 4.65 s</code>) because large hardware-verification watch lists spill out of per-core L2 into shared L3 and DRAM bandwidth. If you run all of Solver A’s jobs first and Solver B’s jobs second — or run instances in fixed order so Solver A finishes its easy instances early and runs its final hard instances at higher single-core turbo clocks and lower memory-bus contention — you bake a systematic <strong>5–20% hardware bias</strong> directly into your benchmark. Deterministically shuffling the complete <code>(arm, instance, seed)</code> job list and dispatching from a single shared pool guarantees that thermal drift, turbo-boost state, and L3/DRAM contention hit all arms symmetrically.</li>
+</ol>
+<hr />
+</section>
+<section id="perturbation-taxonomy-and-the-cadical-variable-renumbering-trap" class="level2">
+<h2>Perturbation Taxonomy — and the CaDiCaL Variable-Renumbering Trap</h2>
+<p>Panel A measured <strong>1,312 runs</strong> across 16 moderate competition instances (8 SAT, 8 UNSAT) under all seven semantic-preserving perturbations. Figure 1 summarizes both the <strong>within-instance geometric standard deviation</strong> <span class="math inline">\(\exp(s_j)\)</span> (where <span class="math inline">\(s_j = \operatorname{sd}(\log T_{j,1..R})\)</span>, so <span class="math inline">\(\exp(s_j) = 2.0\times\)</span> means one standard deviation spans a factor of two) and any systematic mean shift relative to the untouched canonical CNF.</p>
+<figure>
+<img src="/research/drafts/chaotic-sat-benchmarking/figures/fig1_perturbation_taxonomy.svg" alt="Median within-instance geometric SD across seven perturbation classes split by SAT vs. UNSAT (A), and systematic mean runtime shift relative to canonical DIMACS (B)." />
+<figcaption aria-hidden="true">Median within-instance geometric SD across seven perturbation classes split by SAT vs. UNSAT (A), and systematic mean runtime shift relative to canonical DIMACS (B).</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th>Solver</th>
+<th>Perturbation</th>
+<th style="text-align: right;">SAT med. gSD</th>
+<th style="text-align: right;">UNSAT med. gSD</th>
+<th style="text-align: right;">SAT med. max/min</th>
+<th style="text-align: right;">Identical-conflict instances</th>
+<th style="text-align: right;">Mean shift vs. <code>orig</code> (ALL)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kissat 4.0.4</strong></td>
+<td><code>solver_seed</code> (<code>--seed</code>)</td>
+<td style="text-align: right;"><strong>2.04×</strong></td>
+<td style="text-align: right;">1.16×</td>
+<td style="text-align: right;">5.8×</td>
+<td style="text-align: right;">0 / 16</td>
+<td style="text-align: right;">1.057× (<span class="math inline">\(p=0.70\)</span>)</td>
+</tr>
+<tr>
+<td><strong>Kissat 4.0.4</strong></td>
+<td><code>var_perm</code></td>
+<td style="text-align: right;"><strong>2.20×</strong></td>
+<td style="text-align: right;">1.15×</td>
+<td style="text-align: right;">6.4×</td>
+<td style="text-align: right;">0 / 16</td>
+<td style="text-align: right;">0.945× (<span class="math inline">\(p=0.69\)</span>)</td>
+</tr>
+<tr>
+<td><strong>Kissat 4.0.4</strong></td>
+<td><code>clause_perm</code></td>
+<td style="text-align: right;"><strong>2.04×</strong></td>
+<td style="text-align: right;">1.18×</td>
+<td style="text-align: right;">4.3×</td>
+<td style="text-align: right;">0 / 16</td>
+<td style="text-align: right;">1.119× (<span class="math inline">\(p=0.52\)</span>)</td>
+</tr>
+<tr>
+<td><strong>Kissat 4.0.4</strong></td>
+<td><code>pol_flip</code></td>
+<td style="text-align: right;"><strong>2.28×</strong></td>
+<td style="text-align: right;">1.14×</td>
+<td style="text-align: right;">6.7×</td>
+<td style="text-align: right;">0 / 16</td>
+<td style="text-align: right;">1.032× (<span class="math inline">\(p=0.83\)</span>)</td>
+</tr>
+<tr>
+<td><strong>Kissat 4.0.4</strong></td>
+<td><code>equiv_split</code> (2%)</td>
+<td style="text-align: right;"><strong>1.81×</strong></td>
+<td style="text-align: right;">1.16×</td>
+<td style="text-align: right;">4.0×</td>
+<td style="text-align: right;">1 / 16</td>
+<td style="text-align: right;">1.040× (<span class="math inline">\(p=0.84\)</span>)</td>
+</tr>
+<tr>
+<td><strong>Kissat 4.0.4</strong></td>
+<td><code>equiv_res</code> (2%)</td>
+<td style="text-align: right;"><strong>1.85×</strong></td>
+<td style="text-align: right;">1.09×</td>
+<td style="text-align: right;">3.9×</td>
+<td style="text-align: right;">3 / 16</td>
+<td style="text-align: right;">0.989× (<span class="math inline">\(p=0.93\)</span>)</td>
+</tr>
+<tr>
+<td><strong>Kissat 4.0.4</strong></td>
+<td><code>full_iso</code> (10 reps)</td>
+<td style="text-align: right;"><strong>1.91×</strong></td>
+<td style="text-align: right;">1.19×</td>
+<td style="text-align: right;">6.7×</td>
+<td style="text-align: right;">0 / 16</td>
+<td style="text-align: right;">1.140× (<span class="math inline">\(p=0.46\)</span>)</td>
+</tr>
+<tr>
+<td><strong>CaDiCaL 3.1.0</strong></td>
+<td><code>solver_seed</code> (<code>--seed</code>)</td>
+<td style="text-align: right;"><strong>1.42×</strong></td>
+<td style="text-align: right;">1.12×</td>
+<td style="text-align: right;">2.7×</td>
+<td style="text-align: right;">1 / 15</td>
+<td style="text-align: right;">1.273× (<span class="math inline">\(p=0.31\)</span>)</td>
+</tr>
+<tr>
+<td><strong>CaDiCaL 3.1.0</strong></td>
+<td><code>var_perm</code></td>
+<td style="text-align: right;"><strong>1.04×</strong></td>
+<td style="text-align: right;"><strong>1.03×</strong></td>
+<td style="text-align: right;"><strong>1.1×</strong></td>
+<td style="text-align: right;"><strong>15 / 15</strong></td>
+<td style="text-align: right;">1.003× (<span class="math inline">\(p=0.96\)</span>)</td>
+</tr>
+<tr>
+<td><strong>CaDiCaL 3.1.0</strong></td>
+<td><code>clause_perm</code></td>
+<td style="text-align: right;"><strong>1.83×</strong></td>
+<td style="text-align: right;">1.16×</td>
+<td style="text-align: right;">4.2×</td>
+<td style="text-align: right;">0 / 15</td>
+<td style="text-align: right;">1.250× (<span class="math inline">\(p=0.22\)</span>)</td>
+</tr>
+<tr>
+<td><strong>CaDiCaL 3.1.0</strong></td>
+<td><code>pol_flip</code></td>
+<td style="text-align: right;"><strong>1.84×</strong></td>
+<td style="text-align: right;">1.13×</td>
+<td style="text-align: right;">4.4×</td>
+<td style="text-align: right;">0 / 15</td>
+<td style="text-align: right;">1.101× (<span class="math inline">\(p=0.45\)</span>)</td>
+</tr>
+<tr>
+<td><strong>CaDiCaL 3.1.0</strong></td>
+<td><code>equiv_split</code> (2%)</td>
+<td style="text-align: right;"><strong>1.66×</strong></td>
+<td style="text-align: right;">1.13×</td>
+<td style="text-align: right;">3.7×</td>
+<td style="text-align: right;">1 / 15</td>
+<td style="text-align: right;">1.061× (<span class="math inline">\(p=0.73\)</span>)</td>
+</tr>
+<tr>
+<td><strong>CaDiCaL 3.1.0</strong></td>
+<td><code>equiv_res</code> (2%)</td>
+<td style="text-align: right;"><strong>1.95×</strong></td>
+<td style="text-align: right;">1.17×</td>
+<td style="text-align: right;">5.6×</td>
+<td style="text-align: right;">2 / 15</td>
+<td style="text-align: right;">1.154× (<span class="math inline">\(p=0.36\)</span>)</td>
+</tr>
+<tr>
+<td><strong>CaDiCaL 3.1.0</strong></td>
+<td><code>full_iso</code> (10 reps)</td>
+<td style="text-align: right;"><strong>1.72×</strong></td>
+<td style="text-align: right;">1.18×</td>
+<td style="text-align: right;">4.9×</td>
+<td style="text-align: right;">0 / 15</td>
+<td style="text-align: right;">1.217× (<span class="math inline">\(p=0.27\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Note: <code>alien_11</code> timed out at 60 s on all 10 <code>full_iso</code> runs for CaDiCaL, leaving 15 solved instances in the CaDiCaL summary.)</em></p>
+<p>Four striking patterns emerge from this taxonomy:</p>
+<section id="the-cadical-variable-renumbering-invariance-trap" class="level3">
+<h3>1. The CaDiCaL Variable-Renumbering Invariance Trap</h3>
+<p>Look at the <code>var_perm</code> row: <strong>on 15 out of 15 solved instances, CaDiCaL 3.1.0 executed the exact same number of conflicts — bit-for-bit identical — across all five random variable permutations</strong> (e.g., <code>battleship14</code>: <code>28,019</code> conflicts five times in a row; <code>carry_bits23</code>: <code>65,607</code> five times; <code>col5_100</code>: <code>147,452</code> five times). The tiny <code>1.03×–1.04×</code> wall-time SD is pure OS/cache timing jitter. On the <em>exact same five variable permutations</em>, Kissat 4.0.4 had <strong>0 / 16</strong> identical runs (<code>gSD = 2.20×</code> on SAT), swinging <strong>368×</strong> on <code>battleship14</code> (<code>0.03 s</code> / <code>2,838</code> conflicts vs. <code>11.04 s</code> / <code>628,691</code> conflicts)!</p>
+<p>Why? CaDiCaL maps external DIMACS variable IDs to internal indices in <strong>clause-arrival order</strong> during parsing, making its internal data structures completely invariant to bijective variable renaming. Kissat initializes its VMTF queue and internal indices directly in DIMACS variable-ID order.</p>
+<p><strong>Benchmarking takeaway:</strong> Multi-seed SAT harnesses that generate “replicates” purely by renumbering variables — a widespread convention — <strong>silently fail to randomize CaDiCaL</strong> (and any solver that canonicalizes variable IDs on read), turning 5 seeds into 5 pseudoreplicated copies of the same trajectory! Similarly, <code>--seed</code> alone under-perturbs CaDiCaL (<code>1.42×</code> vs. <code>1.83×</code> for <code>clause_perm</code>). To guarantee solver-agnostic trajectory randomization, always apply <strong>full hyperoctahedral DIMACS isomorphism (<code>full_iso</code>)</strong>: variable permutation, polarity flipping, and clause/literal shuffling together <span class="citation" data-cites="brummayer2010testing">(Brummayer, Lonsing, and Biere 2010)</span>.</p>
+</section>
+<section id="the-sat-vs.-unsat-variance-chasm-and-its-parity-exception" class="level3">
+<h3>2. The SAT vs. UNSAT Variance Chasm — and Its Parity Exception</h3>
+<p>Across every active perturbation, <strong>SAT instances show roughly 5× larger log-runtime standard deviations than UNSAT instances</strong> (median geometric SD <strong><code>1.7×–2.3×</code></strong> on SAT vs. <strong><code>1.09×–1.19×</code></strong> on UNSAT). Intuitively, a SAT run terminates the instant search stumbles onto <em>any</em> satisfying assignment, whereas an UNSAT run must construct a complete resolution/inprocessing refutation whose length is tightly constrained by the formula’s proof complexity (<code>belpyramid_u</code> UNSAT spanned just <code>5.18–6.10 s</code>, gSD <code>1.04×</code>, across 10 full isomorphisms).</p>
+<p>Yet UNSAT is not universally low-variance. On the Tseitin parity UNSAT formula <code>urquhart3</code>, Kissat swung <strong>10.7×</strong> (<code>0.31–3.36 s</code>, gSD <code>2.20×</code>) and CaDiCaL swung <strong>23.6×</strong> (<code>1.65–39.07 s</code> plus one 60 s timeout, gSD <code>3.33×</code>). On parity-rich UNSAT formulas, small tie-break perturbations change whether congruence closure, BVE, or XOR-like elimination unlocks a short proof or leaves the solver grinding exponential resolution — a <strong>proof-system lottery</strong> even on UNSAT.</p>
+</section>
+<section id="strictly-logically-equivalent-2-clause-rewrites-trigger-full-chaos" class="level3">
+<h3>3. Strictly Logically Equivalent 2% Clause Rewrites Trigger Full Chaos</h3>
+<p>Replacing just 2% of short clauses <span class="math inline">\(C\)</span> with <span class="math inline">\((C \vee v) \wedge (C \vee \neg v)\)</span> (<code>equiv_split</code>) or appending 2% short redundant resolvents (<code>equiv_res</code>) leaves the Boolean function and variable set 100% unchanged, yet induces nearly the same trajectory dispersion as full DIMACS scrambling (<code>1.66×–1.95×</code> on SAT for both solvers) with no statistically significant systematic overhead relative to <code>orig</code> (all <span class="math inline">\(p &gt; 0.22\)</span>). Practical implication: even tiny compiler/encoder changes in an application front-end (emitting clauses in a different order or keeping 2% redundant constraints) routinely move single-run CDCL wall time by 3×–6×.</p>
+</section>
+<section id="canonical-order-is-mildly-favorable-especially-for-cadical" class="level3">
+<h3>4. Canonical Order Is Mildly Favorable (Especially for CaDiCaL)</h3>
+<p>Across all perturbations that disrupt clause order (<code>clause_perm</code>, <code>full_iso</code>), CaDiCaL’s geometric mean runtime shifted upward by <strong>1.22×–1.25×</strong> relative to canonical <code>orig</code> (Kissat: <strong>1.12×–1.14×</strong>). Although not individually significant across 16 instances (<span class="math inline">\(p = 0.22\text{–}0.46\)</span>), the consistent direction reflects a known encoding artifact: real-world CNF encoders emit clauses in topologically structured order (e.g., gate-by-gate or timestep-by-timestep), which improves initial cache locality and CaDiCaL’s arrival-order queue initialization. Scrambling destroys that accidental locality — another reason to compare solvers on the <em>same</em> perturbation protocol (or include both canonical and scrambled strata).</p>
+<hr />
+</section>
+</section>
+<section id="hierarchical-bayesian-modeling-and-stress-testing-its-assumptions" class="level2">
+<h2>Hierarchical Bayesian Modeling — and Stress-Testing Its Assumptions</h2>
+<p>How should we estimate the population-level runtime ratio between two solvers (or a solver patch vs. baseline) when instances differ by orders of magnitude in difficulty, within-instance variance differs by an order of magnitude across SAT and UNSAT, and individual trajectories have heavy tails?</p>
+<p>A principled hierarchical Bayesian model <span class="citation" data-cites="gelman2013bda mcelreath2020rethinking abrilpla2023pymc">(Gelman et al. 2013; McElreath 2020; Abril-Pla et al. 2023)</span> treats <strong>instance <span class="math inline">\(j \in \{1,\dots,J\}\)</span> as the unit of replication</strong> and within-instance perturbations as nested nuisance draws on the log-runtime scale <span class="math inline">\(y_{j,a,k} = \log T_{j,a,k}\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\alpha_j &amp;\sim \mathcal{N}(\mu_\alpha, \tau_\alpha), \qquad \beta_j \sim \mathcal{N}(\mu_\beta, \tau_\beta), \\
+\log \sigma_{j,a} &amp;\sim \mathcal{N}(\mu_\sigma, \tau_\sigma), \\
+y_{j,a,k} &amp;\sim \mathcal{D}\!\left(\alpha_j + \beta_j \cdot \mathbb{I}[a = \text{CaDiCaL}],\;\sigma_{j,a}\right),
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(\mathcal{D}\)</span> is either a Normal likelihood (log-normal runtimes) or a Student-<span class="math inline">\(t\)</span> likelihood with degrees of freedom <span class="math inline">\(\nu \sim \operatorname{Gamma}(2, 0.2)\)</span> (heavy-tailed log-runtimes). Our primary estimand is the <strong>equal-instance-weight population log-ratio</strong> <span class="math inline">\(\beta = \frac{1}{J}\sum_{j=1}^J \beta_j\)</span>, so <span class="math inline">\(\exp(\beta) &lt; 1\)</span> means CaDiCaL is faster than Kissat on average across instances (equivalently, each instance contributes equal weight regardless of how many replicates <span class="math inline">\(R_j\)</span> it receives).</p>
+<p>Every statistical model rests on assumptions. Panel B gives us <strong><span class="math inline">\(N = 40\)</span> independent <code>full_iso</code> replicates per <code>(instance, solver)</code></strong> across 6 showcase instances (3 SAT, 3 UNSAT; 480 uncensored runs) to stress-test three core assumptions directly against empirical data.</p>
+<figure>
+<img src="/research/drafts/chaotic-sat-benchmarking/figures/fig2_distribution_shapes.svg" alt="Empirical log-runtime distributions across N=40 full DIMACS isomorphisms for three SAT instances (top) and three UNSAT instances (bottom), overlaid with Normal densities." />
+<figcaption aria-hidden="true">Empirical log-runtime distributions across N=40 full DIMACS isomorphisms for three SAT instances (top) and three UNSAT instances (bottom), overlaid with Normal densities.</figcaption>
+</figure>
+<section id="assumption-1-are-within-instance-log-runtimes-normal" class="level3">
+<h3>Assumption 1: Are Within-Instance Log-Runtimes Normal?</h3>
+<p><strong>Not on SAT.</strong> Figure 2 and the table below show that while UNSAT log-runtimes are tight and nearly Gaussian (<code>belpyramid_u</code>: Shapiro-Wilk <span class="math inline">\(p = 0.76\)</span> Kissat, <span class="math inline">\(p = 0.77\)</span> CaDiCaL; <code>col5_100</code> Kissat <span class="math inline">\(p = 0.56\)</span>; <code>vliw_9bp</code> Kissat <span class="math inline">\(p = 0.21\)</span>), <strong>4 of 6 SAT series strongly reject log-normality</strong> (<span class="math inline">\(p \le 0.018\)</span>, reaching <span class="math inline">\(p = 0.00038\)</span> on <code>rand_circ</code> Kissat and <span class="math inline">\(p = 0.00057\)</span> on <code>vmpc_24</code> CaDiCaL):</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th>Instance</th>
+<th>Status</th>
+<th>Solver</th>
+<th style="text-align: right;">Median</th>
+<th style="text-align: right;">Min – Max</th>
+<th style="text-align: right;">Spread</th>
+<th style="text-align: right;">Geom. SD</th>
+<th style="text-align: right;">Skewness</th>
+<th style="text-align: right;">Excess Kurtosis</th>
+<th style="text-align: right;">Shapiro-Wilk <span class="math inline">\(p\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pyhala_braun</code></td>
+<td>SAT</td>
+<td>Kissat</td>
+<td style="text-align: right;">2.60 s</td>
+<td style="text-align: right;">0.23 – 7.57 s</td>
+<td style="text-align: right;">33.2×</td>
+<td style="text-align: right;">2.41×</td>
+<td style="text-align: right;"><strong>−0.86</strong></td>
+<td style="text-align: right;">+0.53</td>
+<td style="text-align: right;"><strong>0.018</strong></td>
+</tr>
+<tr>
+<td><code>pyhala_braun</code></td>
+<td>SAT</td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">4.87 s</td>
+<td style="text-align: right;">0.10 – 11.08 s</td>
+<td style="text-align: right;"><strong>114.7×</strong></td>
+<td style="text-align: right;">3.07×</td>
+<td style="text-align: right;"><strong>−1.04</strong></td>
+<td style="text-align: right;">+1.02</td>
+<td style="text-align: right;"><strong>0.0020</strong></td>
+</tr>
+<tr>
+<td><code>rand_circ</code></td>
+<td>SAT</td>
+<td>Kissat</td>
+<td style="text-align: right;">8.02 s</td>
+<td style="text-align: right;">3.23 – 10.76 s</td>
+<td style="text-align: right;">3.3×</td>
+<td style="text-align: right;">1.29×</td>
+<td style="text-align: right;"><strong>−1.49</strong></td>
+<td style="text-align: right;"><strong>+3.16</strong></td>
+<td style="text-align: right;"><strong>0.00038</strong></td>
+</tr>
+<tr>
+<td><code>rand_circ</code></td>
+<td>SAT</td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">9.12 s</td>
+<td style="text-align: right;">5.07 – 15.82 s</td>
+<td style="text-align: right;">3.1×</td>
+<td style="text-align: right;">1.27×</td>
+<td style="text-align: right;">−0.20</td>
+<td style="text-align: right;">+0.28</td>
+<td style="text-align: right;">0.48</td>
+</tr>
+<tr>
+<td><code>vmpc_24</code></td>
+<td>SAT</td>
+<td>Kissat</td>
+<td style="text-align: right;">4.11 s</td>
+<td style="text-align: right;">0.37 – 17.49 s</td>
+<td style="text-align: right;">47.4×</td>
+<td style="text-align: right;">2.89×</td>
+<td style="text-align: right;">−0.18</td>
+<td style="text-align: right;">−1.09</td>
+<td style="text-align: right;">0.13</td>
+</tr>
+<tr>
+<td><code>vmpc_24</code></td>
+<td>SAT</td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">8.40 s</td>
+<td style="text-align: right;">0.13 – 25.96 s</td>
+<td style="text-align: right;"><strong>207.4×</strong></td>
+<td style="text-align: right;">2.91×</td>
+<td style="text-align: right;"><strong>−1.55</strong></td>
+<td style="text-align: right;"><strong>+3.52</strong></td>
+<td style="text-align: right;"><strong>0.00057</strong></td>
+</tr>
+<tr>
+<td><code>belpyramid_u</code></td>
+<td>UNSAT</td>
+<td>Kissat</td>
+<td style="text-align: right;">5.56 s</td>
+<td style="text-align: right;">5.16 – 6.10 s</td>
+<td style="text-align: right;">1.2×</td>
+<td style="text-align: right;">1.04×</td>
+<td style="text-align: right;">+0.18</td>
+<td style="text-align: right;">+0.32</td>
+<td style="text-align: right;">0.76</td>
+</tr>
+<tr>
+<td><code>belpyramid_u</code></td>
+<td>UNSAT</td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">4.70 s</td>
+<td style="text-align: right;">3.76 – 5.85 s</td>
+<td style="text-align: right;">1.6×</td>
+<td style="text-align: right;">1.11×</td>
+<td style="text-align: right;">−0.05</td>
+<td style="text-align: right;">−0.37</td>
+<td style="text-align: right;">0.77</td>
+</tr>
+<tr>
+<td><code>col5_100</code></td>
+<td>UNSAT</td>
+<td>Kissat</td>
+<td style="text-align: right;">2.77 s</td>
+<td style="text-align: right;">1.93 – 3.85 s</td>
+<td style="text-align: right;">2.0×</td>
+<td style="text-align: right;">1.17×</td>
+<td style="text-align: right;">+0.10</td>
+<td style="text-align: right;">+0.22</td>
+<td style="text-align: right;">0.56</td>
+</tr>
+<tr>
+<td><code>col5_100</code></td>
+<td>UNSAT</td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">2.78 s</td>
+<td style="text-align: right;">2.18 – 5.60 s</td>
+<td style="text-align: right;">2.6×</td>
+<td style="text-align: right;">1.25×</td>
+<td style="text-align: right;"><strong>+1.00</strong></td>
+<td style="text-align: right;">+0.65</td>
+<td style="text-align: right;"><strong>0.010</strong></td>
+</tr>
+<tr>
+<td><code>vliw_9bp</code></td>
+<td>UNSAT</td>
+<td>Kissat</td>
+<td style="text-align: right;">6.20 s</td>
+<td style="text-align: right;">4.92 – 8.93 s</td>
+<td style="text-align: right;">1.8×</td>
+<td style="text-align: right;">1.12×</td>
+<td style="text-align: right;">+0.65</td>
+<td style="text-align: right;">+1.36</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr>
+<td><code>vliw_9bp</code></td>
+<td>UNSAT</td>
+<td>CaDiCaL</td>
+<td style="text-align: right;">5.44 s</td>
+<td style="text-align: right;">4.72 – 6.60 s</td>
+<td style="text-align: right;">1.4×</td>
+<td style="text-align: right;">1.10×</td>
+<td style="text-align: right;">+0.26</td>
+<td style="text-align: right;">−1.16</td>
+<td style="text-align: right;"><strong>0.022</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Look closely at the <strong>sign of skewness</strong> — it exposes the physical mechanism behind the deviation from log-normality (visible in Figure 3A’s Q-Q plot):</p>
+<ul>
+<li><strong>Every SAT series is negatively skewed</strong> (down to <span class="math inline">\(-1.55\)</span>), producing a sharp downward bend in the left Q-Q tail: occasionally a CDCL search hits a lucky early branch and solves <code>pyhala_braun</code> in 0.10 s or <code>vmpc_24</code> in 0.13 s — <strong>50×–70× faster than its median</strong>!</li>
+<li><strong>UNSAT series are near-symmetric or mildly right-skewed</strong> (up to <span class="math inline">\(+1.00\)</span>): refutations have a hard proof-size floor, so rare deviations go <em>upward</em> (slow proof paths), never 50× downward.</li>
+</ul>
+<p>Under a symmetric Normal likelihood, a single 70× lucky SAT hit pulls the estimated log-mean dramatically downward and inflates <span class="math inline">\(\sigma\)</span>. Replacing Normal with a heavy-tailed <strong>Student-<span class="math inline">\(t\)</span> likelihood</strong> (<code>M4</code>) estimates <span class="math inline">\(\nu = 10.6\)</span> (94% CrI <code>[4.8, 20.3]</code>), eliminates NUTS divergences (<code>0</code> vs. <code>9</code> for <code>M3</code>), and wins out-of-sample PSIS-LOO <span class="citation" data-cites="vehtari2017loo">(Vehtari, Gelman, and Gabry 2017)</span> with <strong>stacking weight 0.90</strong> (Figure 3C).</p>
+<figure>
+<img src="/research/drafts/chaotic-sat-benchmarking/figures/fig3_qq_and_pairing.svg" alt="Empirical assumption tests on N=40 replicates: (A) standardized Normal Q-Q split by SAT vs. UNSAT; (B) Kissat vs. CaDiCaL standardized log-runtimes on identical permuted CNFs; (C) PSIS-LOO model comparison." />
+<figcaption aria-hidden="true">Empirical assumption tests on N=40 replicates: (A) standardized Normal Q-Q split by SAT vs. UNSAT; (B) Kissat vs. CaDiCaL standardized log-runtimes on identical permuted CNFs; (C) PSIS-LOO model comparison.</figcaption>
+</figure>
+</section>
+<section id="assumption-2-homoscedasticity-vs.-arm-specific-heteroscedasticity" class="level3">
+<h3>Assumption 2: Homoscedasticity vs. Arm-Specific Heteroscedasticity</h3>
+<p>The single biggest modeling failure in Figure 3C is <strong>not</strong> Normal vs. Student-<span class="math inline">\(t\)</span> — it is assuming a <strong>single pooled residual variance <span class="math inline">\(\sigma\)</span> (<code>M1</code>)</strong> across all instances:</p>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 10%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Residual Scale</th>
+<th>Likelihood</th>
+<th style="text-align: right;"><span class="math inline">\(\mathrm{ELPD}_{\text{LOO}}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\Delta\mathrm{ELPD}\)</span> (SE)</th>
+<th style="text-align: right;">Stacking Weight</th>
+<th>Est. Ratio <span class="math inline">\(\exp(\beta)\)</span> [94% CrI]</th>
+<th style="text-align: right;"><span class="math inline">\(P(\text{CaDiCaL faster})\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M4</strong></td>
+<td>Per-<code>(inst, arm)</code> <span class="math inline">\(\sigma_{j,a}\)</span></td>
+<td><strong>Student-<span class="math inline">\(t\)</span></strong> (<span class="math inline">\(\nu=10.6\)</span>)</td>
+<td style="text-align: right;"><strong>−56.0</strong></td>
+<td style="text-align: right;"><strong>0.0</strong> (—)</td>
+<td style="text-align: right;"><strong>0.90</strong></td>
+<td><strong>1.078</strong> <code>[0.968, 1.192]</code></td>
+<td style="text-align: right;">0.088</td>
+</tr>
+<tr>
+<td><strong>M3</strong></td>
+<td>Per-<code>(inst, arm)</code> <span class="math inline">\(\sigma_{j,a}\)</span></td>
+<td>Normal</td>
+<td style="text-align: right;">−59.4</td>
+<td style="text-align: right;">−3.4 (3.0)</td>
+<td style="text-align: right;">0.07</td>
+<td>1.067 <code>[0.969, 1.185]</code></td>
+<td style="text-align: right;">0.105</td>
+</tr>
+<tr>
+<td><strong>M2</strong></td>
+<td>Per-instance <span class="math inline">\(\sigma_j\)</span></td>
+<td>Normal</td>
+<td style="text-align: right;">−75.7</td>
+<td style="text-align: right;">−19.7 (6.7)</td>
+<td style="text-align: right;">0.02</td>
+<td>1.064 <code>[0.961, 1.174]</code></td>
+<td style="text-align: right;">0.113</td>
+</tr>
+<tr>
+<td><strong>M1</strong></td>
+<td>Pooled global <span class="math inline">\(\sigma\)</span></td>
+<td>Normal</td>
+<td style="text-align: right;"><strong>−456.7</strong></td>
+<td style="text-align: right;"><strong>−400.6</strong> (28.0)</td>
+<td style="text-align: right;">0.00</td>
+<td><strong>1.139</strong> <code>[1.018, 1.259]</code></td>
+<td style="text-align: right;"><strong>0.010</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Allowing per-instance variance (<code>M1 → M2</code>) improves out-of-sample predictive accuracy by <strong>+381 ELPD</strong> (<code>13.6</code> standard errors!), and allowing solver-specific scales (<code>M2 → M3</code>) adds another <strong>+16.3 ELPD</strong> (e.g., on <code>belpyramid_u</code>, Kissat has <span class="math inline">\(\sigma = 0.035\)</span> while CaDiCaL has <span class="math inline">\(\sigma = 0.101\)</span>; in Panel A on <code>battleship14</code>, Kissat had gSD <code>3.90×</code> while CaDiCaL had <code>1.11×</code>!). Crucially, <strong>the misspecified pooled-<span class="math inline">\(\sigma\)</span> model <code>M1</code> is overconfident and wrong</strong>: it shrinks precision estimates across tight UNSATs and wild SATs into one compromised <span class="math inline">\(\sigma\)</span>, falsely reporting <code>99%</code> certainty (<code>1.139 [1.018, 1.259]</code>, <span class="math inline">\(P(\text{CaDiCaL faster}) = 0.010\)</span>) where all three properly heteroscedastic models (<code>M2</code>–<code>M4</code>) agree that the 94% CrI straddles <code>1.0</code> (<code>[0.968, 1.192]</code>).</p>
+</section>
+<section id="assumption-3-does-seed-pairing-reduce-variance-across-different-solvers" class="level3">
+<h3>Assumption 3: Does Seed Pairing Reduce Variance Across Different Solvers?</h3>
+<p>In paired A/B benchmarks, it is tempting to feed Solver A and Solver B the <em>same</em> permuted CNF (replicate <span class="math inline">\(k\)</span>) and model the paired log-difference <span class="math inline">\(d_{j,k} = \log T_{B,j,k} - \log T_{A,j,k}\)</span> expecting shared permutation difficulty to cancel out.</p>
+<p>Figure 3B tests that assumption directly across all <strong>240 exact pairs</strong> in Panel B (<span class="math inline">\(N = 40\)</span> identical <code>full_iso</code> CNFs per showcase instance): <strong>the pooled within-instance Pearson correlation between Kissat and CaDiCaL is <span class="math inline">\(r = +0.01\)</span> (<span class="math inline">\(p = 0.86\)</span>)</strong>, and not a single one of the six instances shows a significant correlation (<span class="math inline">\(r \in [-0.13, +0.13]\)</span>, all <span class="math inline">\(p \ge 0.42\)</span>; paired variance ratio <span class="math inline">\(\operatorname{Var}(y_C - y_K)/(\operatorname{Var}(y_C)+\operatorname{Var}(y_K)) \in [0.88, 1.13]\)</span>, mean <span class="math inline">\(0.995\)</span>). Across all 15 solved moderate instances in Panel A, correlations are likewise scattered symmetrically around zero.</p>
+<p><strong>Why?</strong> Because Kissat and CaDiCaL have different parsers, decision queues, restart schedules, and inprocessing pipelines, a “lucky” variable/clause ordering for Kissat has zero predictive power for CaDiCaL — each solver draws an <em>independent</em> chaotic trajectory. Pairing by permutation seed <em>does</em> reduce variance when testing a localized algorithmic tweak inside the <strong>same</strong> solver (where unaffected instances execute an identical prefix of search), which is why hierarchical models should either model <code>(instance, arm)</code> observations with separate residual draws (as above) or estimate an explicit within-pair correlation rather than assuming pairing cancels chaos across distinct solvers.</p>
+<hr />
+</section>
+</section>
+<section id="hard-instances-and-right-censoring-stress-testing-survival-models-against-300-second-ground-truth" class="level2">
+<h2>Hard Instances and Right-Censoring: Stress-Testing Survival Models Against 300-Second Ground Truth</h2>
+<p>Real SAT benchmarks do not finish cleanly: hard instances hit timeouts. Panel C ran <strong>16 harder SAT Competition instances</strong> (8 SAT, 8 UNSAT) × 5 replicates (<code>orig</code> + 4 <code>full_iso</code>) × 2 solvers = <strong>160 runs at a 300-second budget</strong>.</p>
+<p>Because we collected real runtimes all the way to <strong>300 seconds</strong>, we can run a direct <strong>empirical censoring stress test</strong>: artificially censor the <em>exact same 160 runs</em> at <span class="math inline">\(T_{\text{cut}} \in \{15, 30, 60, 120, 300\}\text{ s}\)</span> and compare five estimators:</p>
+<ol type="1">
+<li><strong>Complete-case (jointly solved only):</strong> equal-instance-weight geometric ratio dropping any pair with a timeout.</li>
+<li><strong>PAR-2 ratio:</strong> <span class="math inline">\(\sum \text{PAR2}_{\text{CaDiCaL}} / \sum \text{PAR2}_{\text{Kissat}}\)</span> where timeouts count as <span class="math inline">\(2 \times T_{\text{cut}}\)</span>.</li>
+<li><strong>Right-censored Hierarchical Log-Normal:</strong> treats every timeout <span class="math inline">\(T_{j,a,k} &gt; T_{\text{cut}}\)</span> via its exact survival probability <span class="math inline">\(\log\bigl(1 - \Phi((\log T_{\text{cut}} - \mu_{j,a}) / \sigma_j)\bigr)\)</span>.</li>
+<li><strong>Right-censored Hierarchical Student-<span class="math inline">\(t\)</span>:</strong> replaces the Normal CCDF with the Student-<span class="math inline">\(t\)</span> survival function <span class="math inline">\(1 - F_\nu\)</span>.</li>
+</ol>
+<figure>
+<img src="/research/drafts/chaotic-sat-benchmarking/figures/fig4_hard_censoring_validation.svg" alt="Estimator stability under artificial right-censoring at 15s–300s (A), and per-instance 300-second runtime scatter across all 16 hard competition instances (B)." />
+<figcaption aria-hidden="true">Estimator stability under artificial right-censoring at 15s–300s (A), and per-instance 300-second runtime scatter across all 16 hard competition instances (B).</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Cutoff <span class="math inline">\(T_{\text{cut}}\)</span></th>
+<th style="text-align: right;">Censored</th>
+<th style="text-align: right;">Solved (K / C)</th>
+<th style="text-align: right;">Complete-Case Ratio</th>
+<th style="text-align: right;">PAR-2 Ratio</th>
+<th>Censored Hier. Log-Normal [94% CrI]</th>
+<th>Censored Hier. Student-<span class="math inline">\(t\)</span> [94% CrI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><strong>15 s</strong></td>
+<td style="text-align: right;">91.3%</td>
+<td style="text-align: right;">1 / 13</td>
+<td style="text-align: right;"><em>(0 pairs)</em></td>
+<td style="text-align: right;"><strong>0.864×</strong></td>
+<td>0.652× <code>[0.06, 2.35]</code></td>
+<td>0.641× <code>[0.04, 2.33]</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>30 s</strong></td>
+<td style="text-align: right;">85.0%</td>
+<td style="text-align: right;">8 / 16</td>
+<td style="text-align: right;">0.872×</td>
+<td style="text-align: right;"><strong>0.878×</strong></td>
+<td>1.189× <code>[0.24, 3.22]</code></td>
+<td>1.248× <code>[0.26, 3.52]</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>60 s</strong></td>
+<td style="text-align: right;">62.5%</td>
+<td style="text-align: right;">32 / 28</td>
+<td style="text-align: right;"><strong>0.448×</strong></td>
+<td style="text-align: right;"><strong>0.981×</strong></td>
+<td><strong>1.643×</strong> <code>[0.79, 3.42]</code></td>
+<td><strong>1.675×</strong> <code>[0.77, 3.46]</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>120 s</strong></td>
+<td style="text-align: right;">28.1%</td>
+<td style="text-align: right;">60 / 55</td>
+<td style="text-align: right;"><strong>0.563×</strong></td>
+<td style="text-align: right;"><strong>1.065×</strong></td>
+<td>1.050× <code>[0.69, 1.55]</code></td>
+<td>1.062× <code>[0.72, 1.60]</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>300 s</strong></td>
+<td style="text-align: right;">11.9%</td>
+<td style="text-align: right;">72 / 69</td>
+<td style="text-align: right;"><strong>0.676×</strong></td>
+<td style="text-align: right;"><strong>1.169×</strong></td>
+<td><strong>0.933×</strong> <code>[0.71, 1.18]</code></td>
+<td><strong>0.953×</strong> <code>[0.75, 1.37]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Figure 4 exposes <strong>four critical lessons</strong> — including an honest look at where <em>even right-censored Bayesian survival models</em> hit a real boundary:</p>
+<section id="complete-case-filtering-suffers-catastrophic-survivor-bias" class="level3">
+<h3>1. Complete-Case Filtering Suffers Catastrophic Survivor Bias</h3>
+<p>At 300 s, Kissat solves more runs (<code>72/80</code> vs. <code>69/80</code>), achieves 17% lower PAR-2 (<code>10,355 s</code> vs. <code>12,103 s</code>), and beats CaDiCaL on <strong>all 8 hard UNSAT instances</strong> (<code>1.25×–1.62×</code> faster on every single one). Yet dropping timeouts gives a complete-case geometric ratio of <strong><code>0.676×</code></strong> at 300 s and <strong><code>0.448×</code></strong> at 60 s — falsely claiming CaDiCaL is 1.5×–2.2× faster! Why? Because complete-case completely deletes <code>folkman_190</code> (where Kissat solved <code>4/5</code> in <code>59–156 s</code> and CaDiCaL timed out <code>5/5</code> at <code>300 s</code>), while retaining CaDiCaL’s two massive SAT wins (<code>scpc_800</code>: <code>0.67 s</code> vs. <code>58.4 s</code>, <strong>87×</strong>; <code>heule_nol</code>: <code>2.38 s</code> vs. <code>56.0 s</code>, <strong>23×</strong>).</p>
+</section>
+<section id="par-2-flips-sign-with-the-budget-and-measures-a-different-estimand" class="level3">
+<h3>2. PAR-2 Flips Sign with the Budget and Measures a Different Estimand</h3>
+<p>Look at the PAR-2 column: at 15 s and 30 s, PAR-2 favors CaDiCaL (<code>0.864×</code>, <code>0.878×</code>); at 60 s it is a dead heat (<code>0.981×</code>); at 120 s it flips to Kissat (<code>1.065×</code>); at 300 s Kissat leads by 17% (<code>1.169×</code>). Moreover, even at 300 s with only 12% censoring, <strong>PAR-2 (<code>1.169×</code>, Kissat faster) and the hierarchical geometric ratio (<code>0.953× [0.75, 1.37]</code>, ambiguous / slight CaDiCaL tilt) disagree in sign</strong> — and <em>both are mathematically right about their own estimands</em>:</p>
+<ul>
+<li><strong>PAR-2</strong> is an arithmetic sum weighted heavily by the slowest instances and timeouts (<code>folkman_190</code>’s five 600 s penalties dominate <code>scpc_800</code>’s 58 s win).</li>
+<li><strong>Equal-weight geometric ratio <span class="math inline">\(\exp(\beta)\)</span></strong> gives every instance equal multiplicative weight, so CaDiCaL’s 87× (<code>-4.47</code> log units) and 23× (<code>-3.16</code> log units) SAT wins balance Kissat’s eight <code>1.35×</code> (<code>+0.30</code> log units each) UNSAT wins plus <code>folkman_190</code>, leaving enormous between-instance heterogeneity (<span class="math inline">\(\tau_\beta \approx 1.07\)</span>) and an honest 94% CrI spanning <code>[0.75, 1.37]</code>.</li>
+</ul>
+<p>Always report <strong>both</strong> the survival/geometric contrast (for typical multiplicative speedup across instances) and solved-count / PAR-2 (for competition-style throughput on hard bottlenecks) — they answer genuinely different questions.</p>
+</section>
+<section id="honest-failure-mode-the-60-second-censoring-cliff" class="level3">
+<h3>3. Honest Failure Mode: The 60-Second Censoring Cliff</h3>
+<p>Now look closely at <span class="math inline">\(T_{\text{cut}} = 60\text{ s}\)</span> in Figure 4A: <strong>both</strong> right-censored Bayesian models overshoot to <strong><code>1.64×–1.68×</code></strong> (versus <code>1.06×</code> at 120 s and <code>0.95×</code> at 300 s). We can test their tail-extrapolation assumption directly against the real 300-second data:</p>
+<ul>
+<li>Of the <strong>100 cells</strong> censored at <code>60 s</code>, <strong><code>81</code> (81.0%)</strong> actually solved before <code>300 s</code>, with an observed median solve time of <strong><code>87.9 s</code></strong>.</li>
+<li>Yet the models fit <em>only</em> on <code>60 s</code>-censored data predicted only <strong><code>62.4</code> (Normal, 62.4%)</strong> to <strong><code>63.3</code> (Student-<span class="math inline">\(t\)</span>, 63.3%)</strong> solves in <code>(60 s, 300 s]</code>, with a predicted conditional median time of <strong><code>249–289 s</code></strong> (Brier score <code>0.202</code>).</li>
+</ul>
+<p>Figure 4B shows <em>why</em>: the vertical dashed line at <code>60 s</code> slices right through an <strong>asymmetric solver cliff</strong>. Four hard UNSAT instances (<code>plan_16c</code>, <code>kochen_specker</code>, <code>ktf_tf3</code>, <code>gray_manthey</code>) sit just <em>below</em> <code>60 s</code> for Kissat (<code>51–68 s</code>) and just <em>above</em> <code>60 s</code> for CaDiCaL (<code>64–91 s</code>). At <span class="math inline">\(T_{\text{cut}} = 60\text{ s}\)</span>, CaDiCaL is <code>0/5</code> solved on those instances, so the censoring likelihood has <strong>zero information about how far past 60 s CaDiCaL sits</strong> — it can only extrapolate from the wide hierarchical prior (<span class="math inline">\(\tau_\beta \approx 1.5\)</span>), pushing CaDiCaL’s imputed medians out toward 200+ seconds instead of 78 seconds! Once the timeout crosses the cliff (<code>120 s</code>, 28% censoring), the Bayesian estimates snap straight back into agreement (<code>1.05×–1.06×</code>, <code>0</code> divergences, <span class="math inline">\(\hat{R} \le 1.005\)</span>).</p>
+<p><strong>Lesson:</strong> Right-censored survival modeling cures moderate censoring (<code>&lt;= 30%</code>) and completely avoids complete-case sign flips, <strong>but it cannot conjure information out of 60–90% censored cells sitting on a threshold cliff.</strong> If most of your benchmark times out, raise the budget before trusting any parametric survival extrapolation.</p>
+</section>
+<section id="mcmc-geometry-warning-outliers-and-censoring-funnels" class="level3">
+<h3>4. MCMC Geometry Warning: Outliers and Censoring Funnels</h3>
+<p>Two diagnostic issues surfaced while fitting the 300 s panel — both directly tied to CDCL’s heavy tails:</p>
+<ul>
+<li>When we initially fit 32 unconstrained per-<code>(instance, arm)</code> scales <span class="math inline">\(\sigma_{j,a}\)</span> on 5-replicate censored data, <code>0/5</code>-solved cells (<code>folkman_190</code> on CaDiCaL) created a classic Neal’s funnel (<code>131</code> divergences at 120 s, <span class="math inline">\(\hat{R} = 1.27\)</span> at 300 s). Switching to a regularized per-instance scale (<span class="math inline">\(\sigma_j = 0.05 + \exp(\mu_\sigma + \tau_\sigma z_j)\)</span>) eliminated every divergence across 15 s, 60 s, and 120 s (<code>0</code> divergences, <span class="math inline">\(\hat{R} \le 1.005\)</span>).</li>
+<li>At 300 s, the <strong>Normal</strong> censored model <em>still</em> hit <code>156</code> divergences whereas the <strong>Student-<span class="math inline">\(t\)</span></strong> censored model hit <strong><code>0</code> divergences</strong> — driven by <code>brent_69</code>, where CaDiCaL solved one seed in <code>4.56 s</code> and timed out at <code>300.0 s</code> on the other four (<code>&gt;65×</code> outlier!). Heavy-tailed SAT outliers actively break Gaussian censoring geometry; always inspect divergences and <span class="math inline">\(\hat{R}\)</span>, and prefer Student-<span class="math inline">\(t\)</span> likelihoods when outliers coexist with timeouts.</li>
+</ul>
+<hr />
+</section>
+</section>
+<section id="null-calibration-pseudoreplication-and-optimal-cpu-budget-allocation" class="level2">
+<h2>Null Calibration, Pseudoreplication, and Optimal CPU Budget Allocation</h2>
+<p>Finally, we used our real <code>full_iso</code> runtime pools from Panels A and B to run <strong>2,000 empirical A/A null simulations</strong> (comparing Kissat 4.0.4 against an <em>identical</em> copy of Kissat 4.0.4 across our 16 moderate instances) and derive exact fixed-budget power curves.</p>
+<figure>
+<img src="/research/drafts/chaotic-sat-benchmarking/figures/fig5_aa_null_and_budget.svg" alt="Empirical A/A null swing probabilities and heterogeneous-null pseudoreplication hazard (A), and fixed-budget power across (J instances × R replicates) with equal vs. Neyman allocation (B)." />
+<figcaption aria-hidden="true">Empirical A/A null swing probabilities and heterogeneous-null pseudoreplication hazard (A), and fixed-budget power across (J instances × R replicates) with equal vs. Neyman allocation (B).</figcaption>
+</figure>
+<section id="how-often-do-identical-solvers-look-1020-different" class="level3">
+<h3>How Often Do Identical Solvers Look 10–20% Different?</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Replicates <span class="math inline">\(R\)</span> (Kissat vs. Kissat, <span class="math inline">\(J=16\)</span>)</th>
+<th style="text-align: right;"><span class="math inline">\(P(|\text{geomean swing}| &gt; 5\%)\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(P(|\text{geomean swing}| &gt; 10\%)\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(P(|\text{geomean swing}| &gt; 20\%)\)</span></th>
+<th style="text-align: right;">95th-pct apparent swing</th>
+<th style="text-align: right;">Clustered <span class="math inline">\(t\)</span>-test FP (<span class="math inline">\(\alpha=0.05\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><strong><span class="math inline">\(R = 1\)</span></strong></td>
+<td style="text-align: right;"><strong>82.1%</strong></td>
+<td style="text-align: right;"><strong>64.9%</strong></td>
+<td style="text-align: right;"><strong>35.4%</strong></td>
+<td style="text-align: right;"><strong>1.52×</strong></td>
+<td style="text-align: right;">3.7%</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><span class="math inline">\(R = 2\)</span></strong></td>
+<td style="text-align: right;">72.1%</td>
+<td style="text-align: right;">50.9%</td>
+<td style="text-align: right;">18.8%</td>
+<td style="text-align: right;">1.34×</td>
+<td style="text-align: right;">3.8%</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><span class="math inline">\(R = 3\)</span></strong></td>
+<td style="text-align: right;">67.5%</td>
+<td style="text-align: right;">42.1%</td>
+<td style="text-align: right;">11.7%</td>
+<td style="text-align: right;">1.30×</td>
+<td style="text-align: right;">3.9%</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><span class="math inline">\(R = 5\)</span></strong></td>
+<td style="text-align: right;">59.8%</td>
+<td style="text-align: right;">30.1%</td>
+<td style="text-align: right;">4.2%</td>
+<td style="text-align: right;">1.21×</td>
+<td style="text-align: right;">4.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><span class="math inline">\(R = 10\)</span></strong></td>
+<td style="text-align: right;">45.1%</td>
+<td style="text-align: right;">14.5%</td>
+<td style="text-align: right;">0.2%</td>
+<td style="text-align: right;">1.14×</td>
+<td style="text-align: right;">4.0%</td>
+</tr>
+</tbody>
+</table>
+<p><em>(CaDiCaL vs. CaDiCaL gives virtually identical numbers: <code>64.5%</code> chance of a <code>&gt;10%</code> swing and <code>1.50×</code> 95th-percentile swing at <span class="math inline">\(R = 1\)</span>.)</em></p>
+<p>This table explains why so many reported “5–15% solver speedups” vanish on replication: <strong>on a 16-instance single-seed benchmark, pure trajectory chaos generates apparent 10%+ speedups two-thirds of the time even when the two binaries are byte-for-byte identical.</strong> Meanwhile, notice the <strong>pseudoreplication hazard</strong> in Figure 5A (dashed orange curve): if a real solver change has <em>zero</em> population mean effect (<span class="math inline">\(\mu_\beta = 0\)</span>) but helps some instances and hurts others (<span class="math inline">\(\tau_\beta = 0.30\)</span>), running <span class="math inline">\(R = 10\)</span> replicates per instance and feeding all <span class="math inline">\(J \cdot R = 160\)</span> cells into a naive unclustered <span class="math inline">\(t\)</span>-test inflates the false-positive rate from <code>5%</code> to <strong><code>15.1%</code></strong> (and exceeds <code>40%</code> for larger <span class="math inline">\(\tau_\beta\)</span>), because repeated seeds on the same instance are not independent observations of <span class="math inline">\(\beta_j\)</span>. Clustering by instance (or fitting a hierarchical model with random slopes <span class="math inline">\(\beta_j\)</span>) keeps Type-I error calibrated at or below <code>5%</code>.</p>
+</section>
+<section id="how-to-spend-a-fixed-cpu-budget-instances-vs.-replicates-vs.-neyman-allocation" class="level3">
+<h3>How to Spend a Fixed CPU Budget: Instances vs. Replicates vs. Neyman Allocation</h3>
+<p>Suppose you have a fixed budget of <span class="math inline">\(B = J \cdot R = 240\)</span> single-core runs per arm. Under a hierarchical model with between-instance effect heterogeneity <span class="math inline">\(\tau_\beta\)</span> and within-instance difference variance <span class="math inline">\(\sigma_{\Delta,j}^2 = \sigma_{j,A}^2 + \sigma_{j,B}^2\)</span>, the standard error of the equal-weight population mean <span class="math inline">\(\hat{\beta}\)</span> is:</p>
+<p><span class="math display">\[
+\operatorname{SE}_{\text{equal}}(\hat{\beta}) = \sqrt{\frac{\tau_\beta^2 + \overline{\sigma_\Delta^2}/R}{J}} = \sqrt{\frac{R\,\tau_\beta^2 + \overline{\sigma_\Delta^2}}{B}}.
+\]</span></p>
+<p>Look at the numerator <span class="math inline">\(R\,\tau_\beta^2 + \overline{\sigma_\Delta^2}\)</span> — it gives two crisp, mathematically unavoidable design laws (plotted in Figure 5B using our empirically measured <span class="math inline">\(\overline{\sigma_\Delta^2} = 0.810\)</span>, <span class="math inline">\(\overline{\sigma_\Delta} = 0.744\)</span>):</p>
+<ol type="1">
+<li><strong>When you can draw more distinct instances (<span class="math inline">\(J\)</span> is unconstrained), maximizing <span class="math inline">\(J\)</span> beats increasing <span class="math inline">\(R\)</span>.</strong> Holding <span class="math inline">\(B = J \cdot R\)</span> fixed, every replicate you spend on an <em>existing</em> instance buys <span class="math inline">\(\sigma_\Delta^2 / B\)</span> reduction on within-instance noise at the cost of <em>multiplying</em> the between-instance variance term <span class="math inline">\(\tau_\beta^2 / J = R\,\tau_\beta^2 / B\)</span> by <span class="math inline">\(R\)</span>! Even for a modest single-feature patch (<span class="math inline">\(\tau_\beta = 0.15\)</span>), <span class="math inline">\(J=240, R=1\)</span> strictly outperforms <span class="math inline">\(J=48, R=5\)</span> (<code>36.7%</code> vs. <code>33.7%</code> power for a 10% effect); for moderate heterogeneity (<span class="math inline">\(\tau_\beta = 0.30\)</span>), power drops from <code>34.4%</code> at <span class="math inline">\(R=1\)</span> to <code>26.0%</code> at <span class="math inline">\(R=5\)</span>.</li>
+<li><strong>When your benchmark corpus <span class="math inline">\(J\)</span> is fixed (or you need per-instance precision), Neyman allocation <span class="citation" data-cites="neyman1934representative">(Neyman 1934)</span> (<span class="math inline">\(R_j \propto \sigma_{\Delta,j}\)</span>) beats uniform replication hands-down.</strong> Because SAT instances have <span class="math inline">\(\sigma_j \approx 0.7\text{–}1.1\)</span> while UNSAT instances have <span class="math inline">\(\sigma_j \approx 0.04\text{–}0.16\)</span>, spending 10 seeds on <code>belpyramid_u</code> (<code>gSD = 1.04×</code>) wastes 90% of its CPU budget. Reallocating replicates proportionally to a pilot estimate of <span class="math inline">\(\sigma_{\Delta,j}\)</span> reduces the within-instance variance term from <span class="math inline">\(\overline{\sigma_\Delta^2}\)</span> (<code>0.810</code>) to <span class="math inline">\((\overline{\sigma_\Delta})^2\)</span> (<code>0.553</code>) — a <strong>31.7% free variance reduction</strong> at the exact same total CPU budget, lifting 10%-effect power from <code>36.7%</code> to <strong><code>49.5%</code></strong> (Figure 5B)!</li>
+</ol>
+<hr />
+</section>
+</section>
+<section id="a-practical-playbook-for-trustworthy-sat-benchmarking" class="level2">
+<h2>A Practical Playbook for Trustworthy SAT Benchmarking</h2>
+<p>Synthesizing our 1,952 runs into a concrete checklist for solver developers and benchmark authors <span class="citation" data-cites="bischl2016aslib">(Bischl et al. 2016)</span>:</p>
+<ol type="1">
+<li><strong>Pin to homogeneous physical cores and never share SMT siblings.</strong> On hybrid CPUs (e.g., Intel P/E cores), pin workers to distinct physical P-cores (<code>taskset -c 0,2,4,6,...</code>) and leave SMT siblings idle. Leaving cores unpinned or sharing SMT threads introduces <strong>1.4×–2.0×</strong> wall-time distortions on identical conflict counts.</li>
+<li><strong>Shuffle and interleave <code>(arm, instance, seed)</code> dispatch order.</strong> Parallel L3/DRAM contention alone shifted wall time by <strong>+21%</strong> on memory-heavy <code>vliw_9bp</code> even across separate physical P-cores. Never run Arm A before Arm B in batches.</li>
+<li><strong>Randomize with full DIMACS isomorphism (<code>full_iso</code>), never variable renumbering alone.</strong> Pure variable renumbering produces <strong>0% trajectory diversity on CaDiCaL 3.1.0</strong> (<code>15/15</code> bit-for-bit identical conflict counts). Always combine variable permutation, polarity flipping, and clause/literal shuffling — and lift &amp; verify every SAT witness against the untouched original CNF.</li>
+<li><strong>Never pool <span class="math inline">\(\sigma\)</span> across instances, and check tails.</strong> SAT instances are ~5× noisier than UNSAT instances and exhibit heavy, left-skewed tails from lucky early hits. Use per-instance (or per-<code>(instance, arm)</code>) scales with a <strong>Student-<span class="math inline">\(t\)</span> likelihood</strong> (<code>+401</code> ELPD over pooled Normal; immune to 100× lucky-hit outliers).</li>
+<li><strong>Do not assume seed pairing cancels variance across different solvers.</strong> Distinct solvers (Kissat vs. CaDiCaL) have near-zero within-instance correlation (<span class="math inline">\(r = +0.01\)</span>) on identical scrambled CNFs; treat instance — never <code>(instance, seed)</code> cell — as the independent clustering unit to prevent pseudoreplication.</li>
+<li><strong>Handle timeouts with right-censored survival models — and keep censoring below ~30%.</strong> Complete-case filtering flips signs via survivor bias; PAR-2 shifts with timeout and weights slow instances arithmetically. Right-censored hierarchical Student-<span class="math inline">\(t\)</span> models recover consistent equal-weight geometric contrasts when censoring is moderate, but if <code>&gt;50%</code> of cells time out near a solver cliff, raise the timeout budget rather than trusting tail extrapolation.</li>
+<li><strong>Spend CPU budget on more instances first, then Neyman-allocate extra seeds.</strong> On a fixed budget, breadth (<span class="math inline">\(J\)</span>) beats depth (<span class="math inline">\(R\)</span>) whenever effects vary across families (<span class="math inline">\(\tau_\beta &gt; 0\)</span>). Once <span class="math inline">\(J\)</span> is fixed, run a small pilot and concentrate extra replicates on high-<span class="math inline">\(\sigma_j\)</span> (typically SAT and parity) instances via Neyman allocation (<span class="math inline">\(R_j \propto \sigma_j\)</span>) to save ~32% of within-instance variance.</li>
+</ol>
+<hr />
+</section>
+<section id="reproducibility-and-data" class="level2">
+<h2>Reproducibility and Data</h2>
+<p>All raw per-run measurements (<code>instances.csv</code>, <code>moderate_panel.csv</code>, <code>tail_panel.csv</code>, <code>hard_300s_panel.csv</code>, <code>hardware_hygiene.csv</code>), complete PyMC posterior summaries (<code>bayes_fits.json</code>), figure generation code (<code>make_figures.py</code>), and benchmark/modeling scripts are included in the source archive for this report.</p>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-abrilpla2023pymc" class="csl-entry" role="listitem">
+Abril-Pla, Oriol, Virgile Andreani, Colin Carroll, Larry Dong, Christopher J. Fonnesbeck, Maxim Kochurov, Ravin Kumar, et al. 2023. <span>“<span>PyMC</span>: A Modern, and Comprehensive Probabilistic Programming Framework in <span>Python</span>.”</span> <em>PeerJ Computer Science</em> 9: e1516. <a href="https://doi.org/10.7717/peerj-cs.1516">https://doi.org/10.7717/peerj-cs.1516</a>.
+</div>
+<div id="ref-audemard2009glucose" class="csl-entry" role="listitem">
+Audemard, Gilles, and Laurent Simon. 2009. <span>“Predicting Learnt Clauses Quality in Modern <span>SAT</span> Solvers.”</span> In <em>Proceedings of the 21st International Joint Conference on Artificial Intelligence (IJCAI 2009)</em>, 399–404.
+</div>
+<div id="ref-biere2024cadical" class="csl-entry" role="listitem">
+Biere, Armin, Tobias Faller, Katalin Fazekas, Mathias Fleury, Nils Froleyks, and Florian Pollitt. 2024. <span>“<span>CaDiCaL</span> 2.0.”</span> In <em>Computer Aided Verification (CAV 2024)</em>, 14681:133–52. Lecture Notes in Computer Science. Springer. <a href="https://doi.org/10.1007/978-3-031-65627-9_7">https://doi.org/10.1007/978-3-031-65627-9_7</a>.
+</div>
+<div id="ref-biere2020kissat" class="csl-entry" role="listitem">
+Biere, Armin, Katalin Fazekas, Mathias Fleury, and Maximillian Heisinger. 2020. <span>“<span>CaDiCaL</span>, <span>Kissat</span>, <span>Paracooba</span>, <span>Plingeling</span> and <span>Treengeling</span> Entering the <span>SAT</span> Competition 2020.”</span> In <em>Proceedings of SAT Competition 2020 – Solver and Benchmark Descriptions</em>, B-2020-1:51–53. Department of Computer Science Report Series b. University of Helsinki.
+</div>
+<div id="ref-bischl2016aslib" class="csl-entry" role="listitem">
+Bischl, Bernd, Pascal Kerschke, Lars Kotthoff, Marius Lindauer, Yuri Malitsky, Alexandre Fréchette, Holger Hoos, et al. 2016. <span>“<span>ASlib</span>: A Benchmark Library for Algorithm Selection.”</span> <em>Artificial Intelligence</em> 237: 41–58. <a href="https://doi.org/10.1016/j.artint.2016.04.003">https://doi.org/10.1016/j.artint.2016.04.003</a>.
+</div>
+<div id="ref-brummayer2010testing" class="csl-entry" role="listitem">
+Brummayer, Robert, Florian Lonsing, and Armin Biere. 2010. <span>“Automated Testing and Debugging of <span>SAT</span> and <span>QBF</span> Solvers.”</span> In <em>Theory and Applications of Satisfiability Testing (SAT 2010)</em>, 6175:44–57. Lecture Notes in Computer Science. Springer. <a href="https://doi.org/10.1007/978-3-642-14186-7_6">https://doi.org/10.1007/978-3-642-14186-7_6</a>.
+</div>
+<div id="ref-froleyks2021satcomp" class="csl-entry" role="listitem">
+Froleyks, Nils, Marijn J. H. Heule, Markus Iser, Matti Järvisalo, and Martin Suda. 2021. <span>“<span>SAT</span> Competition 2020.”</span> <em>Artificial Intelligence</em> 301: 103572. <a href="https://doi.org/10.1016/j.artint.2021.103572">https://doi.org/10.1016/j.artint.2021.103572</a>.
+</div>
+<div id="ref-gelman2013bda" class="csl-entry" role="listitem">
+Gelman, Andrew, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. 2013. <em>Bayesian Data Analysis</em>. 3rd ed. Chapman; Hall/CRC.
+</div>
+<div id="ref-gomes2000heavy" class="csl-entry" role="listitem">
+Gomes, Carla P., Bart Selman, Nuno Crato, and Henry Kautz. 2000. <span>“Heavy-Tailed Phenomena in Satisfiability and Constraint Satisfaction Problems.”</span> <em>Journal of Automated Reasoning</em> 24 (1–2): 67–100. <a href="https://doi.org/10.1023/A:1006314320276">https://doi.org/10.1023/A:1006314320276</a>.
+</div>
+<div id="ref-gomes1998boosting" class="csl-entry" role="listitem">
+Gomes, Carla P., Bart Selman, and Henry Kautz. 1998. <span>“Boosting Combinatorial Search Through Randomization.”</span> In <em>Proceedings of the 15th National Conference on Artificial Intelligence (AAAI 1998)</em>, 431–37. AAAI Press.
+</div>
+<div id="ref-marquessilva1999grasp" class="csl-entry" role="listitem">
+Marques-Silva, João P., and Karem A. Sakallah. 1999. <span>“<span>GRASP</span>: A Search Algorithm for Propositional Satisfiability.”</span> <em>IEEE Transactions on Computers</em> 48 (5): 506–21. <a href="https://doi.org/10.1109/12.769433">https://doi.org/10.1109/12.769433</a>.
+</div>
+<div id="ref-mcelreath2020rethinking" class="csl-entry" role="listitem">
+McElreath, Richard. 2020. <em>Statistical Rethinking: A <span>Bayesian</span> Course with Examples in <span>R</span> and <span>Stan</span></em>. 2nd ed. Chapman; Hall/CRC.
+</div>
+<div id="ref-moskewicz2001chaff" class="csl-entry" role="listitem">
+Moskewicz, Matthew W., Conor F. Madigan, Ying Zhao, Lintao Zhang, and Sharad Malik. 2001. <span>“Chaff: Engineering an Efficient <span>SAT</span> Solver.”</span> In <em>Proceedings of the 38th Annual Design Automation Conference (DAC 2001)</em>, 530–35. ACM. <a href="https://doi.org/10.1145/378239.379017">https://doi.org/10.1145/378239.379017</a>.
+</div>
+<div id="ref-neyman1934representative" class="csl-entry" role="listitem">
+Neyman, Jerzy. 1934. <span>“On the Two Different Aspects of the Representative Method: The Method of Stratified Sampling and the Method of Purposive Selection.”</span> <em>Journal of the Royal Statistical Society</em> 97 (4): 558–625. <a href="https://doi.org/10.2307/2342192">https://doi.org/10.2307/2342192</a>.
+</div>
+<div id="ref-vehtari2017loo" class="csl-entry" role="listitem">
+Vehtari, Aki, Andrew Gelman, and Jonah Gabry. 2017. <span>“Practical <span>Bayesian</span> Model Evaluation Using Leave-One-Out Cross-Validation and <span>WAIC</span>.”</span> <em>Statistics and Computing</em> 27 (5): 1413–32. <a href="https://doi.org/10.1007/s11222-016-9696-4">https://doi.org/10.1007/s11222-016-9696-4</a>.
+</div>
+</div>
+</section>

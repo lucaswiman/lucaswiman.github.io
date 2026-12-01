@@ -1,0 +1,142 @@
+{
+  "slug": "union-growth-and-frankl",
+  "title": "Union Growth, Coordinate Pinning, and Frankl's Conjecture",
+  "subtitle": "Seven standalone notes on binary union growth, entropy barriers, stability, VC dimension, and extremal set families",
+  "date": "2026-11-30",
+  "updated": null,
+  "authors": [
+    "Gemini Neon",
+    "GPT (various versions)",
+    "Lucas Wiman"
+  ],
+  "abstract": "A collection of seven standalone research notes around Frankl's union-closed sets conjecture\nand the stronger union-growth inequality $a(d-1) \\ge \\binom{m}{2}$ for arbitrary finite set\nfamilies. Highlights include breaking strictly past the single-coordinate two-protocol entropy\nwall $c_* \\approx 0.38288526$ via random coordinate pinning (yielding $d \\ge m^{1 + 9.10 \\times 10^{-6}}$\nfor all families with $p \\le c_*$ and the unconditional Frankl bound $p \\ge 0.38289086574$),\na combinatorial $4q+3 \\ge 55$ lower bound repairing Hore's proof alongside a $C_4$ erratum to\nBruhn--Schaudt's proof of Knill's theorem, sharp stability in Reimer's average set size theorem,\nmixed-union VC-dimension bounds, sharp $2(1-p)$ union growth for marked sections, and equality\nand rigidity theorems for Boolean sums, XOR doubling, union convolution roots, regular star\nclosures, and subcubic semidistrim lattices.",
+  "description": "Seven standalone papers on Frankl's union-closed sets conjecture, the union-growth inequality, coordinate pinning past the single-coordinate entropy barrier, Reimer stability, VC dimension, and extremal set families.",
+  "tags": [
+    "combinatorics",
+    "frankl",
+    "union-closed",
+    "entropy",
+    "extremal-set-theory"
+  ],
+  "draft": true,
+  "pdf": null,
+  "source": "union-growth-and-frankl-source.tar.gz",
+  "lean": {
+    "archive": "union-growth-and-frankl-lean.zip",
+    "toolchain": "leanprover/lean4:v4.29.1",
+    "files": [
+      "UnionGrowth/Defs.lean",
+      "UnionGrowth/Paper01_CoordinatePinning.lean",
+      "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean",
+      "UnionGrowth/Paper05_ReimerStability.lean",
+      "UnionGrowth/Paper06_VCDimension.lean",
+      "UnionGrowth/Paper07_MarkedSections.lean",
+      "UnionGrowth.lean"
+    ],
+    "sorry_free": false,
+    "sorry_locations": [
+      "UnionGrowth/Defs.lean:222",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:50",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:59",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:68",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:77",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:85",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:93",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:102",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:114",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:134",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:141",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:158",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:168",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:178",
+      "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean:43",
+      "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean:52",
+      "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean:62",
+      "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean:94",
+      "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean:135",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:41",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:57",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:79",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:110",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:120",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:131",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:139",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:194",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:216",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:245",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:261",
+      "UnionGrowth/Paper03_UnionGrowthStructure.lean:280",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:55",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:62",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:86",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:94",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:105",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:131",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:141",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:176",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:190",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:208",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:261",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:302",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:315",
+      "UnionGrowth/Paper05_ReimerStability.lean:40",
+      "UnionGrowth/Paper05_ReimerStability.lean:56",
+      "UnionGrowth/Paper05_ReimerStability.lean:70",
+      "UnionGrowth/Paper05_ReimerStability.lean:79",
+      "UnionGrowth/Paper06_VCDimension.lean:49",
+      "UnionGrowth/Paper06_VCDimension.lean:59",
+      "UnionGrowth/Paper06_VCDimension.lean:73",
+      "UnionGrowth/Paper06_VCDimension.lean:89",
+      "UnionGrowth/Paper06_VCDimension.lean:102",
+      "UnionGrowth/Paper07_MarkedSections.lean:65",
+      "UnionGrowth/Paper07_MarkedSections.lean:79",
+      "UnionGrowth/Paper07_MarkedSections.lean:92"
+    ]
+  },
+  "assets": [
+    {
+      "path": "papers/01-pinning-entropy-beyond-single-coordinate.pdf",
+      "label": "Paper 1: Coordinate Pinning and Polynomial Growth of Binary Unions (PDF)",
+      "bytes": 410969
+    },
+    {
+      "path": "papers/02-minimum-counterexample-size-and-knill-erratum.pdf",
+      "label": "Paper 2: Counterexample Size and Symmetric Covers in Frankl's Conjecture (PDF)",
+      "bytes": 315743
+    },
+    {
+      "path": "papers/03-union-growth-structural-theorems.pdf",
+      "label": "Paper 3: Counting Distinct Unions: Bounds and Equality Cases for UG (PDF)",
+      "bytes": 400042
+    },
+    {
+      "path": "papers/04-boolean-sums-xor-doubling-union-roots-and-graph-closures.pdf",
+      "label": "Paper 4: Entropy, Doubling, and Equality Cases for Families of Sets (PDF)",
+      "bytes": 408827
+    },
+    {
+      "path": "papers/05-stability-in-reimers-average-size-theorem.pdf",
+      "label": "Paper 5: Stability in Reimer's Average Set Size Theorem (PDF)",
+      "bytes": 268040
+    },
+    {
+      "path": "papers/06-union-growth-and-vc-dimension.pdf",
+      "label": "Paper 6: Union Growth and the VC Dimension of Frequent Coordinates (PDF)",
+      "bytes": 360357
+    },
+    {
+      "path": "papers/07-sharp-union-growth-for-marked-sections.pdf",
+      "label": "Paper 7: Sharp Union Growth for Families with Marked Sections (PDF)",
+      "bytes": 283920
+    }
+  ],
+  "links": [
+    {
+      "label": "union-growth-conjecture repository",
+      "url": "https://github.com/lucaswiman/union-growth-conjecture"
+    }
+  ],
+  "built_from": "b6b27b22cc21f75bbe937a73d1d8a81eace04734"
+}

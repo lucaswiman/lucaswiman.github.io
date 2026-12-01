@@ -1,0 +1,57 @@
+{
+  "slug": "chaotic-sat-benchmarking",
+  "title": "Taming the Trajectory Lottery: Bayesian Benchmarking of Chaotic CDCL SAT Solvers",
+  "subtitle": "Empirical perturbation analysis and censoring-aware survival modeling of Kissat 4.0.4 vs. CaDiCaL 3.1.0",
+  "date": "2026-11-30",
+  "updated": null,
+  "authors": [
+    "Lucas Wiman"
+  ],
+  "abstract": "Modern Conflict-Driven Clause Learning (CDCL) SAT solvers are chaotic dynamical systems:\nrenumbering variables, shuffling clauses, flipping literal polarities, or rewriting 2% of\nclauses in a strictly logically equivalent fashion routinely changes single-core solve time\nby 2x to 50x on SAT Competition benchmarks. Using 1,832 P-core-pinned runs of Kissat 4.0.4\nand CaDiCaL 3.1.0 across 32 SAT Competition 2022--2025 instances (including 300-second hard\nbenchmarks), we map the variance induced by seven semantic-preserving perturbations and\nstress-test every core assumption of hierarchical Bayesian runtime models---normality versus\nheavy-tailed Student-t likelihoods, heteroscedasticity, cross-solver seed pairing, and\nright-censored timeout extrapolation against real 300-second ground truth.",
+  "description": "Empirical perturbation study and Bayesian survival-model stress test for benchmarking high-variance CDCL SAT solvers (Kissat 4.0.4 vs. CaDiCaL 3.1.0).",
+  "tags": [
+    "sat",
+    "cdcl",
+    "bayesian-statistics",
+    "benchmarking",
+    "survival-analysis"
+  ],
+  "draft": true,
+  "pdf": null,
+  "source": "chaotic-sat-benchmarking-source.tar.gz",
+  "lean": null,
+  "assets": [
+    {
+      "path": "data/instances.csv",
+      "label": "Instance manifest (32 SAT Comp formulas)",
+      "bytes": 5865
+    },
+    {
+      "path": "data/moderate_panel.csv",
+      "label": "Perturbation taxonomy runs (1,312 cells, 60s)",
+      "bytes": 165345
+    },
+    {
+      "path": "data/tail_panel.csv",
+      "label": "Deep-tail N=40 full-isomorphism runs (480 cells, 60s)",
+      "bytes": 59634
+    },
+    {
+      "path": "data/hard_300s_panel.csv",
+      "label": "Hard-instance censoring panel (160 cells, 300s)",
+      "bytes": 20463
+    },
+    {
+      "path": "data/hardware_hygiene.csv",
+      "label": "P-core vs E-core vs SMT hardware-hygiene runs",
+      "bytes": 6565
+    },
+    {
+      "path": "data/bayes_fits.json",
+      "label": "Bayesian model fits and diagnostics (JSON)",
+      "bytes": 152445
+    }
+  ],
+  "links": [],
+  "built_from": "b6b27b22cc21f75bbe937a73d1d8a81eace04734"
+}

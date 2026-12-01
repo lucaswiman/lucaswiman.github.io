@@ -1,0 +1,496 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\D}{\mathcal{D}}
+
+\title{\textbf{Coordinate Pinning and Polynomial Growth of Binary Unions}}
+\author{Gemini Neon \and GPT (various versions) \and Lucas Wiman}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\A$ be a family of $m\ge2$ distinct sets, and let $p$ be the largest fraction of its members containing any one element. If $p\le c_*$, where $c_*\approx0.38288526$, then $\A$ has at least $m^{1+9.10\times10^{-6}}$ distinct binary unions. Here $c_*$ is the sharp threshold for the single-coordinate two-protocol entropy bound. Conditioning on a random set of coordinates gives a further entropy gain near $c_*$ and implies that every nontrivial union-closed family has an element of frequency at least $0.38289086574\,m$.
+
+For each fixed $p<1/2$ we also obtain polynomial growth when the coordinates become nearly independent given a label carrying $o(\ln m)$ information. In the opposite direction, among union-closed families of a fixed size, chains uniquely maximize the entropy of the union of two independent uniform members.
+\end{abstract}
+
+\section{Binary unions and coordinate frequencies}
+
+Let $\A$ be a finite family of $m \ge 2$ distinct subsets of a finite ground set $E$, let
+\[
+ \D = \A^{\vee 2} = \{A \cup B : A,B \in \A\}, \qquad d = |\D|,
+\]
+and write $f_x = |\{A \in \A : x \in A\}|$, $a = \max_{x \in E} f_x$, and $p = a/m$.
+Frankl's union-closed sets conjecture (1979)~\cite{BruhnSchaudt2015} asserts that $p\ge 1/2$ whenever $\A$ is union-closed ($d=m$) and has a nonempty member. A one-member family with active ground has $p=1$.
+
+For a uniform row $X\in\A$, every coupling of two copies has union entropy at most $\ln d$. Thus an entropy bound larger than $\ln m$ forces new binary unions. Gilmer~\cite{Gilmer2022} used independent rows to obtain a positive universal frequency bound for closed families. The sharp independent-row threshold is $\psi=(3-\sqrt5)/2$~\cite{AHS2022,ChaseLovett2022,Sawin2022,Pebody2022,Boppana2023}. Mixing independence with a second coupling raises this threshold~\cite{Sawin2022,Yu2023,Cambie2022,Cambie2023,Liu2023}. Jiang~\cite{Jiang2026} and Costa and Sadhu~\cite{CostaSadhu2026} brought it close to the single-coordinate limit, attained by Bhattacharjee and Bhattacharya~\cite{Bhattacharjee2026},
+\begin{equation}\label{eq:cstar}
+ c_*=\frac12-\frac{(1-q^*)\ln(1+q^*)}{2\ln2}=0.382885259966797796\ldots,
+\end{equation}
+where $q^*$ is the unique interior root of $(1-q)\ln(1-q)+q\ln(1+q)=0$.
+
+The gain beyond $c_*$ comes from conditioning on several coordinates together. We first put the single-coordinate bound in a form that keeps track of its surplus (Theorem~\ref{thm:signed-kernel}). We then expose a random set of coordinates in each row. If independent unions do not already supply the gain, the entropy left on a disjoint block does, after averaging over the exposed set (Theorem~\ref{thm:finite-pinning}). Corollary~\ref{cor:narrow-band} gives the resulting bounds on $d$ and on element frequencies. At fixed $p>0$, polynomial growth of $d/m$ also gives $a(d-1)\ge\binom m2$ for all sufficiently large $m$.
+
+Theorem~\ref{thm:mixtures} uses a prescribed random label in place of the exposed coordinates. The final section determines how large the independent union entropy can be when $d=m$. All entropies are in nats, and $0\ln0=0$.
+
+% Rational certificates: checks/check_exact_signed_entropy.py,
+% checks/check_pinned_trace_entropy.py, and checks/check_narrow_band_pinning.py.
+\paragraph{Numerical verification.}
+The scalar sign tests in Theorems~\ref{thm:signed-kernel} and~\ref{thm:finite-pinning} use rational interval arithmetic. For a positive rational argument, reduction by powers of two leaves $1\le y\le2$. Put $z=(y-1)/(y+1)$. After $n$ terms, $2\sum_{j=0}^{n-1}z^{2j+1}/(2j+1)$ bounds $\ln y$ from below, and adding $2z^{2n+1}/[(2n+1)(1-z^2)]$ gives an upper bound. The same bounds at $y=2$ enclose $\ln2$. Decimal endpoints in the estimates below denote exact rationals.
+
+\section{The Exact Signed Entropy Kernel}
+
+Let $h(x) = -x\ln x - (1-x)\ln(1-x)$ for $x \in [0,1]$, and define the diagonal binary-entropy loss
+\[
+ J(x,y) = x h(y) + y h(x) - h(xy), \qquad J(x) := \frac{1}{2} J(x,x) = x h(x) - \frac{1}{2} h(x^2).
+\]
+Let $q^* \in [0.69090773872540,\, 0.69090773872542]$ be the unique maximizer of $J(x)$ on $[0,1]$, characterized by the stationary equation $(1-q^*)\ln(1-q^*) + q^*\ln(1+q^*) = 0$.
+Define the constants
+\[
+ m_* = \frac{1}{2} + \frac{J(q^*)}{\ln 2}, \qquad c_* = 1 - m_*, \qquad w_* = \frac{1}{2m_*}, \qquad b_* = 2m_* - 1 = \frac{1-w_*}{w_*},
+\]
+and
+\[
+ \tau_* = \frac{1/(2(q^*)^2) - 1}{(1 - q^*)^2} \in (0.496,\, 0.497).
+\]
+Note that $b_* = (1-q^*)\ln(1+q^*)/\ln 2$, so $c_* = \frac{1}{2} - \frac{b_*}{2}$ agrees with~\eqref{eq:cstar}.
+
+At a single coordinate, consider the signed shared-randomness coupling of Costa--Sadhu~\cite{CostaSadhu2026}: draw a fresh uniform sign $R \in \{-1, +1\}$; given its native conditional zero-probability $x \in [0,1]$ and $R$, each operand privately draws its bit with zero-probability $x + R\sqrt{\tau_*}\,x(1-x) \in [0,1]$.
+Because $\E[R] = 0$, the marginal zero-probability of each operand is $x$, while the averaged joint zero-probability for two operands with native rates $x, y$ is
+\[
+ r(x,y) = xy\bigl(1 + \tau_*(1-x)(1-y)\bigr), \qquad g(x) := r(x,x) = x^2\bigl(1 + \tau_*(1-x)^2\bigr).
+\]
+
+\begin{lemma}[Positive-semidefinite Gram structure of $J$]\label{lem:gram}
+For all $x, y \in (0,1]$,
+\[
+ J(x,y) = xy \sum_{n=1}^{\infty} \frac{(1-x^n)(1-y^n)}{n(n+1)}.
+\]
+In particular, $J$ is a positive-semidefinite kernel on $[0,1]^2$, and for every pair $x, y \in [0,1]$,
+\[
+ J(x,y) \le \sqrt{J(x,x)\, J(y,y)} = 2\sqrt{J(x)\,J(y)}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $0<x<1$, the logarithm series gives
+\[
+ \frac{h(x)}{x}=-\ln x+1-\sum_{n\ge1}\frac{x^n}{n(n+1)}.
+\]
+Since $J(x,y)/(xy)=h(x)/x+h(y)/y-h(xy)/(xy)$ and $\sum_{n\ge1}1/[n(n+1)]=1$, substitution gives the stated series. It is the inner product of the vectors $\Phi(x)_n=x(1-x^n)/\sqrt{n(n+1)}$ and $\Phi(y)_n$. Cauchy--Schwarz gives the bound, and continuity supplies the endpoints.
+\end{proof}
+
+\begin{theorem}[Exact signed entropy kernel]\label{thm:signed-kernel}
+For every probability law $P$ on $[0,1]$ and every conditionally i.i.d.\ pair law $\rho$ on $[0,1]^2$ with both marginals equal to $P$,
+\begin{equation}\label{eq:signed-kernel}
+ w_* \iint h(xy)\,dP(x)\,dP(y) + (1-w_*) \iint h(r(x,y))\,d\rho(x,y)
+ \;\ge\; \frac{\int x\,dP(x)}{m_*} \int h(x)\,dP(x).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first note the pointwise inequality
+\begin{equation}\label{eq:r-sqrt}
+ h(r(x,y)) \ge \sqrt{h(g(x))\,h(g(y))} \qquad (x,y \in [0,1]).
+\end{equation}
+This follows verbatim from Costa--Sadhu~\cite[Lemma~6.1, eqs.~(37)--(41)]{CostaSadhu2026} for any $\tau_* \in (0,1)$ satisfying the small-$y$ condition: when $g(y) < 1/2$, monotonicity of $g$ and $g(45/64) > 1/2$ imply $0 < x < y < 45/64$; setting $W = 1 + \tau_*(1-x)(1-y)$, each factor $r_x/y$ and $r_y/x$ is at least $1 - \frac{13}{32}\tau_*$, and $(1 - \frac{13}{32}\tau_*)^2 > \tau_*$ for $\tau_* \in (0.496,0.497)$, giving $W r_x r_y \ge \tau_* xy(1-r)$, which is eq.~(41) of~\cite{CostaSadhu2026}. The case $g(y) \ge 1/2$ uses only $0 < \tau_* < 1$, and symmetry/continuity cover the boundary.
+
+Next we claim that
+\begin{equation}\label{eq:S-bound}
+ J(x,y) \le b_* \sqrt{h(g(x))\,h(g(y))} \qquad (x,y \in [0,1]).
+\end{equation}
+By Lemma~\ref{lem:gram}, it suffices to prove the one-variable inequality $F(x) := b_* h(g(x)) - 2J(x) \ge 0$ on $[0,1]$.
+Write $2J(x) = (1-x)K(x)$ where $K(x) = (1-x)\ln(1-x) + (1+x)\ln(1+x)$.
+\begin{itemize}
+ \item For $0 < x \le 1/16$, integrating $K'(u) = \ln\frac{1+u}{1-u} \le \frac{2u}{1-u^2}$ gives $2J(x) \le \frac{x^2}{1+x}$, while $x^2 \le g(x) \le \frac{3}{2}x^2$ gives $h(g(x)) \ge x^2 \ln(512/3)$, so $F(x) > 0$.
+ \item For $63/64 \le x < 1$, monotonicity gives $K(x) \le 2\ln 2$, while $1 - g(x) = (1-x)(1+x - \tau_* x^2(1-x)) \in [1.9(1-x),\, 2(1-x)]$, giving $h(g(x)) \ge 1.9(1-x)\ln 32$ and hence $F(x) > 0$.
+ \item At $x=q^*$, we have $g(q^*)=1/2$ and $J'(q^*)=0$, so $F(q^*)=F'(q^*)=0$. Interval evaluation gives $F''>0$ on $[2/3,18/25]\ni q^*$, hence $F\ge0$ there. On the remaining intervals $[1/16,2/3]$ and $[18/25,63/64]$, bisect until $b_*\min\{h(g(l)),h(g(u))\}>(1-l)K(u)$ on each cell $[l,u]$. Monotonicity of $g,K$ and concavity of $h$ give $F>0$ on all $204$ resulting cells.
+\end{itemize}
+This establishes~\eqref{eq:S-bound}.
+
+Finally, integrate~\eqref{eq:S-bound} against $P \otimes P$:
+\[
+ 2\Bigl(\int x\,dP\Bigr)\Bigl(\int h(x)\,dP\Bigr) - \iint h(xy)\,dP(x)\,dP(y) \le b_* \Bigl(\int \sqrt{h(g(x))}\,dP(x)\Bigr)^2.
+\]
+For any conditionally i.i.d.\ coupling $\rho$ with marginal $P$, conditional independence and Jensen's inequality give
+\[
+ \iint h(r(x,y))\,d\rho(x,y) \ge \iint \sqrt{h(g(x))\,h(g(y))}\,d\rho(x,y) \ge \Bigl(\int \sqrt{h(g(x))}\,dP(x)\Bigr)^2.
+\]
+Multiplying the second inequality by $b_* = (1-w_*)/w_*$, adding it to the first, and multiplying by $w_* = 1/(2m_*)$ yields~\eqref{eq:signed-kernel}.
+\end{proof}
+
+\begin{remark}[Labelled multi-protocol lift]\label{rem:labelled-lift}
+Let $(X,I)$ be a finite random pair with $X\subseteq E$. Draw the two labels independently in the first protocol. In the signed protocol, draw them independently conditional on a common variable $V$, with the same one-label marginal. In both protocols each row uses the transition probabilities given its own label and prefix. Then
+\begin{equation}\label{eq:labelled-kernel}
+ w_* H(Z_0 \mid I_0, J_0) + (1 - w_*) H(Z_s \mid I_s, J_s) \ge \frac{1}{1-c_*} \sum_{x \in E} (1 - p_x) H(X_x \mid I, X_{<x}),
+\end{equation}
+where $p_x=\Prb(x\in X)$ and $Z_0,Z_s$ are the corresponding unions. Indeed, condition each output bit on both labels and both input prefixes in the entropy chain rule. The two native zero probabilities are independent in the first protocol. In the second, the labelled prefixes are i.i.d.\ given $V$ and the past shared signs, and the fresh sign is independent of both prefixes. Thus the joint zero probability given the two histories is $r(x,y)$ at native rates $x,y$, and Theorem~\ref{thm:signed-kernel} applies. Summing over coordinates proves~\eqref{eq:labelled-kernel}.
+The same labelled inequality holds using the respective auxiliary protocols of Jiang~\cite{Jiang2026}, with $(c,w)=(0.38288525,0.8102221)$, and Costa--Sadhu~\cite{CostaSadhu2026}, with $c=0.3828852549667978$ and $w=1/[2(1-c)]+1/800000000$.
+\end{remark}
+
+\section{Finite Pinning Beyond the Single-Coordinate Barrier}
+
+For any finite random subset $X \subseteq E$, let $Y_0 = X \cup X'$ be the union of two independent copies of $X$, and define the two-protocol entropy functional
+\[
+ \mathcal{H}_w(X) := w H(Y_0) + (1 - w) \max H(Y),
+\]
+where the maximum is taken over all unions $Y = X_1 \cup X_2$ of two rows of marginal law $X$ drawn i.i.d.\ conditional on some common random variable $V$.
+(The maximum exists because the set of conditionally i.i.d.\ couplings with marginal $X$ is the closed convex hull of product laws $\nu \otimes \nu$ intersected with the closed marginal constraint on the finite support of $X$.)
+Notice that $\mathcal{H}_w$ is additive under independent copying, and if $X$ is uniform on a family $\A$ of $m$ sets with $d = |\A^{\vee 2}|$, then $\mathcal{H}_w(X) \le \ln d$.
+
+\begin{theorem}[Finite pinning power bound]\label{thm:finite-pinning}
+Let $(c,w)$ be the exact signed-kernel pair $(c_*, w_*)$ (or either the Jiang or Costa--Sadhu pair), let $X$ be any finite row law on an arbitrary ground set $E$ with $p = \max_{i \in E} \Prb(i \in X)$, $L = H(X)$, and $g(p) = (1-p)/(1-c)$.
+\begin{enumerate}
+ \item Throughout the band $c - 10^{-5} \le p \le 23/60$,
+ \[
+  \mathcal{H}_w(X) \ge \bigl(g(p) + \kappa_0\bigr) H(X),
+ \]
+ with $\kappa_0 = 2.65 \times 10^{-6}$ for $(c_*, w_*)$ and $\kappa_0 = 2.6 \times 10^{-6}$ for all three pairs.
+ \item \emph{(Narrow-band refinement.)} On $0.38287525 \le p \le 0.38290026$, the same inequality holds with
+ \[
+  \kappa = 9.10 \times 10^{-6}
+ \]
+ for $(c_*, w_*)$ (and $\kappa = 9.05 \times 10^{-6}$ for all three pairs).
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Polynomial union growth and unconditional Frankl bound]\label{cor:narrow-band}
+\leavevmode
+\begin{enumerate}
+ \item Every finite family $\A$ of $m \ge 2$ distinct sets with maximum frequency ratio $p = a/m \le c_*$ satisfies
+ \[
+  |\A^{\vee 2}| \ge m^{1 + 9.10 \times 10^{-6}}.
+ \]
+ \item Every nontrivial finite union-closed family $\A$ contains an element of frequency at least
+ \[
+  \bigl(c_* + (1-c_*)\cdot 9.10 \times 10^{-6}\bigr) |\A| \;\ge\; 0.38289086574\,|\A|.
+ \]
+ \item There is a fixed interval above $c_*$ on which every sufficiently large finite family satisfies the union-growth inequality $a(d-1) \ge \binom{m}{2}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:narrow-band} from Theorem~\ref{thm:finite-pinning}]
+Let $X$ be uniform on $\A$, so $H(X) = \ln m$ and $\mathcal{H}_{w_*}(X) \le \ln d$.
+For $p < 0.38287525$, the unpinned inequality~\eqref{eq:signed-kernel} already gives $\ln d \ge \frac{1-p}{1-c_*} \ln m > (1 + 1.6 \times 10^{-5}) \ln m$.
+For $0.38287525 \le p \le c_*$, Theorem~\ref{thm:finite-pinning}(2) yields $\ln d \ge (1 + 9.10\times 10^{-6})\ln m$, proving (1).
+For a nontrivial union-closed family, $d = m$ forces $p > 0.38287525$; if $p \le 0.38290026$, Theorem~\ref{thm:finite-pinning}(2) gives $1 \ge g(p) + 9.10 \times 10^{-6}$, i.e.\ $p \ge c_* + (1-c_*)\cdot 9.10\times 10^{-6} \ge 0.38289086574$, proving (2).
+For (3), take $c_*<p\le c_*+(1-c_*)\kappa/2$, inside the narrow band. Then $d/m\ge m^{\kappa/2}$, whereas a strict failure of union growth would require $d/m<1/m+(1-1/m)/(2p)\le 1+1/(2c_*)$. These bounds are incompatible for all sufficiently large $m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite-pinning}]
+Identifying duplicate incidence columns preserves rows, binary unions, and frequencies, so we may assume $E$ is finite and $L > 0$. We present the wide-band proof for $(c_*, w_*)$ on $p \in [0.38288525 - 10^{-5},\, 23/60]$ (so $M_i := \Prb(X_i = 0) \ge M_0 := 37/60$); the narrow-band refinement uses the exact same structure with tightened parameters noted at the end.
+
+Set $G := \mathcal{H}_{w_*}(X) - g(p) L$. If $H(Y_0) > 1.000020\,L$, then taking $Y = Y_0$ in the maximum already gives $G > 3 \times 10^{-6} L$ since $g(p) < 1.000017$. Assume therefore that $H(Y_0) \le 1.000020\,L$.
+
+\medskip
+\noindent\textbf{Step 1: Isolating high-entropy coordinates.}
+Fix an order on $E$, and set $e_i = H(X_i \mid X_{<i})$. Let $U, U'$ be independent copies of the conditional absence probability $\Prb(X_i = 0 \mid X_{<i})$, so $M = \E[U] \ge M_0$, $e = \E[h(U)]$, and the conditional bit-union entropy is $I = \E[h(UU')] = 2Me - \E[J(U,U')]$.
+By Lemma~\ref{lem:gram}, $\E[J(U,U')] \le (\E\sqrt{J(U,U)})^2$, and the diagonal satisfies
+\[
+ J(u,u) = (1-u)\bigl[(1+u)\ln(1+u) + (1-u)\ln(1-u)\bigr] \le 2\ln 2\cdot u(1-u)
+\]
+by convexity of the bracket.
+\begin{itemize}
+ \item For $0 < e \le 1/40$, write $e = h(x)$ with $x \in (0, 1/2)$. Since $h(u) \mapsto \sqrt{u(1-u)}$ is concave on $[0, \ln 2]$, Jensen gives $\E[J(U,U')] \le 2\ln 2\cdot x(1-x)$. Because $1/40 < h(1/250)$ and $x/h(x)$ is increasing, $I/e \ge 2M_0 - \frac{2\ln 2}{250 h(1/250)} > 1.005$.
+ \item For $e\ge1/40$, rational interval bounds give $\sqrt{J(u,u)}\le a u+b h(u)$ on $[0,1]$ for each of the six pairs
+ \[
+  (a,b) \in \{(.05,1.2),\,(.107,.7),\,(.214,.425),\,(.24363,.3824),\,(.26142,.3601),\,(.27529,.34404)\},
+ \]
+ yielding $I\ge2Me-(Ma+be)^2$. Together with Sawin's bound $I\ge\phi Me$, where $\phi=(1+\sqrt5)/2$, the envelopes give $I/e>1.005$ for $1/40\le e\le0.4$ and $I\ge e+0.016(0.509-e)$ for $e\ge0.4$.
+\end{itemize}
+Let $S_{\mathrm{hi}} \subseteq E$ be the set of $N$ coordinates with $e_i > 0.4$ and $M_i \le 0.63$. Every coordinate outside $S_{\mathrm{hi}}$ satisfies $I_i \ge 1.005\,e_i$ (using $\phi M_i > 1.005$ when $M_i > 0.63$).
+Since $H(Y_0) \le 1.000020\,L$, we must have $N \ge 1$. Writing $v = \frac{1}{N}\sum_{i \in S_{\mathrm{hi}}} e_i$ and $u = \frac{1}{N}\sum_{i \notin S_{\mathrm{hi}}} e_i$, summing the two bounds yields
+\[
+ (1.005 - 1.000020)\,u \le (0.016 + 0.000020)\,v - 0.016\cdot 0.509,
+\]
+forcing $v \ge v_0 := 0.508$ and $u \le 3.23(v - v_0)$. Dropping conditioning outside $S_{\mathrm{hi}}$ shows $H(X_{S_{\mathrm{hi}}}) \ge Nv$.
+
+\medskip
+\noindent\textbf{Step 2: Random coordinate pinning and trace entropy curve.}
+For $x \in [0,1]$, let $N F(x) := \E[H(X_T)]$ where $T \subseteq S_{\mathrm{hi}}$ includes each coordinate independently with probability $x$.
+Differentiating the multilinear expectation shows that $F'(x)$ equals the average over $i \in S_{\mathrm{hi}}$ of $\E[H(X_i \mid X_{T \setminus \{i\}})]$, so $F$ is increasing and concave on $[0,1]$ with $F(0) = 0$, $F(1) = \frac{1}{N}H(X_{S_{\mathrm{hi}}}) \ge v$, and $F'(0) \le h(M_0) < M_* := 0.666$.
+
+Fix $k = 0.28$ and $R = 1 + k$. For $0 < x \le 1/R$, assign each coordinate of $S_{\mathrm{hi}}$ independently to the \emph{pin set} $T$, the \emph{block} $B$, or neither, with probabilities $x$, $kx$, and $1 - Rx$ respectively.
+For a realization $(T, B)$, set $q_i = \Prb(X_i = 0 \mid X_T)$, $S = \sum_{i \in B} \E[h(q_i)]$, and $\tau = S - H(X_B \mid X_T) \ge 0$.
+Because conditional on $i \in B$ the remaining coordinates still land in $T$ independently with probability $x$, the expectations over the random assignment $(T,B)$ are
+\begin{equation}\label{eq:pin-expectations}
+ \E[H(X_T)] = N F(x), \quad \E[S] = N k x F'(x), \quad \E[\tau] = N\bigl[k x F'(x) - F(Rx) + F(x)\bigr].
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 3: Two block protocols and posterior resampling.}
+Fix the coordinate sets $T,B$. Let $P^t$ be the law of $X_B$ given $X_T=t$, and let $Q^t$ be the product of its one-bit marginals. Then $\mathbb E[D(P^{X_T}\|Q^{X_T})]=\tau$. Write $T_j,B_j$ for the values of these two traces in row $j$.
+\begin{itemize}
+ \item \emph{Independent protocol:} Draw $(T_1, B_1)$ and $(T_2, B_2)$ independently. In any order on $B$, let $U_i = \Prb(X_i = 0 \mid X_T, X_{B_{<i}})$ and $\tau_i = \E[h(q_i) - h(U_i)]$, so $\sum_{i\in B} \tau_i = \tau$. Conditioning on both input prefixes gives
+ \[
+  H(B_1 \cup B_2 \mid T_1, T_2) \ge \sum_{i \in B} \E[h(U_i U_i')].
+ \]
+ Since $\partial_{uu} J(u,v) = -\frac{v(1-v)}{(1-u)(1-uv)} \le 0$ on $(0,1)^2$, conditional Jensen in each coordinate separately gives $\E[J(U_i, U_i')] \le \E[J(q_i, q_i')]$, whence $\E[h(U_i U_i')] \ge \E[h(q_i q_i')] - 2M_i \tau_i$. Meanwhile Sawin's bound gives $\E[h(U_i U_i')] \ge \phi M_i (\E[h(q_i)] - \tau_i)$. Taking the average of these two bounds retains both terms.
+ \item \emph{Auxiliary posterior-resampling protocol.} Give both rows the same pin value $X_T=t$ and abbreviate $P=P^t$, $Q=Q^t$. Put $v(q)=\min(q,\max(1/2,q^2))$. Under $Q$, draw the rates $V_i$ independently, mixing the constant $q_i$ with a $\mathrm{Bern}(q_i)$ variable so that $\E[V_i]=q_i$ and $\E[V_i^2]=v_i:=v(q_i)$. Given the rates, draw the bits independently with zero-probabilities $V_i$. The moment choice is possible since $q_i^2\le v_i\le q_i$.
+ For the actual protocol, sample a block trace from $P$, pass it through the ideal channel $Q(V\mid X_B)$, and draw $B_1,B_2$ independently from the resulting posterior $P(\cdot\mid V)$.
+ Both $B_1, B_2$ have marginal law $P$, and by the chain rule for KL divergence,
+ \[
+  D\bigl(P_{V,B_1,B_2} \,\|\, Q_{V,B_1,B_2}\bigr) = 2 D(P \| Q) - D(P_V \| Q_V) \le 2 D(P \| Q).
+ \]
+ By data processing, the divergence of the actual union law $P_{B_1 \cup B_2}$ from the ideal product union law $Q_{B_1 \cup B_2}$ (which has zero-probabilities $v_i$) is at most $2 D(P \| Q)$.
+ Because each marginal pair $(B_i, V_i)$ has its exact ideal law under the coordinatewise channel, the actual union zero-probability $z_i = \E[\Prb(B_i = 0 \mid V)^2]$ lies between $v_i = \E[\Prb(B_i = 0 \mid V_i)^2]$ and $q_i$.
+ Minimizing binary cross-entropy against $v_i$ over $z_i \in [v_i, q_i]$ yields $s(q_i)$, where $s(q) = h(v(q))$ for $v(q) \le 1/2$ and $s(q) = -q\ln(q^2) - (1-q)\ln(1-q^2)$ otherwise.
+ For each fixed pin value, the entropy of the union is its cross-entropy against the ideal product union law minus its divergence from that law. Summing the one-bit cross-entropies and averaging over the shared pin gives
+ \[
+  H(B_1 \cup B_2 \mid X_T) \ge \sum_{i \in B} \E[s(q_i)] - 2\tau.
+ \]
+\end{itemize}
+For a single coordinate $q = q_i$ with mean $M \ge M_0$, weighted Cauchy--Schwarz on the Gram feature map $\Phi$ with weight $1 + \lambda q$ ($\lambda = 37/40$) gives $\E[h(qq')] \ge \E[f_M(q)]$, where $f_M(q) = \frac{2(M-q)h(q) + (1+\lambda M)h(q^2)}{1+\lambda q}$ increases in $M$.
+Interval evaluation with $M=M_0$ gives, for $0\le q\le1$,
+\[
+ \frac{w_*}{2}\bigl[f_{M_0}(q) + \phi M_0 h(q)\bigr] + (1 - w_*) s(q) \ge 1.00549\,h(q),
+\]
+so the weighted block entropy given the pins is at least $1.00549\,S - d_0 \tau$ with $d_0 = 2(1-w_*) + 0.63 w_*(1 + \phi/2)$.
+
+\medskip
+\noindent\textbf{Step 4: Independent pin entropy and the differential-integral inequality.}
+We next relate the independent pin entropy $H(T_1 \cup T_2)$ to the global surplus $G$.
+Ordering the coordinates of $T$ first, at each bit let $D_s = b_* (\E\sqrt{h(r(U,U))})^2$ and $J_0 = \E[J(U,U')]$.
+By~\eqref{eq:S-bound} and Theorem~\ref{thm:signed-kernel}, $D_s \ge J_0$, and summing over the entire ground gives $G \ge w_* \sum_{i \in T} (D_{s,i} - J_{0,i})$.
+For $\sigma=0.3$ and $\beta=0.38039$, rational interval bounds give, for $0\le u\le1$,
+\[
+ \sqrt{J(u,u)} \le (1-\sigma)\sqrt{b_* h(r(u,u))} + \sigma\sqrt{\beta u h(u)}.
+\]
+Taking expectations and squaring via Cauchy--Schwarz gives $J_0 \le (1-\sigma)D_s + \sigma\beta M e$, hence $2Me - J_0 \ge (2-\beta)Me - \frac{1-\sigma}{\sigma}(D_s - J_0)$. Summing over $T$ yields
+\[
+ w_* H(T_1 \cup T_2) + \frac{1-\sigma}{\sigma} G \ge w_*(2-\beta)(1-p) H(X_T).
+\]
+Use each row's trace $(X_T,X_B)$ as its label in~\eqref{eq:labelled-kernel} on the exterior. The weighted exterior entropy given the two labels is at least $g(p)[L-H(X_T,X_B)]$. In the independent protocol the two pin values determine their union, so conditioning the block on both pins gives a lower bound on its entropy given their union. In the auxiliary protocol the pin union is the shared trace itself and contributes $H(X_T)$.
+Substituting the two pin estimates and the weighted block bound into the chain rule, and using $H(X_T,X_B)=H(X_T)+S-\tau$, gives
+\[
+ \frac{G}{\sigma}\ge [1.00549-g(p)]S-[d_0-g(p)]\tau
+ +[w_*(2-\beta)(1-p)+1-w_*-g(p)]H(X_T).
+\]
+Since $S\ge\tau$, one may use $g(p)\le1.000017$ in the first two terms together. The coefficient of $H(X_T)$ is increasing in $p$ and is at least $-0.000421$ at the lower endpoint. The right side is therefore at least $aS-z\tau-bH(X_T)$ with $a=0.005473$, $z=0.303$, and $b=0.000421$. Averaging over the coordinate assignment using~\eqref{eq:pin-expectations} and putting $\eta=G/(\sigma N)$ gives
+\begin{equation}\label{eq:DF}
+ \eta \ge \mathcal{D}F(x) := z F(Rx) - (z + b) F(x) - (z - a) k x F'(x) \qquad (0 < x \le 1/R).
+\end{equation}
+
+Set $r=0.0985$, $\theta=1-r$, and $h_0=ak-b>0$. Raising $R^\theta\ge1+[(z-a)k\theta+b]/z$ to the power $2000$ verifies $D:=z(R^\theta-1)-(z-a)k\theta-b\ge0$ by an integer comparison.
+Concavity of $F$ gives $\mathcal{D}F(x) \le h_0 x F'(x) \le h_0 M_* x$, and $\eta \ge 0$ by letting $x \downarrow 0$.
+For any $y \in (0, 1/R]$, put $E(x) = F(x) - F'(Ry)x$; then $E(0) = 0$ and $E$ is increasing on $[0, Ry]$. Integration by parts gives
+\[
+ \int_0^y \mathcal{D}E(x)\,\frac{dx}{x^{1+\theta}}
+ = D \int_0^y E(x)\,\frac{dx}{x^{1+\theta}} + z R^\theta \int_y^{Ry} E(x)\,\frac{dx}{x^{1+\theta}} - (z-a)k E(y) y^{-\theta} \ge 0,
+\]
+because the last two terms sum to at least $(D+b)E(y)y^{-\theta}/\theta$.
+For the identity function $\mathrm{id}(x)=x$ we have $\mathcal D\mathrm{id}(x)=[zk-b-(z-a)k]x=h_0x$. By linearity, the preceding integral bound gives
+\[
+ \frac{h_0 F'(Ry)\, y^r}{r} \le \int_0^y \mathcal{D}F(x)\,\frac{dx}{x^{1+\theta}}
+ \le \int_0^\infty \min(\eta, h_0 M_* x)\,\frac{dx}{x^{1+\theta}} = \frac{(h_0 M_*)^\theta \eta^r}{r\theta}.
+\]
+Integrating this upper bound on $F'(Ry)$ over $0 < Ry < 1$ gives
+\[
+ \eta \ge \frac{h_0 M_*}{R}\left(\frac{\theta^2 F(1)}{M_*}\right)^{1/r}.
+\]
+Since $F(1)\ge v\ge v_0$, $L/N=v+u\le v+3.23(v-v_0)$, and $1/r>4.23$, Bernoulli's inequality gives $F(1)^{1/r}N/L\ge v_0^{1/r-1}$. Substitution yields
+\[
+ G/L\ge \sigma\frac{h_0M_*}{Rv_0}
+           \left(\theta^2v_0/M_*\right)^{1/r}\ge 2.65\times10^{-6}.
+\]
+For either named pair $(c',w')$, the auxiliary maximum includes independence and both output entropies are at most $2L$. Thus increasing the independent weight costs at most $2(w'-w_*)_+L$. Adding the change in baseline, the total loss per unit $L$ is at most
+$2(w'-w_*)_++(1-p)|1/(1-c')-1/(1-c_*)|<5\times10^{-8}$.
+
+For part~(2), take $M_0=.61709$. Supplement the six envelopes in Step~1 with
+\[
+ (a,b)\in\{(.1636,.52),\, (.2898,.3285),\, (.3040,.3140),\, (.3196,.2990)\}.
+\]
+Together they give $I\ge1.00154e$ for $e\le.44$ and $I\ge e+.014(.5351-e)$ for $e\ge.44$. Select the coordinates with $e_i>.44$ and $M_i\le.619$. If $H(Y_0)\ge1.000030L$, independence suffices. Otherwise Step~1 gives $v\ge v_0=.5339$, $u\le9.30(v-v_0)$ and $F'(0)\le M_*=.6656$.
+
+Use $(\sigma,\beta)=(1/2,.3807)$ in the pin estimate. In the independent block give weight $3/5$ to the Gram bound with $\lambda=6/5$, and $2/5$ to Sawin's bound at $M_0$. The latter applies because $\E h(q_i)-\tau_i\ge0$. The weighted ideal block bound is $1.00630S$, and~\eqref{eq:DF} follows with $(a,z,k,b)=(.006283,.3055,.34,.000576)$. With $r=237/2500$, again $h_0>0$ and $D\ge0$.
+
+The integral inequality now gives $F'(t)\le\min(M_*,Ct^{-r})$ with $C=(M_*/\theta)(\eta R/(h_0M_*))^r$. Split at $t_0=17/500$. Since $t_0^\theta\ge\ell:=732/15625$, we obtain $v\le M_*t_0+C(1-\ell)/\theta$. At $v_0$ the required comparison for $\kappa=9.10\times10^{-6}$ is
+\[
+ \left(\frac{\kappa Rv_0}{\sigma h_0M_*}\right)^{237}
+ \le\left(\frac{\theta^2(v_0-M_*t_0)}{M_*(1-\ell)}\right)^{2500},
+\]
+which follows by clearing denominators. If $\sigma\eta<\kappa(v+u)$, divide the integral bound by $v$ and substitute $v+u\le v+9.30(v-v_0)$. Both $1/v$ and $[v+9.30(v-v_0)]^r/v$ decrease for $v\ge v_0$, since $10.30r\le1$. The displayed comparison then makes the resulting upper bound strictly less than one, a contradiction. Thus $G/L=\sigma\eta/(v+u)\ge\kappa$. The same transfer gives $9.05\times10^{-6}$ for the two named pairs.
+\end{proof}
+
+\begin{proposition}[Ceiling for the fixed weighted entropy functional]\label{prop:ceiling}
+Let $\A_n = \binom{[n]}{\lfloor c_* n \rfloor}$ with the uniform law $X_n$. Then $p_n = \lfloor c_* n\rfloor/n \to c_*$, yet
+\[
+ \limsup_{n\to\infty} \frac{\mathcal{H}_{w_*}(X_n)}{\ln |\A_n|} \le \frac{w_* h((1-c_*)^2) + (1-w_*)\ln 2}{h(c_*)} \approx 1.00669126.
+\]
+\end{proposition}
+
+\begin{proof}
+Each independent union bit is absent with probability $(1-p_n)^2$, giving $H(Y_0) \le n h((1-p_n)^2)$ by subadditivity, while any auxiliary union has entropy at most $n\ln 2$. Dividing by $\ln |\A_n| = n h(c_*) + o(n)$ yields the bound.
+\end{proof}
+
+\section{Mixtures Below Half Frequency}
+
+While Theorem~\ref{thm:finite-pinning} applies unconditionally to arbitrary set families near $c_*$, the same posterior-resampling and shared-threshold coupling idea extends all the way up to $p < 1/2$ for families that become nearly coordinate-independent given a small label.
+
+\begin{theorem}[Mixtures below half frequency]\label{thm:mixtures}
+Fix $p < 1/2$. There exist constants $\delta_p, \epsilon_p > 0$ such that for every finite row law $X$ with $\max_i \Prb(i \in X) \le p$, entropy $L = H(X) > 0$, a separating coordinate set $S$, and any random label $U$ with conditional dependence $\tau = \sum_{i \in S} H(X_i \mid U) - H(X_S \mid U)$, setting $N = \max\{1,\lceil (H(X_S \mid U) + \tau)/\epsilon_p \rceil\}$ and $\tilde h(t) = h(\min(t,1/2))$, there exists a conditionally i.i.d.\ coupling of two copies of $X$ whose union $Y$ satisfies
+\[
+ H(Y) \ge (1 + \delta_p)\bigl(L - I(X;U)\bigr) - N\,\tilde h\!\left(\sqrt{\frac{2\tau}{N}}\right).
+\]
+In particular, if $X$ is uniform on $\A$ with $I(X;U) = o(\ln m)$ and $\tau = o(\ln m)$, then $|\A^{\vee 2}| \ge m^{1 + \delta_p - o(1)}$.
+\end{theorem}
+
+\begin{proof}
+Write $q_i(U) = \Prb(X_i = 0 \mid U)$ and $e_i = \E[h(q_i(U))]$, so $\sum_{i \in S} e_i = H(X_S \mid U) + \tau$.
+Choose $\epsilon = \epsilon_p > 0$ small enough that $\rho := 2(1-p) - \frac{2}{1 + \ln(1/\epsilon)} > 1$, and let $J = \{i \in S : e_i \le \epsilon\}$.
+Order the coordinates of $J$ first. In the independent rule condition each of their union bits on both labels and both input prefixes. If a native rate has mean entropy $e=h(x)\le\epsilon$, $0<x\le1/2$, the Gram bound of Step~1 gives expected loss at most $2x(1-x)\le 2e/[1+\ln(1/e)]$. The last inequality follows from $h(x)\ge x\ln(1/x)+x(1-x)$ and $h(x)\ge x$. At $e=0$ the loss vanishes. Summing gives union entropy at least $\rho H(X_J\mid U)$ on this trace. In the shared rule both rows use the same $(U,X_J)$, so their trace union has entropy $H(X_J)\ge H(X_J\mid U)$. The chain rule gives $H(X_J\mid U)\ge\sum_{i\in J}e_i-\tau$.
+
+For each remaining coordinate $i \in S \setminus J$ (there are at most $N$ of them), put $Q = q_i(U)$ and consider the two ideal one-bit scores
+\[
+ C = \E\bigl[h(\min(Q, Q'))\bigr], \qquad B = \E\bigl[h(v(Q))\bigr], \qquad v(q) = \min(q, \max(1/2, q^2)),
+\]
+where $Q'$ is an independent copy of $Q$.
+Clearly $B \ge e := \E[h(Q)]$, with equality iff $Q$ is supported on $[0, 1/2] \cup \{1\}$. For any such law, writing $t = \Prb(Q = 1)$ and using $h(\min(a,b))\ge h(a)h(b)/\ln2$ for $a,b\le1/2$ and $h(q)\ge2q\ln2$ for $q\le1/2$, we obtain $C \ge 2t e + e^2/\ln 2 \ge 2(\E Q) e \ge 2(1-p)e > e$.
+On the compact set of laws with $\E Q\ge1-p$ and $e\ge\epsilon$, both scores are continuous. The gap $C-e$ is uniformly positive near the equality set $B=e$, and $B-e$ is uniformly positive on the compact remainder. Hence some fixed $0<\lambda<1$ and $\gamma>0$ give $\lambda C+(1-\lambda)B\ge(1+\gamma)e$ throughout.
+
+We realize both scores sequentially on $S \setminus J$ using the native conditional rates $U_i = \Prb(X_i = 0 \mid U, X_{<i})$: in the first rule both rows threshold a shared fresh $\mathrm{Unif}[0,1]$ variable (giving joint zero-probability $\min(U_i, U_i')$); in the second rule (sharing $U, X_J$), at label rate $q = q_i(U)$ we use a shared uniform threshold with probability $(v(q)-q^2)/(q-q^2)$ and independent thresholds otherwise. At $q=0,1$ the bit is deterministic.
+Because both $\min$ and product are $1$-Lipschitz, replacing label rates $q_i(U)$ by native rates $U_i$ shifts each joint zero-probability by at most $|U_i - q_i(U)| + |U_i' - q_i(U')|$.
+By the chain rule, $\sum_{i \in S} \E[D_{\mathrm{KL}}(\mathrm{Bern}(U_i)\|\mathrm{Bern}(q_i(U)))] = \tau$, so Pinsker's inequality and Cauchy--Schwarz bound the total expected probability shift across the at most $N$ coordinates of $S \setminus J$ by $\sqrt{2N\tau}$.
+Using $|h(x) - h(y)| \le \tilde h(|x-y|)$ and concavity of $\tilde h$, the total entropy loss is at most $N \tilde h(\sqrt{2\tau/N})$.
+Mix the two protocols with weights $\lambda,1-\lambda$ and put $\delta_p=\min(\lambda(\rho-1),\gamma)>0$. By concavity the two trace contributions together pay at least $(1+\delta_p)(H(X_J\mid U)+\sum_{i\in S\setminus J}e_i)$ before the entropy loss. The parenthesis is at least $H(X_S\mid U)=L-I(X;U)$. The separating trace determines each row, so the full union has at least the entropy of its projection.
+\end{proof}
+
+\section{Chains Uniquely Maximize Binary-Union Entropy}
+
+Quas~\cite{Quas2022} computed the union law for a chain and showed that $H(X\cup X')/\ln m$ can approach one. We determine the maximizer among union-closed families of each fixed size $m$ and use the same inclusion order to bound the entropy when $d>m$.
+
+\begin{theorem}[Extremal union entropy and chain uniqueness]\label{thm:chain-max}
+Let $X, X'$ be independent uniform draws from any family $\A$ of $m \ge 2$ distinct sets, with $d = |\A^{\vee 2}|$, $K = d/m \ge 1$, and $s = (K + \sqrt{K^2 - 1})^{-1}$. Then
+\begin{equation}\label{eq:chain-envelope}
+ H(X \cup X') - \ln m \;\le\; F(K) + \frac{\frac{1}{2} + \frac{1}{4}\ln m}{m^2}, \qquad F(K) := -\ln(2s) + \frac{s^2}{2}.
+\end{equation}
+When $\A$ is union-closed ($d = m$), the sharp finite upper bound is the entropy of the chain distribution $r_j = (2j-1)/m^2$ ($1 \le j \le m$), with equality if and only if $\A$ is a chain.
+Moreover, if two points $x, y$ have exclusive fractions $u = |\{A \in \A : x \in A, y \notin A\}|/m$ and $v = |\{A \in \A : y \in A, x \notin A\}|/m$, then for union-closed $\A$,
+\[
+ H(r) - H(X \cup X') \ge 8 u^2 v^2.
+\]
+\end{theorem}
+
+\begin{proof}
+Linearly order the $m$ original labels of $\A$ consistently with set inclusion, followed by the $d - m$ fresh binary outputs.
+Because any pair whose union lies among the first $j$ labels ($0 \le j \le m$) must have both operands among those first $j$ labels, the cumulative probability $P_j$ of the first $j$ labels satisfies $P_j \le (j/m)^2$.
+Spreading each output's probability uniformly across an interval of length $1/m$ in $[0, K]$ produces a piecewise-constant density on $[0, K]$ with differential entropy $H(X \cup X') - \ln m$ and cumulative distribution $P(t)$ satisfying $P(t) \le t^2 + \frac{1}{4m^2}$ on $[0,1]$ and $P(t) \le t/m$ on $[0, 1/m]$.
+
+Let $f(t) = 2\min(t, s)$ on $[0, K]$; then $\int_0^K f(t)\,dt = 2sK - s^2 = 1$.
+By Gibbs' inequality and integration by parts,
+\[
+ H(X \cup X') - \ln m \le -\int_0^K \ln f(t)\,dP(t) = -\ln(2s) + \int_0^s \frac{P(t)}{t}\,dt.
+\]
+Integrating $P(t)-t^2$ against $dt/t$ up to $\min(s,1/m)$ costs at most $1/(2m^2)$. When $s>1/m$, the remaining interval contributes at most $(\ln m)/(4m^2)$, proving~\eqref{eq:chain-envelope}.
+In the continuous relaxation $P(t)\le t^2$ for $0\le t\le1$, the density $f$ attains $F(K)$. Its cumulative distribution equals $t^2$ up to $s$ and follows the tangent $2st-s^2$ thereafter.
+
+At $K = 1$, the chain distribution $r_j = (2j-1)/m^2$ has exact cumulative sums $R_j = (j/m)^2 \ge P_j$ and increasing weights $\ln r_j$. Summation by parts gives
+\[
+ H(r) - H(X \cup X') = D_{\mathrm{KL}}(P \| r) + \sum_{j=1}^{m-1} (R_j - P_j)\ln\frac{r_{j+1}}{r_j} \ge D_{\mathrm{KL}}(P \| r) \ge 0.
+\]
+If $\A$ contains an incomparable pair $A, B$, their union $A \cup B$ has strictly greater rank than both $A$ and $B$, so at the later of $A, B$ we have $P_j < R_j$ and the inequality is strict.
+For the quantitative deficit, order the $x$-avoiding sets of $\A$ before the $x$-containing sets (consistently with inclusion within each part). Whenever one operand lies in the $x$-exclusive set and the other in the $y$-exclusive set (probability $2uv$), the later operand omits $y$ whereas the union contains $y$. Since the later operand is always contained in the union, the probabilities of containing $y$ differ by at least $2uv$. Thus the total variation distance between $P$ and $r$ is at least $2uv$, and Pinsker's inequality gives $H(r) - H(X \cup X') \ge D_{\mathrm{KL}}(P \| r) \ge 2(2uv)^2 = 8u^2v^2$.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{AHS2022}
+R.~Alweiss, B.~Huang, and M.~Sellke,
+\emph{Improved lower bound for the union-closed sets conjecture},
+arXiv:2211.11731 (2022).
+
+\bibitem{Bhattacharjee2026}
+D.~Bhattacharjee and U.~Bhattacharya,
+\emph{Attaining the entropy limit for union-closed families: paper, interval verification and checks} (\texttt{eUUR}),
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.23645724}{doi:10.5281/zenodo.23645724}.
+
+\bibitem{Boppana2023}
+R.~B.~Boppana,
+\emph{A useful inequality for the binary entropy function},
+arXiv:2301.09664 (2023).
+
+\bibitem{BruhnSchaudt2015}
+H.~Bruhn and O.~Schaudt,
+\emph{The journey of the union-closed sets conjecture},
+Graphs Combin.\ \textbf{31} (2015), 2043--2074; arXiv:1309.3297.
+
+\bibitem{Cambie2022}
+S.~Cambie,
+\emph{Better bounds for the union-closed sets conjecture using the entropy approach},
+arXiv:2212.12500 (2022).
+
+\bibitem{Cambie2023}
+S.~Cambie,
+\emph{Progress on the union-closed conjecture and offsprings in winter 2022--2023},
+arXiv:2306.12351 (2023).
+
+\bibitem{ChaseLovett2022}
+Z.~Chase and S.~Lovett,
+\emph{Approximate union closed conjecture},
+arXiv:2211.11689 (2022).
+
+\bibitem{CostaSadhu2026}
+S.~Costa and A.~Sadhu,
+\emph{Beyond Liu's $0.382709$ threshold for the union-closed sets conjecture},
+arXiv:2610.02295 (2026).
+
+\bibitem{Gilmer2022}
+J.~Gilmer,
+\emph{A constant lower bound for the union-closed sets conjecture},
+arXiv:2211.09055 (2022).
+
+\bibitem{Jiang2026}
+Y.~Jiang,
+\emph{Entropy bounds and global couplings for union-closed families},
+arXiv:2609.08291 (2026).
+
+\bibitem{Liu2023}
+J.~Liu,
+\emph{Improving the lower bound for the union-closed sets conjecture via conditionally IID coupling},
+arXiv:2306.08824 (2023); also in \emph{Proc.\ IEEE ISIT} (2024).
+
+\bibitem{Pebody2022}
+L.~Pebody,
+\emph{Extension of a method of Gilmer},
+arXiv:2211.13139 (2022).
+
+\bibitem{Quas2022}
+A.~Quas,
+\emph{Entropy upper bound for the union of uniform distributions over union-closed families},
+answer to MathOverflow question \href{https://mathoverflow.net/q/437282}{437282} (2022).
+
+\bibitem{Sawin2022}
+W.~Sawin,
+\emph{An improved lower bound for the union-closed sets conjecture},
+arXiv:2211.11504 (2022).
+
+\bibitem{Yu2023}
+L.~Yu,
+\emph{Dimension-free bounds for the union-closed sets conjecture},
+Entropy \textbf{25}(5) (2023), 767; arXiv:2212.00658.
+
+\end{thebibliography}
+
+\end{document}

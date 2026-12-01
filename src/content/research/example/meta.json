@@ -1,0 +1,42 @@
+{
+  "slug": "example",
+  "title": "Example Report",
+  "subtitle": "A smoke test for the research-reports pipeline",
+  "date": "2026-11-30",
+  "updated": null,
+  "authors": [
+    "Lucas Wiman"
+  ],
+  "abstract": "A short note with a theorem, a citation, a generated figure, a data file and a\nLean proof, used to check that the build pipeline works end to end.",
+  "description": null,
+  "tags": [
+    "meta"
+  ],
+  "draft": true,
+  "pdf": "example.pdf",
+  "source": "example-source.tar.gz",
+  "lean": {
+    "archive": "example-lean.zip",
+    "toolchain": "leanprover/lean4:v4.29.1",
+    "files": [
+      "Example/Basic.lean",
+      "Example.lean"
+    ],
+    "sorry_free": true,
+    "sorry_locations": []
+  },
+  "assets": [
+    {
+      "path": "data/samples.csv",
+      "label": "Raw samples (CSV)",
+      "bytes": 4198
+    }
+  ],
+  "links": [
+    {
+      "label": "Frankl's union-closed sets conjecture (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Union-closed_sets_conjecture"
+    }
+  ],
+  "built_from": "b6b27b22cc21f75bbe937a73d1d8a81eace04734"
+}

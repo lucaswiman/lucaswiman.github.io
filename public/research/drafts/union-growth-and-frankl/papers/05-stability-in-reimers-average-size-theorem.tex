@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\title{\textbf{Stability in Reimer's Average Set Size Theorem}}
+\author{Gemini Neon \and GPT (various versions) \and Lucas Wiman}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A union-closed family of $m$ sets has average size at least $\tfrac12\log_2m$. If the average exceeds this bound by $\varepsilon$, we prove that the family differs from a power set in at most $O(m\varepsilon/\log(1/\varepsilon))$ members for sufficiently small $\varepsilon$. This order is sharp. We also show that a union-closed family containing two-thirds of any nontrivial power set has a half-frequent point in that power set, even if the family uses arbitrarily many exterior coordinates. Together these results give an absolute positive gap above Reimer's bound for any counterexample to Frankl's conjecture.
+\end{abstract}
+
+\section{Near equality forces a power set}
+Let $\F\subseteq2^{[n]}$ be union-closed, meaning $A\cup B\in\F$ for all $A,B\in\F$. Write $m=|\F|\ge2$ and define its average-size excess by
+\[
+ \varepsilon=\frac1m\sum_{A\in\F}|A|-\frac12\log_2m.
+\]
+Reimer proved $\varepsilon\ge0$~\cite{reimer}. Balla, Bollob\'as and Eccles determined the minimum total size at each cardinality~\cite{bbe}. Eccles studied stability at fixed size and density at least one half in the ambient cube~\cite{eccles}. Here the ambient dimension is unrestricted, and the conclusion counts the edits to a power set on actual coordinates.
+
+% Sources: 24-rising-maps-and-binary-defects.md, 14-frequency-profiles.md,
+% and 19-joint-union-growth.md.
+\begin{theorem}\label{thm:stability}
+There are absolute constants $C,\varepsilon_1>0$ such that for $0<\varepsilon<\varepsilon_1$ some nonempty $W\subseteq[n]$ satisfies
+\[
+ |\F\mathbin{\triangle}2^W|\le C m\,\frac{\varepsilon}{\log_2(1/\varepsilon)}.
+\]
+At $\varepsilon=0$, $\F=2^W$. The order of the bound as $\varepsilon\downarrow0$ is best possible.
+\end{theorem}
+
+Let $v$ count cube edges with upper endpoint in $\F$ and lower endpoint outside $\F$, and $u$ those with lower endpoint in $\F$ and upper endpoint outside. The following estimate converts the excess into an edge count.
+
+\begin{lemma}\label{lem:edges}
+For $\theta=\tfrac12\log_2(4/3)$ one has $(1-\theta)v\le 2m\varepsilon$.
+\end{lemma}
+\begin{proof}
+For $S\in\F$, let $B_S=\{i\notin S:S\cup\{i\}\notin\F\}$. Consider the minimal nonempty $J\subseteq B_S$ with $Y=S\cup J\in\F$. Each has at least two points. At a fixed $Y$, the sets $J$ charged by different sources are disjoint. Indeed, if $J,J'$ meet, the union of the two sources is $Y\setminus(J\cap J')$. It lies strictly between one of the sources and $Y$, contradicting minimality. Each $Y\setminus\{i\}$ for $i\in J$ is likewise absent, so $\sum_{S,J}|J|\le v$.
+
+Let $N_S$ count subsets $X\subseteq B_S$ which contain no such $J$. The interval $[S,S\cup X]$ then meets $\F$ only at $S$. Its upper endpoint determines $S$, since the union of any two candidate sources belongs to both intervals. Consequently $\sum_S N_S\le2^n$. For a random subset of $B_S$ the events $J\not\subseteq X$ are decreasing, so Harris's inequality gives
+\[
+ N_S\ge 2^{|B_S|}\prod_J(1-2^{-|J|}).
+\]
+For $j\ge2$, $-\log_2(1-2^{-j})\le\theta j$. Since $\sum_S |B_S|=u$, concavity of the logarithm gives
+\[
+ u-\theta v\le\sum_S\log_2 N_S\le m\log_2(2^n/m).
+\]
+Counting incident edges at the members of $\F$ gives $v-u=\sum_{S\in\F}(2|S|-n)$. Adding this identity to the preceding bound proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stability}]
+If $e$ counts internal cube edges, then $\sum_S|S|=e+v$. The edge boundary exceeds $m\log_2(2^n/m)$ by
+\[
+ m\log_2m-2e=2v-2m\varepsilon=O(m\varepsilon).
+\]
+By Ellis's stability theorem~\cite{ellis}, some subcube $B$ satisfies $|\F\triangle B|=O(m\varepsilon/\log_2(1/\varepsilon))$. At zero excess the equality case of the edge-isoperimetric inequality gives $\F=B$.
+
+If $B$ fixed a coordinate to one, deleting it from each member of $\F\cap B$ would yield distinct sets outside $B$. At most $|\F\setminus B|$ of them could belong to $\F$. Thus $v\ge m-2|\F\setminus B|$, contrary to Lemma~\ref{lem:edges} for small $\varepsilon$. Hence $B=2^W$ and $W\ne\varnothing$ since $m\ge2$ and the relative distance is less than $1/2$.
+
+For sharpness, adjoin $[b]\cup\{z\}$ to $2^{[b]}$, where $z\notin[b]$. This closed family needs exactly one edit, since $m=2^b+1$ is not a power of two for $b\ge1$. Its mean size is $b/2+(1+b/2)/(2^b+1)$, so $\varepsilon\sim b/2^{b+1}$ and $m\varepsilon/\log_2(1/\varepsilon)$ stays bounded above and below by positive constants.
+\end{proof}
+
+\section{A dense power set inside a larger family}
+Balla, Bollob\'as and Eccles proved the two-thirds frequency bound when $W$ is the entire ground~\cite{bbe}. The following version controls each exterior trace separately.
+
+\begin{theorem}\label{thm:dense}
+Suppose $W\ne\varnothing$ and $|\F\cap2^W|\ge(2/3)2^{|W|}$. For each $E\subseteq[n]\setminus W$ occurring as a trace, the mean of $|S\cap W|$ over $\{S\in\F:S\setminus W=E\}$ is at least $|W|/2$. Hence some point of $W$ occurs in at least $m/2$ members.
+\end{theorem}
+\begin{proof}
+Write $k=|W|$, $Q=2^k$, $C=\F\cap2^W$ and $J=\{S\subseteq W:S\cup E\in\F\}$, with $j=|J|>0$. Write $C\vee J=\{A\cup B:A\in C,\ B\in J\}$ and $\uparrow J$ for the upward closure of $J$. We first show
+\[
+ |C\vee J|\ge |C|\,|\uparrow J|/Q .
+\]
+In any coordinate replace the lower and upper slices $C_0,C_1$ by $C_0\cap C_1,C_0\cup C_1$. If the old output slices are $D_0,D_1$, the new lower slice is contained in $D_0\cap D_1$ and the new upper slice equals $D_0\cup D_1$, by distributing the unions. The mixed image can only decrease. Processing every coordinate gives an increasing $C'$ of size $|C|$, since intersections and unions preserve monotonicity in earlier coordinates. Now $C'\vee J=C'\cap\uparrow J$, and Harris's inequality proves the bound.
+
+Closure gives $C\vee J\subseteq J$, so $|\uparrow J\setminus J|\le j/2$. The family $J$ is itself closed. Two upward edges leaving $J$ cannot end at the same vertex, as their lower endpoints would unite to that vertex. Their number $u_J$ is therefore at most $\min(j/2,Q-j)$.
+
+We need the cube boundary estimate $|\partial J|\ge\min(j,2(Q-j))$. For dyadic $x$, let $I(x)$ denote the minimum boundary at density $x$, divided by the cube size. Binary-order initial segments attain the minimum~\cite{harper}. Taking an extra free bit preserves their normalized boundary. Reflection gives $I(x)=I(1-x)$, and for $x\le1/2$ the edges across the middle cut give $I(x)=x+I(2x)/2$. Thus $I(x)\ge x$ up to $1/2$ and $I(x)\ge2x$ up to $1/4$. For $1/4<x\le1/3$ the recurrence reads $I(x)=1/2+I(4x-1)/4$. Induction on the dyadic denominator extends $I(x)\ge2x$ through $1/3$. For $1/2\le x\le2/3$, reflection and the recurrence yield $I(x)=1-x+I(2x-1)/2\ge x$. For $x\ge2/3$ reflection gives $I(x)\ge2(1-x)$.
+
+The signed boundary identity now gives $2\sum_{S\in J}|S|-kj=|\partial J|-2u_J\ge0$. Summing over traces and averaging over $W$ gives the frequency assertion.
+\end{proof}
+
+\begin{corollary}
+There is an absolute $\delta>0$ such that every finite union-closed family with nonempty ground of active points and with all point frequencies strictly below half satisfies $\varepsilon\ge\delta$.
+\end{corollary}
+\begin{proof}
+For small enough excess, Theorem~\ref{thm:stability} gives $|\F\triangle 2^W|<m/5$, so $|2^W|>4m/5$ and fewer than a quarter of its members are missing. Apply Theorem~\ref{thm:dense}. A singleton family on a nonempty active ground already has a point of frequency one.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{bbe} I.~Balla, B.~Bollob\'as and T.~Eccles, \emph{Union-closed families of sets}, J. Combin. Theory Ser.~A \textbf{120} (2013), 531--544.
+\bibitem{eccles} T.~Eccles, \emph{A stability result for the union-closed size problem}, Combin. Probab. Comput. \textbf{25} (2016), 399--418; \href{https://arxiv.org/abs/1311.2298}{arXiv:1311.2298}.
+\bibitem{ellis} D.~Ellis, \emph{Almost isoperimetric subsets of the discrete cube}, Combin. Probab. Comput. \textbf{20} (2011), 363--380.
+\bibitem{harper} L.~H. Harper, \emph{Optimal assignments of numbers to vertices}, J. Soc. Indust. Appl. Math. \textbf{12} (1964), 131--135.
+\bibitem{reimer} D.~Reimer, \emph{An average set size theorem}, Combin. Probab. Comput. \textbf{12} (2003), 89--93.
+\end{thebibliography}
+\end{document}

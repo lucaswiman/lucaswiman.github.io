@@ -1,0 +1,412 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Hh}{\mathcal{H}}
+\newcommand{\Ocal}{\mathcal{O}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\St}{\operatorname{St}}
+\newcommand{\Alg}{\operatorname{Alg}}
+\newcommand{\Sh}{\operatorname{Sh}}
+\newcommand{\Min}{\operatorname{Min}}
+
+\title{\textbf{Counting Distinct Unions: Bounds and Equality Cases for the Union Growth Conjecture}}
+\author{Gemini Neon \and GPT (various versions) \and Lucas Wiman}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a finite set family $\A$ with $m$ members and $\varnothing\in\A$, let $a$ be the largest element frequency and $d$ the number of distinct binary unions. The union-growth conjecture asks whether $a(d-1)\ge\binom m2$. We prove it when the binary unions form a downward-closed family and when the nonempty members form a full fixed-composition class. We characterize equality in both cases. For arbitrary families the restriction to $d=m+1$ is equivalent to Frankl's conjecture.
+
+Two estimates apply to arbitrary families. A distinct-pair four-functions inequality bounds $\binom m2$ by the product of the numbers of strict unions and strict intersections. An injection from overlapping rising intervals gives an error term in Reimer's average-size bound in terms of $d-m$. We also classify the first nonzero case in a stabilizer bound for the span of the union monomials, and give a finite entropy criterion sufficient to produce counterexamples.
+\end{abstract}
+
+\section{The union-growth inequality}
+
+Let $\A \subseteq 2^E$ be a finite family of $m = |\A|$ distinct sets (called \emph{sources}) with $\varnothing \in \A$, and let $\D = \A^{\vee 2} = \{P \cup Q : P,Q \in \A\}$ be its set of $d = |\D|$ distinct binary unions, with binary excess $\gamma = d - m \ge 0$. Set $a = \max_{x \in E} f_x$ where $f_x = |\{P \in \A : x \in P\}|$ (taking $a = 0$ if $E = \varnothing$).
+
+The union-growth conjecture asks whether every such family satisfies
+\begin{equation}\label{eq:UG}
+ a(d - 1) \ge \binom{m}{2}.
+\end{equation}
+For a union-closed family with $m\ge2$ we have $d=m$, so~\eqref{eq:UG} reduces to Frankl's conjecture $a\ge m/2$~\cite{BruhnSchaudt2015}. When $a<m/2$, the question is how many additional unions $\D\setminus\A$ must contain.
+
+Even the first possible excess, $d-m=1$, detects every failure of Frankl's conjecture.
+
+% Provenance: ../frankl/theorems/removal-contraction-or/17-one-hole-union-growth.md
+\begin{proposition}\label{prop:one-hole}
+Frankl's conjecture is false if and only if some bottomed family on a nonempty active ground satisfies $m=2k$, $a\le k-1$, and $d=2k+1$. Equivalently, Frankl's conjecture holds if and only if~\eqref{eq:UG} holds for every bottomed family with $d=m+1$.
+\end{proposition}
+
+\begin{proof}
+Suppose the unique new union is $H=B\cup C$. For each original $S$, if either $B\cup S$ or $C\cup S$ equals $H$, then $H\cup S=H$. Otherwise both are original and their union is in $\D$. Thus $\D=\A\cup\{H\}$ is closed. If Frankl holds, $a+1\ge(m+1)/2$, giving $a(d-1)=am\ge\binom m2$. For the stated $2k$-row witness, every point instead occurs in at most $k$ of the $2k+1$ rows of $\D$, and $2ka\le 2k(k-1)<\binom{2k}{2}$.
+
+Conversely, adjoining the empty set to a counterexample preserves strict failure. Choose a bottomed counterexample of least size. Its size exceeds two. If it had $2k$ rows, deleting a minimal nonempty row would preserve closure, the bottom, and a nonempty member. Every frequency would still be at most $k-1$, contradicting minimality. Its size is therefore $2k+1$. Delete its top. Every active frequency drops by one, to at most $k-1$. This smaller family still contains a nonempty member, so minimality forces some union to be missing. Only the deleted top can be missing.
+\end{proof}
+
+The first two proofs count unions explicitly. For a downward-closed image we encode each pair of sources by one source and one output. For a fixed-composition class we count the new words obtained by swapping two letters. Without either hypothesis, Theorem~\ref{thm:rising} charges overlapping rising intervals to new unions, and Theorem~\ref{thm:distinct-4f} pairs the count of distinct unions with the count of distinct intersections.
+
+Section~\ref{sec:idempotent} considers small growth from the opposite direction, asking what the dimension of the monomial product space forces about the family. The last two results in the main text concern equality in the closed case and a sufficient condition for a counterexample. The appendix gives examples that limit two counting arguments.
+
+\section{Downward-Closed Binary Images and Fixed-Composition Classes}
+
+\begin{theorem}[Downward-closed binary images]\label{thm:downward}
+Suppose $\varnothing \in \A$ and $\D = \A^{\vee 2}$ is downward closed (hereditary). Then~\eqref{eq:UG} holds. If $E = \bigcup \A \neq \varnothing$, equality holds if and only if $\A$ is one of the following literal families:
+\begin{enumerate}
+ \item $\{\varnothing\} \cup \{\{x\} : x \in E\}$ (bottom and all singletons);
+ \item $2^E$ (the full Boolean cube);
+ \item $2^E \setminus \{E\}$ (the top-deleted Boolean cube, for $|E| \ge 2$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix a linear order on $E$, and order subsets of $E$ by their greatest differing coordinate. For any source pair $T < S$ in $\A$, set
+\[
+ i = \max(S \mathbin{\triangle} T), \qquad U = (T \cap E_{<i}) \cup \{i\}.
+\]
+Then $i \in S \setminus T$, and $S, T$ agree above $i$. Since $U \subseteq S \cup T \in \D$ and $\D$ is downward closed, $U \in \D \setminus \{\varnothing\}$.
+Map $\{S, T\}$ to the flag $(S, U)$, noting that $\max U = i \in S$. The map is injective because $T = (S \cap E_{>i}) \cup (U \setminus \{i\})$.
+Each nonempty $U \in \D$ appears in at most $f_{\max U} \le a$ available flags, so
+\[
+ \binom{m}{2} \le \sum_{U \in \D \setminus \{\varnothing\}} f_{\max U} \le a(d-1).
+\]
+
+For equality with $E \neq \varnothing$, every available flag must be realized for every ordering of $E$, and every singleton lies in $\D$, forcing $f_x = a$ for all $x \in E$.
+Placing $i$ first and taking available flags $(S, \{i\})$ for $i \in S \in \A$ yields $S \setminus \{i\} \in \A$, so $\A$ is downward closed and contains all singletons.
+Placing $i$ last and taking available flags $(\{i\}, U)$ for $i \in U \in \D$ yields $U \setminus \{i\} \in \A$, so every nonsource output $U \in \D \setminus \A$ is a minimal nonface (all its proper subsets lie in $\A$).
+If $E \in \A$, heredity gives $\A = 2^E$. Otherwise let $S$ be a maximal source of size $k \ge 1$. For any $t \notin S$, $S \cup \{t\} \in \D \setminus \A$ is a minimal nonface, so every swap $(S \setminus \{s\}) \cup \{t\}$ belongs to $\A$ and must also be maximal (a proper extension could not contain $s$ and its union with $S$ would properly contain $S \cup \{t\}$). Swaps connect $\binom{E}{k}$, so $\A = \{X \subseteq E : |X| \le k\}$. Its binary image contains all sets of size at most $\min(2k, |E|)$; unless $k = 1$ or $k = |E| - 1$, $\D \setminus \A$ contains a set of size $k + 2$, contradicting minimal nonfaces. Direct checking confirms equality in all three cases.
+\end{proof}
+
+\begin{theorem}[Full fixed-composition classes]\label{thm:composition}
+Let $B$ be a finite alphabet of distinct finite sets (at least one nonempty), assign positive integer counts $c_s$ to each $s \in B$, and set $k = \sum_{s \in B} c_s$. On $k$ labelled disjoint copies of the alphabet's ground, let $\C$ consist of all words using each letter $s \in B$ exactly $c_s$ times, and let $\A = \{\varnothing\} \cup \C$. Write
+\[
+ N = |\C| = \frac{k!}{\prod_{s \in B} c_s!}, \qquad q = \max_z \sum_{s \ni z} c_s, \qquad D = |\C^{\vee 2}|.
+\]
+Then $\A$ has $m = N + 1$, $d = D + 1$, and $a = qN/k$, and satisfies UG:
+\begin{equation}\label{eq:comp-UG}
+ \frac{qN}{k} D \ge \binom{N+1}{2},
+\end{equation}
+with equality if and only if the $N$ source words of $\C$ are pairwise disjoint.
+\end{theorem}
+
+\begin{proof}
+Write $e_s$ for the composition unit vector of letter $s$ (over all original and binary-union letters).
+For any distinct letters $s, t \in B$, taking a source word and its twin obtained by swapping $s$ and $t$ in two positions produces a union word whose composition shifts by $-e_s + e_t$ if $s \subsetneq t$, or by $-e_s - e_t + 2e_{s \cup t}$ if $s, t$ are incomparable.
+This shift uniquely determines the unordered pair $\{s, t\}$, and permuting positions produces all words of that output composition class, all disjoint from $\C$ and from one another. Counting multinomial ratios gives
+\begin{equation}\label{eq:comp-L}
+ \frac{D}{N} \ge L := 1 + \sum_{s \subsetneq t} \frac{c_s}{c_t + 1} + \sum_{\{s,t\}\,\mathrm{incomp.}} \frac{c_s c_t}{(c_{s\cup t}+1)(c_{s\cup t}+2)},
+\end{equation}
+where absent union letters have count $0$.
+
+If $|B| = 1$, equality holds directly. Otherwise $N \ge k$, and $\C$ is a uniform-size antichain, so $D \ge N + 1$, which already gives~\eqref{eq:comp-UG} whenever $2q \ge k$.
+Assume $k \ge 2q + 1$. Put $e = c_\varnothing$ (or $0$ if $\varnothing \notin B$) and $h = k - e \in [q, k]$. Every nonempty letter has $1 \le c_s \le q$.
+Using $\frac{1}{c+1} \ge \frac{c}{q(q+1)}$ for empty/nonempty pairs, $\frac{c_s}{c_t+1} = \frac{c_s c_t}{c_t(c_t+1)} \ge \frac{c_s c_t}{(q+1)(q+2)}$ for comparable nonempty pairs, and $\sum_{s \neq \varnothing} c_s^2 \le qh$,~\eqref{eq:comp-L} yields
+\[
+ 2qL \ge F(h) := 2q + \frac{2(k-h)h}{q+1} + \frac{qh(h-q)}{(q+1)(q+2)}.
+\]
+For $q = 1$, nonempty letters are pairwise disjoint with count $1$, and~\eqref{eq:comp-L} gives $2L - (k+1) = (h-1)(e + (h-2)/2) \ge 0$.
+For $q \ge 2$, $F(h)$ is concave on $[q, k]$, so its minimum occurs at an endpoint: $F(q) = 2q(k+1)/(q+1) \ge k + 1$, while $F(k) - (k+1) = \frac{(k-4)^2+2}{6} > 0$ for $q = 2$ and $F(k) - (k+q) = \frac{(k-q)(qk-(q+1)(q+2))}{(q+1)(q+2)} > 0$ for $q \ge 3$ (as $k \ge 2q+1$).
+Hence $2qL \ge k + 1$ in every rare case, so $\frac{2(qN/k)D}{N^2} \ge \frac{k+1}{k} \ge \frac{N+1}{N}$, proving~\eqref{eq:comp-UG}.
+Equality in the rare case forces $N = k$, which occurs only for two letters with counts $1, k-1$; rarity forces the frequent letter to be $\varnothing$, making the words pairwise disjoint. In the case $2q \ge k$, equality forces $a = N/2$ and $D = N + 1$ (all distinct pairs share one union), so each active point is absent from at most one word. Thus $N-1\le a=N/2$, giving $N=2$ and disjoint words. Conversely, disjoint words give $a=1$ and $D=N+\binom N2$, as required.
+\end{proof}
+
+\section{Rising Intervals and a Generalized Reimer Inequality}
+
+Fix an ordering $1, \dots, n$ of $E$ and let $\A \subseteq 2^E$ be any nonempty family (bottom optional). Use the rising map of Reimer~\cite{Reimer2003} and Rodaro~\cite{Rodaro2012}. Namely, at step $i$, each current set $X$ rises to $X \cup \{i\}$ if $X \cup \{i\}$ is currently absent, and stays at $X$ otherwise.
+Write $\phi_i(P)$ for the trajectory of $P \in \A$ after step $i$, $\phi = \phi_n$, and $I_i(P) = [P, \phi_i(P)]$.
+Rising preserves $|\A|$ and inclusion of families, and $\phi(\A)$ is upward closed.
+Let $p(U) = \max U$ for nonempty $U \subseteq E$, and let $\Ocal$ be the set of unordered distinct source pairs $\{P, Q\} \subseteq \A$ whose final intervals $I_n(P)$ and $I_n(Q)$ intersect.
+
+\begin{theorem}[Rising-interval overlap injection]\label{thm:rising}
+There is an injection
+\[
+ \Ocal \longrightarrow \bigl\{(U, Q) : U \in \D \setminus \A,\; Q \in \A,\; p(U) \in Q\bigr\}
+\]
+in which $Q$ is an endpoint of the pair. In particular,
+\begin{equation}\label{eq:rising-cap}
+ |\Ocal| \le \sum_{U \in \D \setminus \A} f_{p(U)} \le a \gamma,
+\end{equation}
+and the coefficient $1$ is sharp.
+\end{theorem}
+
+\begin{proof}
+Rise $\A$ and $\D$ independently in the same coordinate order, producing $\A_i \subseteq \D_i$ with $|\D_i \setminus \A_i| = \gamma$ at every step.
+A direct case check on coordinate $i$-columns proves by induction on $i$ that
+\begin{equation}\label{eq:rising-inv}
+ \A_i \vee \A \subseteq \D_i.
+\end{equation}
+Track the $\gamma$ gaps $\D_i \setminus \A_i$ bijectively by labelling each initial gap with $U \in \D \setminus \A$; at step $i$, a gap label at $u$ moves to $u \setminus \{i\}$ if $i \in u$ and $u \setminus \{i\} \in \A_{i-1}$, moves to $u \cup \{i\}$ if $i \notin u$ and $u \cup \{i\} \notin \D_{i-1}$, and stays otherwise. Every unprocessed bit $j > i$ of the gap position still agrees with its initial label $U$.
+
+Given $\{P, Q\} \in \Ocal$, let $i$ be the first step at which $I_i(P) \cap I_i(Q) \neq \varnothing$.
+Exactly one of $P, Q$ contains $i$ (if neither did, removing $i$ from a common point would give an earlier intersection; if both did, neither trajectory moves at step $i$).
+Call the $i$-containing endpoint $Q$ and the other $P$. Then $P$ rises at step $i$ from $t = \phi_{i-1}(P)$ to $u = t \cup \{i\}$, and first intersection forces $Q \subseteq t \cup \{i\}$, $P \subseteq \phi_{i-1}(Q)$, and $u = t \cup Q$.
+Since $t$ rises, $u \notin \A_{i-1}$, while $u \in \D_{i-1}$ by~\eqref{eq:rising-inv}.
+Charge $\{P, Q\}$ to $(U, Q)$, where $U \in \D \setminus \A$ is the label of the gap at $u$ before step $i$.
+
+Set $j = p(U)$. Since $i \in u$ and $i$ is not yet processed, $i \in U$ and so $i \le j$. If $i = j$, then $j \in Q$; if $j > i$, then $j \in u \setminus \{i\} = t$ is unprocessed, so $j \in P \subseteq \phi_{i-1}(Q)$, whence $j \in Q$. Thus $(U, Q)$ is an available slot.
+At step $i$, $u$ determines $t$ and trajectory injectivity determines $P$, so no slot is used twice at step $i$. Immediately after step $i$, the gap label $U$ moves down to $u \setminus \{i\}$ and permanently loses $i \in Q$, preventing any later charge with endpoint $Q$. This proves injectivity.
+Sharpness is attained by bottom and all $n$ singletons, where $|\Ocal| = \binom{n}{2} = a\gamma$.
+\end{proof}
+
+\begin{corollary}[Generalized Reimer average-size inequality]\label{cor:gen-reimer}
+For any nonempty family $\A \subseteq 2^E$ of size $m$, letting $d_P$ denote the degree of $P$ in the final interval-overlap graph $(\A, \Ocal)$,
+\[
+ \frac{1}{m}\sum_{P \in \A} |P|
+ \ge \frac{1}{2}\log_2 m - \frac{1}{m}\sum_{P \in \A} \log_2(d_P + 1)
+ \ge \frac{1}{2}\log_2 m - \log_2\!\left(1 + \frac{2a\gamma}{m}\right).
+\]
+When $\A$ is union-closed ($\gamma = 0$), this recovers Reimer's theorem~\cite{Reimer2003}.
+\end{corollary}
+
+\begin{proof}
+Intervals containing any fixed point $X \in 2^E$ form a clique in $(\A, \Ocal)$, so $\sum_{P : X \in I_n(P)} (d_P + 1)^{-1} \le 1$. Summing over $X \in 2^E$ yields $\sum_{P \in \A} \frac{2^{|\phi(P)| - |P|}}{d_P + 1} \le 2^n$.
+By Jensen's inequality,
+\[
+ \frac{1}{m}\sum_{P \in \A} \bigl(|\phi(P)| - |P| - \log_2(d_P + 1)\bigr) \le n - \log_2 m.
+\]
+Since $\phi(\A)$ is upward closed of size $m$, its average set size is at least $n - \frac{1}{2}\log_2 m$ (complementation gives a downset whose total rank equals its induced cube-edge count, bounded by $\frac{1}{2}m\log_2 m$ by induction via $h_2(v/(u+v)) \ge 2v/(u+v)$). Substituting this into the Jensen bound and applying concavity of $\log_2$ together with $\sum_P d_P = 2|\Ocal| \le 2a\gamma$ completes the proof.
+\end{proof}
+
+\section{The Distinct-Pair Four-Functions Inequality}
+
+The classical four-functions theorem of Ahlswede and Daykin~\cite{AhlswedeDaykin1978} yields $|A|\,|B| \le |A \vee B|\,|A \wedge B|$, which at $A=B$ counts ordered pairs including the diagonal and uses the full union and intersection images. Restricting to distinct pairs yields a sharp off-diagonal inequality directly parallel to~\eqref{eq:UG}.
+
+\begin{theorem}[Distinct-pair four-functions theorem]\label{thm:distinct-4f}
+Let $f, \alpha, \beta : 2^E \to \R_{\ge 0}$ satisfy
+\[
+ f(P) f(Q) \le \alpha(P \cup Q)\,\beta(P \cap Q) \qquad \text{for all } P \neq Q \text{ in } 2^E.
+\]
+Fix any lexicographic order on $2^E$ with $0 < 1$ (even adaptively branching on the common prefix). Then
+\[
+ \Bigl(\sum_{U} \alpha(U)\Bigr)\Bigl(\sum_{I} \beta(I)\Bigr)
+ \ge \sum_{U >_{\mathrm{lex}} I} \alpha(U)\beta(I)
+ \ge \sum_{\{P,Q\} : P \neq Q} f(P) f(Q) = \frac{(\sum f)^2 - \sum f^2}{2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Induct on $|E|$, the case $E = \varnothing$ being vacuous. Let $x \in E$ be the first tested coordinate, and for each function $g$ put $g_0(P) = g(P)$ and $g_1(P) = g(P \cup \{x\})$ on $2^{E \setminus \{x\}}$.
+Within each slice $i \in \{0,1\}$, the distinct-pair hypothesis is inherited, so induction bounds the within-slice distinct-pair sum by $\sum_{U >_{\mathrm{lex}} I} \alpha_i(U)\beta_i(I)$.
+For any $P, Q \subseteq E \setminus \{x\}$, the sets $P$ and $Q \cup \{x\}$ are automatically distinct, so
+\[
+ f_0(P) f_1(Q) \le \alpha_1(P \cup Q)\,\beta_0(P \cap Q).
+\]
+The ordinary four-functions theorem~\cite{AhlswedeDaykin1978} gives $(\sum f_0)(\sum f_1) \le (\sum \alpha_1)(\sum \beta_0)$. Every term in $(\sum \alpha_1)(\sum \beta_0)$ has $U >_{\mathrm{lex}} I$ at bit $x$, so summing the two within-slice bounds and the cross-slice bound partitions the strict lexicographic sum and proves the theorem.
+\end{proof}
+
+\begin{corollary}[Strict union--intersection bound]\label{cor:strict-UI}
+For any finite family $\A$ of size $m$, let $U_<$ and $I_<$ consist of the unions and intersections, respectively, of two distinct members. Then
+\[
+ (d-1)|I_<|\ \ge\ |U_<|\,|I_<|\ \ge\ \binom{m}{2}.
+\]
+In particular, any strict UG failure satisfies $|I_<|\ge a+1$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:distinct-4f} to the indicators of $\A,U_<,I_<$ for the second inequality. A nonsource output requires distinct operands, and a source is a union of distinct members exactly when it properly contains another source. Hence $\D\setminus U_<$ consists of the inclusion-minimal sources, of which there is at least one when $m>0$. When $m=0$, both strict images are empty and the products vanish.
+\end{proof}
+
+\section{Product-Dimension Inverse Theorems in the Boolean Idempotent Algebra}\label{sec:idempotent}
+
+When do binary unions already exhaust the full union closure? Multiplication of indicator monomials records union, so the question can be studied through a subspace and its square. The first positive stabilizer codimension is three. At that value exactly one member of the full closure is missing from the binary image.
+
+For a bottomed family $\A\subseteq2^E$, use the algebra $\B = \Q[x_1,\dots,x_n]/(x_i^2 - x_i) \cong \Q^{2^E}$ and associate to each $A \subseteq E$ the indicator monomial $p_A(T) = \one_{A \subseteq T}$, which satisfies $p_A p_B = p_{A \cup B}$.
+Write $\D = \A^{\vee 2}$ ($d = m + \gamma$), $\F = \langle \A \rangle_\cup$ for the full union closure, $\Hh = \F \setminus \D$ ($\eta = |\Hh|$), $V = \operatorname{span}\{p_A : A \in \A\}$, $W = V^2$, and let
+\[
+ H = \St_\B(W) = \{h \in \B : hW \subseteq W\}
+\]
+be the stabilizer subalgebra of $W$. Since $1 = p_\varnothing \in V \subseteq W$, every $h \in H$ lies in $W \subseteq \Alg(V) \cong \Q^\F$, so $H = \bigoplus_{j=1}^h \Q e_j$ where $e_j = \one_{C_j}$ for a partition $\F = C_1 \sqcup \cdots \sqcup C_h$.
+Define $L = V \cap H$ ($k = \dim L$), the \emph{non-stabilizer codimension} $s = m - k = \dim(V/L)$, $\delta_{HV} = \dim(HV) - \dim(V+H) \ge 0$, $V_j = e_j V$ ($v_j = \dim V_j$), $W_j = e_j W = V_j^2$ ($r_j = \dim W_j$), and the internal/gluing split
+\[
+ L_{\mathrm{int}} = d - \dim(HV) = \sum_{j=1}^h (r_j - v_j), \qquad G_{\mathrm{glue}} = \dim(HV) - m = \sum_{j=1}^h v_j - m, \qquad L_{\mathrm{int}} + G_{\mathrm{glue}} = \gamma.
+\]
+
+\begin{theorem}[Stabilizer-quotient inverse theorem and spectral gap]\label{thm:spectral-gap}
+For every bottomed finite family $\A \subseteq 2^E$:
+\begin{enumerate}
+ \item $L_{\mathrm{int}} \ge \sum_j (v_j - 1) = s + \delta_{HV} \ge s$ and $\gamma \ge s + (h - k) + 2\delta_{HV}$.
+ \item \emph{(Spectral gap.)} $s \in \{0\} \cup \mathbb{Z}_{\ge 3}$ and $L_{\mathrm{int}} \in \{0\} \cup \mathbb{Z}_{\ge 3}$, with $s = 0 \iff L_{\mathrm{int}} = 0 \iff \eta = 0 \iff \D = \F$.
+ \item \emph{(Clique-closure bound.)} Extending a basis of $L$ to $V$ by $s$ nonempty source monomials $\mathcal{S} = \{A_1,\dots,A_s\} \subseteq \A \setminus \{\varnothing\}$, define the graph $\Gamma_{\mathcal{S}}$ on $[s]$ with edge $\{i,j\}$ iff $A_i \cup A_j \notin \A$. Every hole $Z \in \Hh$ has a minimum-size representation $Z = \bigcup_{i \in J} A_i$ ($|J| \ge 3$) forming a clique in $\Gamma_{\mathcal{S}}$; hence $\eta \le 2^s - 1 - s - \binom{s}{2}$.
+ \item \emph{(Möbius-shadow bounds.)} Let $\Sh(\Hh) = \{S \in \F : \exists Z \in \Hh,\, \mu_\F(S, Z) \neq 0\}$ and $\F_{\mathrm{sing}} = \{S \in \F : \{S\} \text{ is a singleton block of } H\}$, and let $b = |\{j : |C_j| \ge 2\}|$. Then $S \in \F_{\mathrm{sing}} \iff \delta_S \in W \iff S \notin \Sh(\Hh)$, every nonsingleton block satisfies $v_j \ge 4$, $r_j \ge 2v_j - 1 \ge 7$, $r_j - v_j \ge 3$, $|C_j| \ge 8$, and
+ \[
+  b \le \lfloor L_{\mathrm{int}}/3 \rfloor, \qquad
+  |\D \setminus \F_{\mathrm{sing}}| \le \frac{7}{3} L_{\mathrm{int}}, \qquad
+  |\F_{\mathrm{sing}}| \ge m - \frac{4}{3} L_{\mathrm{int}} \ge m - \frac{4}{3}\gamma.
+ \]
+ \item \emph{(Rigidity at $s = 3$.)} We have $s = 3 \iff L_{\mathrm{int}} = 3$. In this case $\F = \D \sqcup \{Z\}$ has a unique hole $Z = A_1 \cup A_2 \cup A_3$, $H$ has a unique nonsingleton block $C_0 = \Sh(\{Z\})$ of size exactly $8$ mapped bijectively onto $\{0,1\}^3$ by $(\one_{A_1 \subseteq S}, \one_{A_2 \subseteq S}, \one_{A_3 \subseteq S})$ with $\mu_\F(S_J,Z)=(-1)^{3-|J|}$ for the point $S_J$ with bit vector $\one_J$, and $\A$ partitions into five classes $\A_{\mathrm{top}} \sqcup \A_{\mathrm{out}} \sqcup \A_1 \sqcup \A_2 \sqcup \A_3$ with $\langle \A \setminus \A_i \rangle_\cup \subseteq \D$ for each $i \in \{1,2,3\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $HV = \bigoplus_j V_j$, $\dim(HV) = m + h - k + \delta_{HV}$, so $\sum_j (v_j - 1) = s + \delta_{HV}$. On each block $C_j$, $\St_{\Q^{C_j}}(W_j) = \Q\one_{C_j}$, so the Mirandola--Zémor / Beck--Lecouvey linear Kneser theorem~\cite[Theorem~3.3]{MirandolaZemor2015} (see also~\cite[Theorem~4.1]{BeckLecouvey2017}) gives $r_j \ge 2v_j - 1$, hence $L_{\mathrm{int}} = \sum_j (r_j - v_j) \ge \sum_j (v_j - 1) = s + \delta_{HV}$.
+
+(3) Write $V = L \oplus U$ with $U = \operatorname{span}\{p_{A_1},\dots,p_{A_s}\}$. Since $L \subseteq \St(V^2)$, induction on $t \ge 2$ gives $V^t = V^2 + \sum_{r=3}^t U^r$. If a minimum-size representation $Z = \bigcup_{i \in J} A_i$ ($|J| \ge 3$) of $Z \in \Hh$ had $A_i \cup A_j = B \in \A$, expanding $p_B \in L + U$ and multiplying by $\prod_{r \in J \setminus \{i,j\}} p_{A_r}$ puts $p_Z \in V^2 + \sum_{t=3}^{|J|-1} U^t$, contradicting linear independence of $\{p_T : T \in \F\}$ and minimality of $|J|$.
+
+(2) Clearly $s = 0 \iff V^3 \subseteq V^2 \iff \D = \F \iff L_{\mathrm{int}} = 0$. If $s \le 2$, idempotence of $p_{A_i}$ forces $U^3 = U^2 \subseteq V^2$, so $V^3 = V^2$ and $s = 0$. Hence $L_{\mathrm{int}} \in \{1,2\} \implies s \le 2 \implies s = 0 \implies L_{\mathrm{int}} = 0$.
+
+(4) Expanding $\delta_S = \sum_{T \in \F} \mu_\F(S,T) p_T$ shows $\delta_S \in W \iff S \notin \Sh(\Hh) \iff \{S\}$ is a singleton block of $H$. If $v_j \in \{2,3\}$, choosing a basis $\{\one_{C_j}, f_1, \dots, f_{v_j-1}\}$ of $V_j$ consisting of idempotents makes $V_j^2$ stable under multiplication by $f_1 \notin \Q\one_{C_j}$, contradicting trivial stabilizer on $C_j$. Thus every nonsingleton block has $v_j \ge 4$, $r_j \ge 2v_j - 1 \ge 7$, $r_j - v_j \ge 3$, and $|C_j| \ge r_j + 1 \ge 8$. Summing $3 \le r_j - v_j$ and $r_j \le 2(r_j - v_j) + 1$ over the $b$ nonsingleton blocks yields the linear bounds.
+
+(5) Suppose $s=3$. By (2) and (3), $\Hh=\{Z\}$ with $Z=A_1\cup A_2\cup A_3$. Thus $W$ has codimension one in $\Q^\F$. Each nonsingleton block has $r_j<|C_j|$, so there is exactly one, $C_0=\Sh(\{Z\})$, and $r_0=|C_0|-1$. On $C_0$, elements of $L$ are constant, so the restrictions of $p_{A_1},p_{A_2},p_{A_3}$ and $1$ span $V_0$. Source monomials separate points of $\F$ because each member is the union of the sources it contains. Thus the three bits $x_i=p_{A_i}|_{C_0}$ distinguish the elements of $C_0$. Together with (4) this gives $v_0=4$ and $8\le |C_0|\le 2^3$. Hence $C_0$ realizes the full three-cube and $L_{\mathrm{int}}=7-4=3$. Conversely, $L_{\mathrm{int}}=3$ forces $s=3$ by (1) and (2).
+
+Write $S_J$ for the point of $C_0$ with bits $\one_J$. The functional $\ell_Z(f)=\sum_{S\subseteq Z,\,S\in\F}\mu_\F(S,Z)f(S)$ annihilates $W$ and has $\ell_Z(p_Z)=1$. On the three-cube, $W_0$ consists of the polynomials of degree at most two, and $p_Z=x_1x_2x_3$. The third mixed difference is the unique functional with these values, so $\mu_\F(S_J,Z)=(-1)^{3-|J|}$.
+
+Every source indicator $p_R|_{C_0}$ is a Boolean-valued affine function. Each nonzero coefficient is $1$ or $-1$, and the range width is the sum of their absolute values, which is at most one. Thus a nonconstant restriction is $x_i$ or $1-x_i$. Every $S\in C_0$ lies below $Z$ by the definition of the shadow, and $Z$ has all three bits equal to one. If $R\subseteq S$ anywhere on the block, then $R\subseteq Z$, which excludes $1-x_i$. Group sources according to the five remaining restrictions $1,0,x_1,x_2,x_3$, respectively. Products omitting the $x_i$ class are independent of bit $i$ on the block and cannot be $p_Z$. This gives $\langle\A\setminus\A_i\rangle_\cup\subseteq\D$.
+\end{proof}
+
+\section{Equality Classification for One Distributive Avoiding Lattice}
+
+\begin{theorem}[One distributive avoiding lattice]\label{thm:dist-avoid}
+Let $\F$ be a finite bottomed union-closed family, and suppose some active point $x$ has a distributive avoiding lattice $I = \{A \in \F : x \notin A\}$ (under inclusion). Then either some element of $\F$ occurs in strictly more than $|\F|/2$ sets, or $\F$ consists of all unions of blocks of a partition of its active ground (in which case every active point has frequency exactly $|\F|/2$).
+\end{theorem}
+
+\begin{proof}
+Let $J = \{A \setminus \{x\} : x \in A \in \F\}$, $l = |I|$, and $j = |J|$. Since $x$ is active, $j \ge 1$. If $j > l$, then $x$ itself has frequency strictly above half; suppose $j \le l$. If $l = 1$, then $j = 1$ and $\F = \{\varnothing, \bigcup \F\}$, a single block. Assume $l \ge 2$, and let $B_1, \dots, B_k$ be the atoms (minimal nonempty members) of $I$.
+
+For $S \subseteq [k]$, let $Q(S)$ count the members of $I$ containing none of the atoms $B_i$ ($i \in S$). By Birkhoff's representation of the finite distributive lattice $I$ as order ideals of a poset, the atoms correspond to minimal poset elements; applying the four-functions inequality~\cite{AhlswedeDaykin1978} gives $Q(S)Q(T) \le Q(S \cap T)Q(S \cup T)$, and adjoining a minimal poset element gives $Q(\{i\}) \le l/2$.
+Hence $h(S) := \ln(l/Q(S))$ is increasing and submodular with $h(\varnothing) = 0$, $h([k]) = \ln l$.
+Set $s_i = h([i]) - h([i-1]) > 0$ (each minimal poset element is an ideal avoiding all preceding ones), so $\sum_{i \in S} s_i \le h(S)$ and $\sum_{i=1}^k s_i = \ln l$.
+
+For each physical point $y \in \bigcup_i B_i$, put $S_y = \{i : y \in B_i\}$ and $d_y = -\ln(1 - f_y(I)/l) \ge h(S_y) \ge \sum_{i \in S_y} s_i$, with $d_y \ge \ln 2$.
+Choose $y_i \in B_i$ maximizing $d_y$, and set $b_i = e^{-d_{y_i}} \le 1/2$ and $\lambda_i = s_i / d_{y_i} > 0$. Then
+\[
+ \sum_{i=1}^k \lambda_i \ln(1/b_i) = \ln l, \qquad L_y := \sum_{i : y \in B_i} \lambda_i \le 1 \quad (\forall y).
+\]
+Draw $Y \sim \mathrm{Unif}(J)$ and put $p_i = \Prb(B_i \subseteq Y)$. Because $J$ is closed under union with $B_i \in I$, every nonempty exterior fibre off $B_i$ contains the full trace $B_i$, so conditional entropy and Jensen give $H(Y_{B_i} \mid Y_{B_i^c}) \ge \ln(1/p_i)$.
+Applying the entropy chain rule in any coordinate order and using $L_y \le 1$ yields
+\begin{equation}\label{eq:dist-chain}
+ \ln j = H(Y) \ge \sum_{i=1}^k \lambda_i H(Y_{B_i} \mid Y_{B_i^c}) \ge \sum_{i=1}^k \lambda_i \ln(1/p_i),
+\end{equation}
+whence $\prod_i (p_i/b_i)^{\lambda_i} \ge l/j$.
+If $j < l$, some $i$ satisfies $p_i > b_i$, so $y_i$ occurs in $l(1-b_i) + j p_i > \frac{l+j}{2}$ rows of $\F$, strictly more than half.
+
+If $j = l$ and no point exceeds half frequency, then $f_{y_i}(\F) \le l$ forces $p_i \le b_i$ for all $i$, so equality holds throughout~\eqref{eq:dist-chain} in \emph{every} coordinate order, with $p_i = b_i$.
+If any active point $z$ has $L_z < 1$, ordering $z$ first leaves a slack $(1 - L_z)H(Y_z)$ in~\eqref{eq:dist-chain}, forcing $Y_z$ to be constant ($z$ occurs in all upper rows and no lower rows, i.e.\ $z$ is a twin of $x$).
+Every point active in $I$ therefore has $L_z = 1$ and belongs to some atom $B_i$, so the join of the atoms is the top of $I$; in the poset of join-irreducibles, every element is minimal, so $I$ is abstractly Boolean ($l = 2^k$, $s_i = \ln 2$).
+Each atom $B_i$ has a private point outside $\bigcup_{r \neq i} B_r$, forcing $\lambda_i = 1$ and disjointness of $B_1, \dots, B_k$. Since $p_i = b_i = 1/2$, every upper trace on $B_i$ is empty or full, and all $2^k$ whole-block masks occur in $J$. Together with $I$ and the twins of $x$, $\F$ is the Boolean algebra of unions of the blocks of a partition.
+\end{proof}
+
+\section{A Finite Stationary-Law Test for UG Counterexamples}
+
+Call a probability distribution $P$ on $2^E$ \emph{stationary} if $\max H(A \cup B) = H(P)$ over all couplings $(A, B)$ with both marginals equal to $P$ (equivalently, $\operatorname{supp}(P)$ is union-closed and $P(S) \le P(T)$ whenever $S \subseteq T$ in $\operatorname{supp}(P)$). For two laws $P, Q$ on $2^E$, write $M(P, Q) = \max H(A \cup B)$ over couplings with $A \sim P$, $B \sim Q$ (in natural logarithms).
+
+\begin{theorem}[Finite counterexample test from stationary laws]\label{thm:stationary-test}
+Let $(P_i, \alpha_i)_{i=1}^r$ be a finite distribution over stationary laws on $2^E$, draw $P, Q$ independently from this distribution, and set $L = \E[H(P)]$ and $p = \max_{x \in E} \E[\Prb_{A \sim P}(x \in A)]$.
+\begin{enumerate}
+ \item If $p < 1/2$ and $\E[M(P, Q)] < L$, then there exist finite bottomed set families $\A_n$ with $m_n \to \infty$, $d_n-m_n=O(m_n^{1-\eta})$ for some $\eta>0$, and $a_n/m_n$ converging to a value below $1/2$. The limit equals $p$ for rational weights and can be made arbitrarily close to $p$ for real weights. In particular, $\A_n$ violates UG for all sufficiently large $n$.
+ \item Conversely, if UG holds universally, then every finite distribution over stationary laws satisfies
+ \begin{equation}\label{eq:stationary-ineq}
+  \E[M(P, Q)] \ge 2(1 - p) L.
+ \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For a single stationary law $P$ with support $F$, consider on $n$ disjoint copies of $E$ the family $C_n(P)$ of words over $F$ whose empirical type $s$ satisfies $-\E_s[\ln P] \le H(P) + n^{-1/2}$. By monotonicity of $P$ under inclusion, $C_n(P)$ is union-closed; since $H(s) = -\E_s[\ln P] - D(s\|P)$, standard method-of-types counting gives $|C_n(P)| = \exp(n H(P) + o(n))$.
+Discarding words with $\|s - P\|_1 > \varepsilon$ leaves a subfamily $A_n(P) \subseteq C_n(P)$ losing only an $O(e^{-cn})$ fraction, with all self-unions inside $C_n(P)$, so $|A_n(P)^{\vee 2}|/|A_n(P)| \le 1 + O(e^{-cn})$.
+For two laws $P, Q$, any pair of words in $A_n(P) \times A_n(Q)$ has joint type with marginals within $\varepsilon$ of $P, Q$, so its union type has entropy at most $M(P, Q) + o_{\varepsilon \downarrow 0}(1)$, giving $|A_n(P) \vee A_n(Q)| \le \exp(n(M(P,Q) + o_{\varepsilon \downarrow 0}(1)) + o(n))$.
+
+If necessary, approximate the weights by rationals preserving both strict inequalities, and let $L$ and $p$ denote the resulting averages (with $p$ still maximized over coordinates). Represent the rational weights by a uniform list $P_1,\dots,P_b$. Using one disjoint $n$-copy block for each permutation $\pi \in S_b$, form the $b$ boxes $Q_i = \prod_{\pi \in S_b} A_n(P_{\pi(i)})$ of equal size $B = \exp(n b! L + o(n))$.
+Every off-diagonal pair of boxes averages $M(P_i, P_j)$ uniformly over distinct indices, strictly below $L$ since $M(P_i, P_i) = H(P_i)$. Choosing $\varepsilon$ small enough makes every mixed box image have size $O(B e^{-c' n})$.
+Each intersection $Q_i\cap Q_j$ for $i\ne j$ lies in the mixed union image, since any common row is its own union. Taking $\A_n=\{\varnothing\}\cup\bigcup_i Q_i$ therefore gives $m_n=(b+o(1))B$ and $d_n-m_n=O(Be^{-c''n})$. In each block, type concentration and permutation symmetry give the limiting marginal $P_{\pi(i)}$ for a uniform row of $Q_i$. Averaging over boxes and discarding their $o(B)$ overlaps yields $a_n/m_n\to p<1/2$, which violates UG for large $n$.
+
+(2) Write $M_0=\E[M(P,Q)]$. Part~(1) gives $M_0\ge L$ whenever $p<1/2$. Keep the original law list with probability $\theta$ and otherwise use a deterministic law. If $p<1/2$, add the full set. The cap becomes $1-\theta(1-p)$, and the inequality for the mixture reads $\theta^2 M_0\ge\theta L$. Letting $\theta$ decrease to $1/[2(1-p)]$ gives~\eqref{eq:stationary-ineq}. If $p\ge1/2$, add the empty set. The cap is now $\theta p$, and the inequality is $\theta^2 M_0+2\theta(1-\theta)L\ge\theta L$. Letting $\theta$ increase to $1/(2p)$ gives the same bound.
+\end{proof}
+
+\appendix
+\section{Limits of pair-counting arguments}
+
+In the first example two balanced families of size $t!$ have only $O(t^4)$ distinct cross-unions. The second bounds how many fixed sources are needed if one counts only unions involving those sources.
+
+\begin{theorem}[Permutation collapse of balanced mixed support]\label{thm:perm-collapse}
+For every integer $t \ge 4$, there exist disjoint, empty-free, uniform antichains $\F_t, \mathcal{G}_t$ of $N = t!$ subsets of a $2t(t-2)$-element ground such that every coordinate $z$ satisfies exact balance $f_z(\F_t) + f_z(\mathcal{G}_t) = N$, while
+\[
+ |\F_t \vee \mathcal{G}_t| = t\bigl((t-1)^3 + 1\bigr).
+\]
+In particular, at $t = 7$ ($n = 70$) two shores of $5{,}040$ sets produce only $1{,}519$ distinct mixed unions, and taking Cartesian powers defeats every subexponential-in-$n$ lower bound on $|\F \vee \mathcal{G}| / |\F|$ (and equivalently on $|B - A|^2 / (|A|\,|B|)$ for families with identical coordinate frequencies).
+\end{theorem}
+
+\begin{proof}
+Let $P, Q$ be disjoint sets of size $t - 2$, $W = P \cup Q$, and define $t$-set base families
+\[
+ F = \{\varnothing, Q\} \cup \{Q \cup \{p\} : p \in P\}, \qquad
+ G = \{\varnothing, P\} \cup \{P \cup \{q\} : q \in Q\}.
+\]
+Call $\varnothing$ exceptional and the other $t - 1$ sets regular; every regular cross pair has union $W$, and each element of $P$ (resp.\ $Q$) occurs once in $F$ and $t-1$ times in $G$ (resp.\ reversed).
+On $t$ labelled disjoint copies of $W$, let $\F_t$ (resp.\ $\mathcal{G}_t$) consist of all $t!$ tuples using each member of $F$ (resp.\ $G$) exactly once. Each coordinate has combined frequency $(1 + t - 1)(t-1)! = t!$.
+In a mixed union with exceptional positions $i$ (left) and $j$ (right): if $i = j$, the output is $\varnothing$ at $i$ and $W$ elsewhere ($t$ outputs); if $i \neq j$, the output is a regular $G$-row at $i$, a regular $F$-row at $j$, and $W$ elsewhere ($t(t-1)(t-1)^2$ outputs, each uniquely recovering $i, j$ and both regular rows because $|P|,|Q| \ge 2$).
+\end{proof}
+
+\begin{theorem}[Polynomial lower bound on fixed donors for UG]\label{thm:donor-barrier}
+There exist bottomed families $\A_t$ on $t$ disjoint triples whose minimal nonempty sources are precisely those $t$ triples, with $m = (1 - o(1))5^t$ sources and $a = (\frac{2}{5} + o(1))m$, such that even after counting all originals and all translates by unions of whole triples, reaching the UG threshold $1 + \binom{m}{2}/a$ requires at least $m^{\beta - o(1)}$ additional fixed original donors, where
+\[
+ \beta = \frac{4\ln(5/4) + \ln 4}{5\ln 5} \approx 0.283188.
+\]
+\end{theorem}
+
+\begin{proof}
+On each of $t$ disjoint triples allow the $5$ states $\{\varnothing, \{1\}, \{2\}, \{3\}, \{1,2,3\}\}$. Let $\A_t$ contain all empty/full words together with every word having at least one full block, at least $t/5 - t^{2/3}$ full blocks, and at least $4t/5 - t^{2/3}$ occupied blocks.
+Under the uniform $5$-state law, Chebyshev's inequality shows $|\A_t| = (1-o(1))5^t$ and every point has frequency $(\frac{2}{5} + o(1))m$.
+A donor outside the empty/full cube with $u$ occupied and $f$ full blocks generates at most $5^{t-u} 4^{u-f}$ translated outputs (a full block collapses to $1$ state and a singleton collapses to $4$), which by the thresholds on $u, f$ is at most $5^t \exp[-t(\frac{4}{5}\ln\frac{5}{4} + \frac{1}{5}\ln 4) + O(t^{2/3})]$.
+Empty/full donors add no fresh outputs, whereas UG requires $(\frac{1}{4} + o(1))m$ fresh outputs; dividing yields the lower bound $m^{\beta - o(1)}$ on the number of donors.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{AhlswedeDaykin1978}
+R.~Ahlswede and D.~E.~Daykin,
+\emph{An inequality for the weights of two families of sets, their unions and intersections},
+Z.\ Wahrscheinlichkeitstheorie und Verw.\ Gebiete \textbf{43} (1978), 183--185.
+
+\bibitem{BeckLecouvey2017}
+V.~Beck and C.~Lecouvey,
+\emph{Additive combinatorics methods in associative algebras},
+Confluentes Math.\ \textbf{9}(1) (2017), 3--27; arXiv:1504.02287.
+
+\bibitem{BruhnSchaudt2015}
+H.~Bruhn and O.~Schaudt,
+\emph{The journey of the union-closed sets conjecture},
+Graphs Combin.\ \textbf{31} (2015), 2043--2074; arXiv:1309.3297.
+
+\bibitem{MirandolaZemor2015}
+D.~Mirandola and G.~Zémor,
+\emph{Critical pairs for the product Singleton bound},
+IEEE Trans.\ Inform.\ Theory \textbf{61}(9) (2015), 4928--4937; arXiv:1501.06419.
+
+\bibitem{Reimer2003}
+D.~Reimer,
+\emph{An average set size theorem},
+Combin.\ Probab.\ Comput.\ \textbf{12} (2003), 89--93.
+
+\bibitem{Rodaro2012}
+E.~Rodaro,
+\emph{Union-closed vs upward-closed families of finite sets},
+arXiv:1208.5371 (2012).
+
+\end{thebibliography}
+
+\end{document}
