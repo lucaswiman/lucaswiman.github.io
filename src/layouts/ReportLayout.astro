@@ -32,7 +32,7 @@ const jsonLd = {
 // Google Scholar-style citation metadata (YYYY/MM/DD).
 const citationDate = d.date.toISOString().slice(0, 10).replaceAll('-', '/');
 ---
-<BaseLayout title={d.title} description={description} ogType="article" publishedTime={d.date}>
+<BaseLayout title={d.title} description={description} ogType="article" publishedTime={d.date} noindex={d.draft}>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <meta name="citation_title" content={d.title} />
@@ -41,6 +41,11 @@ const citationDate = d.date.toISOString().slice(0, 10).replaceAll('-', '/');
     {pdfUrl && <meta name="citation_pdf_url" content={pdfUrl} />}
   </Fragment>
 
+  {d.draft && (
+    <p class="report-draft-banner">
+      Draft preview: unlisted and not indexed. <a href="/research/drafts/">All drafts</a>
+    </p>
+  )}
   <article class="post report h-entry">
     <header class="post-header">
       <h1 class="post-title p-name">{d.title}</h1>

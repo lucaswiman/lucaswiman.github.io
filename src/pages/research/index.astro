@@ -1,31 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { filesBase, formatDate, publishedReports } from '../../lib/research';
+import ReportList from '../../components/ReportList.astro';
+import { publishedReports } from '../../lib/research';
 
 const reports = await publishedReports();
 ---
-<BaseLayout title="Research" description="Research reports and papers by Lucas Wiman, with PDFs, data, and machine-checked proofs.">
+<BaseLayout title="Research" noindex={reports.length === 0} description="Research reports and papers by Lucas Wiman, with PDFs, data, and machine-checked proofs.">
   <div class="home">
     <h2 class="post-list-heading">Research</h2>
-    {reports.length === 0 ? (
-      <p class="post-meta">Nothing here yet.</p>
-    ) : (
-      <ul class="post-list">
-        {reports.map((report) => (
-          <li>
-            <span class="post-meta">{formatDate(report.data.date, 'short')}</span>
-            <h3><a href={`/research/${report.id}/`}>{report.data.title}</a></h3>
-            {(report.data.description || report.data.abstract) && (
-              <p class="report-summary">{report.data.description || report.data.abstract}</p>
-            )}
-            <span class="post-meta report-list-links">
-              {report.data.pdf && <a href={`${filesBase(report)}${report.data.pdf}`}>PDF</a>}
-              {report.data.lean && <a href={`${filesBase(report)}${report.data.lean.archive}`}>Lean</a>}
-              {report.data.tags.length > 0 && <span>{report.data.tags.join(', ')}</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-    )}
+    <ReportList reports={reports} />
   </div>
 </BaseLayout>

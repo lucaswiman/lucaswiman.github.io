@@ -66,5 +66,10 @@ deploy.
   page post list) and `src/pages/research/[slug].astro` via
   `src/layouts/ReportLayout.astro`. Styles live in the "Research reports"
   section of `src/styles/main.scss`.
+- Drafts (`"draft": true` in meta.json) render at `/research/drafts/<slug>/`
+  and are listed at `/research/drafts/`: unlinked, `noindex`, and excluded
+  from the sitemap and feed. Their files are under `public/research/drafts/`.
+  The "Research" nav link (BaseLayout) and the `/research/` sitemap entry
+  only appear once at least one report is not a draft.
 - Math in body.html is left as `\( \)` / `\[ \]` and typeset by the KaTeX
   auto-render in `BaseLayout.astro`, like blog posts.

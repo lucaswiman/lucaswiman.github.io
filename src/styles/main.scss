@@ -265,6 +265,14 @@ li { margin-bottom: 0.25rem; }
   }
 }
 
+.report-draft-banner {
+  padding: 0.5rem 1rem;
+  border: 1px dashed $link-hover;
+  color: $link-hover;
+  font-size: 0.9rem;
+  margin-bottom: $spacing;
+}
+
 .report-summary {
   margin: 0.25rem 0;
   display: -webkit-box;

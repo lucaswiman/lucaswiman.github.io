@@ -1,0 +1,17 @@
+---
+// Unlisted preview of draft reports: not linked from anywhere, noindexed and
+// left out of the sitemap and RSS feed. A report moves to /research/<slug>/
+// once `draft = false` is set in its report.toml.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ReportList from '../../../components/ReportList.astro';
+import { draftReports } from '../../../lib/research';
+
+const reports = await draftReports();
+---
+<BaseLayout title="Draft research" noindex>
+  <div class="home">
+    <h2 class="post-list-heading">Draft research</h2>
+    <p class="report-draft-banner">Unlisted previews; these are not linked or indexed.</p>
+    <ReportList reports={reports} />
+  </div>
+</BaseLayout>

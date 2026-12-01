@@ -1,0 +1,28 @@
+---
+import { filesBase, formatDate, reportUrl, type Report } from '../lib/research';
+
+interface Props {
+  reports: Report[];
+}
+const { reports } = Astro.props;
+---
+{reports.length === 0 ? (
+  <p class="post-meta">Nothing here yet.</p>
+) : (
+  <ul class="post-list">
+    {reports.map((report) => (
+      <li>
+        <span class="post-meta">{formatDate(report.data.date, 'short')}</span>
+        <h3><a href={reportUrl(report)}>{report.data.title}</a></h3>
+        {(report.data.description || report.data.abstract) && (
+          <p class="report-summary">{report.data.description || report.data.abstract}</p>
+        )}
+        <span class="post-meta report-list-links">
+          {report.data.pdf && <a href={`${filesBase(report)}${report.data.pdf}`}>PDF</a>}
+          {report.data.lean && <a href={`${filesBase(report)}${report.data.lean.archive}`}>Lean</a>}
+          {report.data.tags.length > 0 && <span>{report.data.tags.join(', ')}</span>}
+        </span>
+      </li>
+    ))}
+  </ul>
+)}

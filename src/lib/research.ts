@@ -2,10 +2,15 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Report = CollectionEntry<'research'>;
 
-/** Base URL for a report's downloadable files (see public/research/). */
-export function filesBase(report: Report): string {
-  return `/research/${report.id}/`;
+/**
+ * URL of a report's page, which is also the base URL of its downloadable
+ * files (public/research/<slug>/ or public/research/drafts/<slug>/).
+ * Drafts live under /research/drafts/: unlisted, noindexed previews.
+ */
+export function reportUrl(report: Report): string {
+  return report.data.draft ? `/research/drafts/${report.id}/` : `/research/${report.id}/`;
 }
+export const filesBase = reportUrl;
 
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -30,8 +35,14 @@ export function summary(report: Report, maxLength = 200): string {
   return (lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,.;:\s]+$/, '') + '…';
 }
 
+function byDateDesc(a: Report, b: Report): number {
+  return b.data.date.valueOf() - a.data.date.valueOf();
+}
+
 export async function publishedReports(): Promise<Report[]> {
-  return (await getCollection('research'))
-    .filter((r) => !r.data.draft)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return (await getCollection('research')).filter((r) => !r.data.draft).sort(byDateDesc);
+}
+
+export async function draftReports(): Promise<Report[]> {
+  return (await getCollection('research')).filter((r) => r.data.draft).sort(byDateDesc);
 }
