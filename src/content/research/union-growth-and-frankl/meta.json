@@ -27,6 +27,7 @@
     "files": [
       "UnionGrowth/Defs.lean",
       "UnionGrowth/External/AaronsonEllisLeader.lean",
+      "UnionGrowth/External/Boppana.lean",
       "UnionGrowth/External/DefantWilliams.lean",
       "UnionGrowth/External/Ellis.lean",
       "UnionGrowth/External/Entropy.lean",
@@ -48,22 +49,19 @@
     ],
     "sorry_free": false,
     "sorry_locations": [
-      "UnionGrowth/Paper01_CoordinatePinning.lean:6011",
-      "UnionGrowth/Paper01_CoordinatePinning.lean:6022",
-      "UnionGrowth/Paper01_CoordinatePinning.lean:6209",
-      "UnionGrowth/Paper01_CoordinatePinning.lean:6404",
-      "UnionGrowth/Paper01_CoordinatePinning.lean:6426",
-      "UnionGrowth/Paper01_CoordinatePinning.lean:6461",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:6074",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:6085",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:7489",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:7511",
+      "UnionGrowth/Paper01_CoordinatePinning.lean:7546",
       "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean:1316",
       "UnionGrowth/Paper03_UnionGrowthStructure.lean:3986",
       "UnionGrowth/Paper03_UnionGrowthStructure.lean:4017",
       "UnionGrowth/Paper03_UnionGrowthStructure.lean:4544",
       "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:66",
-      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:1261",
-      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:1476",
-      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:2485",
-      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:2515",
-      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:2597",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:3346",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:3376",
+      "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean:3458",
       "UnionGrowth/Paper06_VCDimension.lean:312",
       "UnionGrowth/Paper06_VCDimension.lean:346",
       "UnionGrowth/Paper06_VCDimension.lean:359",
@@ -116,5 +114,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "7e75a082261c187152fc08b578809fd33831264e"
+  "built_from": "8520077514af470fdcfaaa19b2065f00c8117762"
 }
