@@ -130,7 +130,7 @@ Let $\F \subseteq 2^V$ be a finite, nonempty, active union-closed family on none
 \end{theorem}
 
 \begin{proof}
-(1) By Lemma~\ref{lem:span-sat}, $R$ is isomorphic to the Boolean cube $2^{[r]}$ on the incidence-twin classes $C_1, \dots, C_r$, and $\F$ is a union-closed subfamily of size $m \ge |R|/2 = 2^{r-1}$. By Karpas~\cite[Theorem~1.2]{Karpas2017}, some twin block $C_i$ occurs in at least $m/2$ sets of $\F$, so every physical coordinate in $C_i$ is abundant.
+(1) By Lemma~\ref{lem:span-sat}, $R$ is isomorphic to the Boolean cube $2^{[r]}$ on the incidence-twin classes $C_1, \dots, C_r$, and $\F$ is a union-closed subfamily of size $m \ge |R|/2 = 2^{r-1}$. By Karpas~\cite[Theorem~1.2]{Karpas2017}, some twin block $C_i$ occurs in at least $m/2$ sets of $\F$, so every physical coordinate in $C_i$ is abundant. (Karpas states Theorems~1.2 and~1.4 without excluding the family $\{\varnothing\}$, for which both fail, e.g.\ $r=1$; here $\F$ is active on a nonempty ground, so its image on the twin classes is not $\{\varnothing\}$, and the same applies in part~(2).)
 
 (2) Put $K=s/m$ and $c_0=\min(c_K,1/144)$, where $c_K>0$ is the density constant in Karpas's Theorem~1.4~\cite{Karpas2017}. Take $7/4+\varepsilon_K=7/(4-8c_0)<9/5$. Since $0\in\F$, its affine span is $R$. Green and Tao's exact small-doubling bound~\cite[Proposition~6.1]{GreenTao2009} gives $|R|/m\le K$ for $K<7/4$ and $|R|/m\le8K/7$ for $7/4\le K<9/5$. Thus whenever $K\le7/4+\varepsilon_K$,
 \[
@@ -207,7 +207,7 @@ For $d=1,2$, the star-union family is a Cartesian product over components, so th
 
 For (1), the connected regular graph of degree one is $K_2$, whose only minimum cut is its unique edge. On $C_n$, every pair of edges is a minimum cut, so $\U_{\min}(C_n)=\{\varnothing\}\cup\{X\subseteq E:|X|\ge2\}$ and the edge frequency fraction is $(2^{n-1}-1)/(2^n-n)>1/2$.
 In a nonregular edge-transitive graph each edge has the same unordered pair of endpoint degrees $\{r,s\}$, with $r<s$. The two degree classes form a bipartition and the automorphism group is transitive on each class. By Tian--Meng--Chen~\cite[Corollary~1.6]{TianMengChen2014}, every minimum cut isolates a vertex. The minimum cuts are therefore the stars of the degree-$r$ vertices, which partition $E$ and give frequency fraction $1/2$.
-In the regular case $d\ge3$, the classification of Li and Li~\cite{LiLi1999} gives all vertex stars as the minimum cuts. Thus $\U_{\min}(G)=\F_\star(G)$ and part~(2) applies. Deleting $\varnothing$ increases the fraction in each case.
+In the regular case $d\ge3$, $G$ is not a cycle, so by Li and Li~\cite[Theorem~1]{LiLi1999} (their ``edge-symmetric'' means edge-transitive) it is super-$\lambda$: every minimum cut has size $\lambda(G)=d$ and isolates a vertex, so the minimum cuts are exactly the vertex stars. Thus $\U_{\min}(G)=\F_\star(G)$ and part~(2) applies. Deleting $\varnothing$ increases the fraction in each case.
 \end{proof}
 
 \subsection*{When do translates attain half the ground set?}

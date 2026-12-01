@@ -92,7 +92,7 @@
     {
       "path": "papers/04-boolean-sums-xor-doubling-union-roots-and-graph-closures.pdf",
       "label": "Paper 4: Entropy, Doubling, and Equality Cases for Families of Sets (PDF)",
-      "bytes": 408827
+      "bytes": 410206
     },
     {
       "path": "papers/05-stability-in-reimers-average-size-theorem.pdf",
@@ -116,5 +116,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "0a020ccfb9293bba401fb73b2049bbf34e82a814"
+  "built_from": "7e75a082261c187152fc08b578809fd33831264e"
 }
