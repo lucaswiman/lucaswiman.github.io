@@ -19,6 +19,7 @@
     "extremal-set-theory"
   ],
   "draft": true,
+  "toc": true,
   "pdf": null,
   "source": "union-growth-and-frankl-source.tar.gz",
   "lean": {

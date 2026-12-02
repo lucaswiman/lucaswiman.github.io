@@ -19,6 +19,7 @@
     "survival-analysis"
   ],
   "draft": true,
+  "toc": true,
   "pdf": null,
   "source": "chaotic-sat-benchmarking-source.tar.gz",
   "lean": null,
