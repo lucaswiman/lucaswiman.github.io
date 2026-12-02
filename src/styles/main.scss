@@ -387,27 +387,24 @@ li { margin-bottom: 0.25rem; }
 
 @media (min-width: 1100px) {
   .page-content--wide > .wrapper {
-    max-width: 66.5rem;
+    max-width: 76rem;
   }
 
   .page-content--wide .report-draft-banner {
-    max-width: 62.5rem;
-    margin-left: auto;
-    margin-right: auto;
+    max-width: none;
   }
 
   .report--with-toc {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 45rem);
+    grid-template-columns: 15.5rem minmax(0, 1fr);
     grid-template-rows: auto auto 1fr auto;
     grid-template-areas:
       "toc header"
       "toc abstract"
       "toc content"
       "toc appendix";
-    column-gap: 2.5rem;
+    column-gap: 2.75rem;
     align-items: start;
-    justify-content: center;
 
     .report-header   { grid-area: header; min-width: 0; }
     .report-abstract { grid-area: abstract; min-width: 0; }
@@ -450,25 +447,6 @@ li { margin-bottom: 0.25rem; }
         }
       }
     }
-  }
-}
-
-@media (min-width: 1420px) {
-  .page-content--wide > .wrapper {
-    max-width: 84rem;
-  }
-
-  .page-content--wide .report-draft-banner {
-    max-width: 45rem;
-  }
-
-  .report--with-toc {
-    grid-template-columns: 15rem minmax(0, 45rem) 15rem;
-    grid-template-areas:
-      "toc header ."
-      "toc abstract ."
-      "toc content ."
-      "toc appendix .";
   }
 }
 
