@@ -8,6 +8,8 @@ interface Props {
   publishedTime?: Date;
   /** Keep the page out of search engines (draft previews). */
   noindex?: boolean;
+  /** Allow wider main container (e.g. research reports with side navigation). */
+  wide?: boolean;
 }
 
 const {
@@ -18,6 +20,7 @@ const {
   ogType = 'website',
   publishedTime,
   noindex = false,
+  wide = false,
 } = Astro.props;
 const siteTitle = 'Lucas Wiman';
 const pageTitle = title ? `${title} | ${siteTitle}` : siteTitle;
@@ -244,7 +247,7 @@ const showResearch = (await publishedReports()).length > 0;
     </div>
   </header>
 
-  <main class="page-content">
+  <main class:list={['page-content', { 'page-content--wide': wide }]}>
     <div class="wrapper">
       <slot />
     </div>

@@ -1,4 +1,12 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+export {
+  extractReportSections,
+  isPaperPdfAsset,
+  splitReportResources,
+  stripPandocToc,
+  type ReportAsset,
+  type ReportSection,
+} from './research-utils';
 
 export type Report = CollectionEntry<'research'>;
 

@@ -4,6 +4,7 @@ import type { Loader } from 'astro/loaders';
 import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { stripPandocToc } from './lib/research-utils';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
@@ -38,7 +39,7 @@ function researchLoader(): Loader {
           continue;
         }
         const raw = JSON.parse(await readFile(`${dir}/meta.json`, 'utf8'));
-        const html = await readFile(`${dir}/body.html`, 'utf8');
+        const html = stripPandocToc(await readFile(`${dir}/body.html`, 'utf8'));
         const id = raw.slug ?? dirent.name;
         const data = await parseData({ id, data: raw });
         store.set({ id, data, rendered: { html }, digest: generateDigest({ raw, html }) });
@@ -60,6 +61,7 @@ const research = defineCollection({
     description: z.string().nullish(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    toc: z.boolean().default(true),
     pdf: z.string().nullish(),
     source: z.string().nullish(),
     lean: z
