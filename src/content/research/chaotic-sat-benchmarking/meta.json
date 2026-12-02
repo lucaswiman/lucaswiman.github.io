@@ -9,7 +9,7 @@
     "GPT Astra",
     "Lucas Wiman"
   ],
-  "abstract": "Modern Conflict-Driven Clause Learning (CDCL) SAT solvers are chaotic dynamical systems:\nrenumbering variables, shuffling clauses, flipping literal polarities, or rewriting 2% of\nclauses in a strictly logically equivalent fashion routinely swings single-core solve time\nby 10x to 200x on SAT Competition benchmarks---and unpinned scheduling on hybrid P/E-core\nCPUs injects 1.37x--1.49x variance even on bit-for-bit identical search trees. Using 2,536\ncontrolled single-core runs of Kissat 4.0.4 and CaDiCaL 3.1.0 across 32 SAT Competition\n2022--2025 instances (including 584 same-solver contention runs and 300-second hard\nbenchmarks), we work from first principles through hardware hygiene, semantic-preserving\nperturbations, heteroscedastic heavy-tailed right-censored Bayesian modeling, and\nfixed-budget Neyman allocation---including an honest look at where parametric survival\nmodels hit a wall on asymmetric solver cliffs.",
+  "abstract": "Modern Conflict-Driven Clause Learning (CDCL) SAT solvers are chaotic dynamical systems:\nrenumbering variables, shuffling clauses, flipping literal polarities, or rewriting up to\n2% of short clauses in a strictly logically equivalent fashion routinely swings single-core\nsolve times by 4x--7x on satisfiable SAT Competition benchmarks (and up to 207x across 40\nreplicates on vmpc_24), while unpinned scheduling on hybrid P/E-core CPUs injects\n1.37x--1.49x max/min runtime spreads even on bit-for-bit identical search trees. Using\n2,536 controlled single-core runs of Kissat 4.0.4 and CaDiCaL 3.1.0 across 32 SAT\nCompetition 2022--2025 instances (including 584 same-solver contention runs and 300-second\nhard benchmarks), we work from first principles through hardware hygiene,\nsemantic-preserving perturbations, heteroscedastic heavy-tailed right-censored Bayesian\nmodeling, and fixed-budget Neyman allocation---including an honest look at where parametric\nsurvival models hit a wall on asymmetric solver cliffs.",
   "description": "A first-principles empirical guide to benchmarking chaotic CDCL SAT solvers\u2014covering hybrid P/E-core contention, DIMACS perturbation traps, heteroscedastic right-censored Bayesian Student-t modeling, and CPU-budget allocation.",
   "tags": [
     "sat",
@@ -18,7 +18,7 @@
     "benchmarking",
     "survival-analysis"
   ],
-  "draft": true,
+  "draft": false,
   "toc": true,
   "pdf": null,
   "source": "chaotic-sat-benchmarking-source.tar.gz",
@@ -46,7 +46,7 @@
     },
     {
       "path": "data/hardware_hygiene.csv",
-      "label": "P-core vs E-core vs SMT hardware-hygiene runs (120 runs)",
+      "label": "P-core vs E-core vs hyperthreading (SMT) hardware-hygiene runs (120 runs)",
       "bytes": 6565
     },
     {
@@ -61,5 +61,5 @@
     }
   ],
   "links": [],
-  "built_from": "98fe02462f8ac2fe502a3c0ec9ac16b35d602b43"
+  "built_from": "33aa3e4c9ecae6c7af8eba58e8c8be8daf194229"
 }

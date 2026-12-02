@@ -77,9 +77,7 @@
     ],
     "sorry_free": false,
     "sorry_locations": [
-      "UnionGrowth/Paper01_CoordinatePinning.lean:7565",
-      "UnionGrowth/Paper06_VCDimension.lean:2698",
-      "UnionGrowth/Paper06_VCDimension.lean:3665"
+      "UnionGrowth/Paper01_CoordinatePinning.lean:7565"
     ]
   },
   "assets": [
@@ -125,5 +123,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "87aa8c3685ada44e0b608886dc4307946f42b273"
+  "built_from": "74c810757f7982ff06f7e60d6633126be9388177"
 }
