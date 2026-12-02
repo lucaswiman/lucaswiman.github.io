@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['nn-chess/**/*.test.ts', 'nn-chess/**/*.test.tsx'],
+    include: ['nn-chess/**/*.test.ts', 'nn-chess/**/*.test.tsx', 'src/lib/**/*.test.ts'],
     environment: 'node',
     globals: false,
     coverage: {

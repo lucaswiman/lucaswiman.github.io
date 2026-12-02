@@ -1,6 +1,15 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import { filesBase, formatBytes, formatDate, summary, type Report } from '../lib/research';
+import {
+  extractReportSections,
+  filesBase,
+  formatBytes,
+  formatDate,
+  splitReportResources,
+  summary,
+  type Report,
+  type ReportSection,
+} from '../lib/research';
 
 interface Props {
   report: Report;
@@ -13,6 +22,16 @@ const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site);
 const pdfUrl = d.pdf ? new URL(`${base}${d.pdf}`, site).href : undefined;
 const description = summary(report, 160);
+
+const { paperPdfAssets, dataAssets, hasTopPapers, hasManifest } = splitReportResources(d);
+
+const bodySections = extractReportSections(report.rendered?.html ?? '');
+const tocSections: ReportSection[] = [
+  ...(d.abstract ? [{ id: 'abstract', html: 'Abstract' }] : []),
+  ...bodySections,
+  ...(hasManifest ? [{ id: 'data-code-manifest', html: 'Data &amp; Code Manifest' }] : []),
+];
+const showToc = d.toc !== false && tocSections.length >= 2;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -32,7 +51,14 @@ const jsonLd = {
 // Google Scholar-style citation metadata (YYYY/MM/DD).
 const citationDate = d.date.toISOString().slice(0, 10).replaceAll('-', '/');
 ---
-<BaseLayout title={d.title} description={description} ogType="article" publishedTime={d.date} noindex={d.draft}>
+<BaseLayout
+  title={d.title}
+  description={description}
+  ogType="article"
+  publishedTime={d.date}
+  noindex={d.draft}
+  wide={showToc}
+>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <meta name="citation_title" content={d.title} />
@@ -46,8 +72,9 @@ const citationDate = d.date.toISOString().slice(0, 10).replaceAll('-', '/');
       Draft preview: unlisted and not indexed. <a href="/research/drafts/">All drafts</a>
     </p>
   )}
-  <article class="post report h-entry">
-    <header class="post-header">
+
+  <article class:list={['post', 'report', 'h-entry', { 'report--with-toc': showToc }]}>
+    <header class="post-header report-header">
       <h1 class="post-title p-name">{d.title}</h1>
       {d.subtitle && <p class="report-subtitle">{d.subtitle}</p>}
       <p class="post-meta">
@@ -58,33 +85,220 @@ const citationDate = d.date.toISOString().slice(0, 10).replaceAll('-', '/');
         )}
       </p>
 
-      <ul class="report-downloads">
-        {d.pdf && <li><a href={`${base}${d.pdf}`}>PDF</a></li>}
-        {d.lean && (
-          <li>
-            <a href={`${base}${d.lean.archive}`}>Lean proofs</a>
-            <span class="report-badge" title={d.lean.toolchain ?? undefined}>
-              {d.lean.sorry_free ? 'checked, sorry-free' : 'checked, contains sorry'}
-            </span>
-          </li>
-        )}
-        {d.assets.map((a) => (
-          <li><a href={`${base}${a.path}`}>{a.label ?? a.path}</a> <span class="post-meta">({formatBytes(a.bytes)})</span></li>
-        ))}
-        {d.source && <li><a href={`${base}${d.source}`}>Source</a></li>}
-        {d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
-      </ul>
+      {hasTopPapers && (
+        <ul class="report-downloads">
+          {d.pdf && <li><a href={`${base}${d.pdf}`}>Full paper (PDF)</a></li>}
+          {paperPdfAssets.map((a) => (
+            <li>
+              <a href={`${base}${a.path}`}>{a.label ?? a.path}</a>{' '}
+              <span class="post-meta">({formatBytes(a.bytes)})</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </header>
 
     {d.abstract && (
-      <section class="report-abstract">
+      <section id="abstract" class="report-abstract">
         <h2>Abstract</h2>
         <p>{d.abstract}</p>
       </section>
     )}
 
+    {showToc && (
+      <nav class="report-toc" aria-label="Table of contents" data-report-toc>
+        <h2 class="report-toc-heading">Contents</h2>
+        <ul class="report-toc-list">
+          {tocSections.map((section, idx) => (
+            <li>
+              <a
+                href={`#${section.id}`}
+                data-toc-id={section.id}
+                class:list={[{ 'is-active': idx === 0 }]}
+                aria-current={idx === 0 ? 'location' : undefined}
+                set:html={section.html}
+              />
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
     <div class="post-content report-content e-content">
       <slot />
     </div>
+
+    {hasManifest && (
+      <section id="data-code-manifest" class="report-appendix">
+        <h2>Appendix: Data &amp; Code Manifest</h2>
+
+        {dataAssets.length > 0 && (
+          <div class="report-manifest-group">
+            <h3>Data &amp; Artifacts</h3>
+            <ul class="report-manifest-list">
+              {dataAssets.map((a) => (
+                <li>
+                  <a href={`${base}${a.path}`}>{a.label ?? a.path}</a>
+                  {a.label && <code class="report-manifest-path">{a.path}</code>}
+                  <span class="post-meta">({formatBytes(a.bytes)})</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {(d.source || d.lean) && (
+          <div class="report-manifest-group">
+            <h3>Source &amp; Formalization</h3>
+            <ul class="report-manifest-list">
+              {d.source && (
+                <li>
+                  <a href={`${base}${d.source}`}>Source archive</a>
+                  <code class="report-manifest-path">{d.source}</code>
+                </li>
+              )}
+              {d.lean && (
+                <li>
+                  <a href={`${base}${d.lean.archive}`}>Lean proofs</a>
+                  <code class="report-manifest-path">{d.lean.archive}</code>
+                  <span class="report-badge" title={d.lean.toolchain ?? undefined}>
+                    {d.lean.sorry_free ? 'checked, sorry-free' : 'checked, contains sorry'}
+                  </span>
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
+
+        {d.links.length > 0 && (
+          <div class="report-manifest-group">
+            <h3>External Links</h3>
+            <ul class="report-manifest-list">
+              {d.links.map((l) => (
+                <li><a href={l.url}>{l.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    )}
   </article>
+
+  {showToc && (
+    <script>
+      (() => {
+        const nav = document.querySelector<HTMLElement>('[data-report-toc]');
+        if (!nav) return;
+
+        const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[data-toc-id]'));
+        const items = links
+          .map((link) => {
+            const id = link.dataset.tocId ?? '';
+            const target = id ? document.getElementById(id) : null;
+            return target ? { id, link, target } : null;
+          })
+          .filter((item): item is { id: string; link: HTMLAnchorElement; target: HTMLElement } => item !== null);
+
+        if (items.length === 0) return;
+
+        let activeId = '';
+        let clickLockUntil = 0;
+        let rafPending = false;
+
+        function ensureVisibleInNav(link: HTMLAnchorElement) {
+          if (!nav || nav.scrollHeight <= nav.clientHeight + 2) return;
+          const navRect = nav.getBoundingClientRect();
+          const linkRect = link.getBoundingClientRect();
+          const pad = 24;
+          if (linkRect.top < navRect.top + pad) {
+            nav.scrollTop -= navRect.top + pad - linkRect.top;
+          } else if (linkRect.bottom > navRect.bottom - pad) {
+            nav.scrollTop += linkRect.bottom - (navRect.bottom - pad);
+          }
+        }
+
+        function setActive(id: string) {
+          if (!id || id === activeId) return;
+          activeId = id;
+          for (const item of items) {
+            const isCurrent = item.id === id;
+            item.link.classList.toggle('is-active', isCurrent);
+            if (isCurrent) {
+              item.link.setAttribute('aria-current', 'location');
+              ensureVisibleInNav(item.link);
+            } else {
+              item.link.removeAttribute('aria-current');
+            }
+          }
+        }
+
+        function computeActiveId(): string {
+          const doc = document.documentElement;
+          const atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+          if (atBottom && window.scrollY > 0) {
+            return items[items.length - 1].id;
+          }
+
+          const readingLine = Math.min(window.innerHeight * 0.25, 160);
+          let current = items[0].id;
+          for (const item of items) {
+            if (item.target.getBoundingClientRect().top <= readingLine) {
+              current = item.id;
+            } else {
+              break;
+            }
+          }
+          return current;
+        }
+
+        function scheduleUpdate() {
+          if (rafPending || Date.now() < clickLockUntil) return;
+          rafPending = true;
+          requestAnimationFrame(() => {
+            rafPending = false;
+            if (Date.now() < clickLockUntil) return;
+            setActive(computeActiveId());
+          });
+        }
+
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(scheduleUpdate, {
+            rootMargin: '-12% 0px -65% 0px',
+            threshold: [0, 0.1, 0.5, 1],
+          });
+          for (const item of items) {
+            observer.observe(item.target);
+          }
+        }
+
+        window.addEventListener('scroll', scheduleUpdate, { passive: true });
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+        function syncFromHash() {
+          const hashId = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+          if (hashId && items.some((item) => item.id === hashId)) {
+            clickLockUntil = Date.now() + 150;
+            setActive(hashId);
+          } else {
+            scheduleUpdate();
+          }
+        }
+
+        window.addEventListener('hashchange', syncFromHash);
+        for (const item of items) {
+          item.link.addEventListener('click', () => {
+            clickLockUntil = Date.now() + 150;
+            setActive(item.id);
+          });
+        }
+
+        window.addEventListener('load', scheduleUpdate);
+        if (window.location.hash) {
+          syncFromHash();
+        } else {
+          setActive(computeActiveId());
+        }
+      })();
+    </script>
+  )}
 </BaseLayout>

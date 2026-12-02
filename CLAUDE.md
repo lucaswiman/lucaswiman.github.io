@@ -65,7 +65,12 @@ deploy.
 - Pages: `src/pages/research/index.astro` (list, same markup as the home
   page post list) and `src/pages/research/[slug].astro` via
   `src/layouts/ReportLayout.astro`. Styles live in the "Research reports"
-  section of `src/styles/main.scss`.
+  section of `src/styles/main.scss`. `ReportLayout.astro` renders a global
+  responsive section TOC (sticky sidebar with scrollspy underline on wide
+  screens, top navigation block on narrow/mobile screens), keeps only
+  full-paper PDF link(s) in the top header, and places data/code assets,
+  source/Lean archives, and external links in the bottom "Appendix: Data &
+  Code Manifest" section.
 - Drafts (`"draft": true` in meta.json) render at `/research/drafts/<slug>/`
   and are listed at `/research/drafts/`: unlinked, `noindex`, and excluded
   from the sitemap and feed. Their files are under `public/research/drafts/`.
