@@ -41,6 +41,7 @@
       "UnionGrowth/External/Reimer.lean",
       "UnionGrowth/Paper01_CoordinatePinning.lean",
       "UnionGrowth/Paper01_FinitePinning.lean",
+      "UnionGrowth/Paper01_Mixtures.lean",
       "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean",
       "UnionGrowth/Paper03_UnionGrowthStructure.lean",
       "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean",
@@ -75,10 +76,8 @@
       "scripts/widenative/mid_lemmas.lean",
       "scripts/widepin/infra.lean"
     ],
-    "sorry_free": false,
-    "sorry_locations": [
-      "UnionGrowth/Paper01_CoordinatePinning.lean:7565"
-    ]
+    "sorry_free": true,
+    "sorry_locations": []
   },
   "assets": [
     {
@@ -123,5 +122,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "74c810757f7982ff06f7e60d6633126be9388177"
+  "built_from": "24b94a50e112afc2606265cf55773acec8789871"
 }
