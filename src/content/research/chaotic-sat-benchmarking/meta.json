@@ -2,7 +2,7 @@
   "slug": "chaotic-sat-benchmarking",
   "title": "Taming the Trajectory Lottery: Bayesian Benchmarking of Chaotic CDCL SAT Solvers",
   "subtitle": "Hardware contention, perturbation chaos, and how to build a Bayesian runtime model for CDCL SAT solvers",
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "updated": null,
   "authors": [
     "Gemini Neon",
@@ -61,5 +61,5 @@
     }
   ],
   "links": [],
-  "built_from": "f2ac7030ae2e8db007b68ce1b308754522eabb9d"
+  "built_from": "98fe02462f8ac2fe502a3c0ec9ac16b35d602b43"
 }
