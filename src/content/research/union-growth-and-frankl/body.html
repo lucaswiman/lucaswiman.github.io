@@ -4,7 +4,7 @@
 <li><a href="#overview-and-motivation" id="toc-overview-and-motivation">Overview and Motivation</a></li>
 <li><a href="#the-seven-papers" id="toc-the-seven-papers">The Seven Papers</a></li>
 <li><a href="#key-results-and-core-proof-ideas" id="toc-key-results-and-core-proof-ideas">Key Results and Core Proof Ideas</a></li>
-<li><a href="#verification-formalization-skeleton-and-building" id="toc-verification-formalization-skeleton-and-building">Verification, Formalization Skeleton, and Building</a></li>
+<li><a href="#verification-lean-formalization-and-building" id="toc-verification-lean-formalization-and-building">Verification, Lean Formalization, and Building</a></li>
 </ul>
 </nav>
 <section id="overview-and-motivation" class="level2">
@@ -200,8 +200,8 @@
 <hr />
 </section>
 </section>
-<section id="verification-formalization-skeleton-and-building" class="level2">
-<h2>Verification, Formalization Skeleton, and Building</h2>
+<section id="verification-lean-formalization-and-building" class="level2">
+<h2>Verification, Lean Formalization, and Building</h2>
 <p>All numerical scalar bounds in Papers 1 and 6 are backed by exact rational interval-arithmetic verification scripts (<code>checks/check_exact_signed_entropy.py</code>, <code>checks/check_pinned_trace_entropy.py</code>, and <code>checks/check_narrow_band_pinning.py</code>) and structural sanity checks (including <code>checks/check_strict_four_functions.py</code>) in the <a href="https://github.com/lucaswiman/union-growth-conjecture">union-growth-conjecture repository</a>. Each LaTeX manuscript in <code>papers/</code> compiles cleanly with <code>pdflatex</code> with zero warnings or undefined references.</p>
-<p>A Lean 4 / Mathlib (<code>v4.29.1</code>) formalization skeleton lives in <code>lean/UnionGrowth/</code>, containing shared core definitions (<code>Defs.lean</code>) and sorry-stubbed theorem statements corresponding to every main result in Papers 1–7 (<code>Paper01_CoordinatePinning.lean</code> through <code>Paper07_MarkedSections.lean</code>). It is packaged alongside this report (<code>union-growth-and-frankl-lean.zip</code>) for statement verification and proof development.</p>
+<p>A Lean 4 / Mathlib (<code>v4.29.1</code>) formalization lives in <code>lean/UnionGrowth/</code>: shared core definitions (<code>Defs.lean</code>) and machine-checked proofs of the main results of Papers 1–7 (<code>Paper01_CoordinatePinning.lean</code> through <code>Paper07_MarkedSections.lean</code>), with no <code>sorry</code> and no axioms beyond Lean’s standard three. The published results that the papers cite are proved there as well (<code>lean/UnionGrowth/External/</code>), with one exception: the 54-member bound in Paper 2 takes Vučković–Živković’s computer-assisted 12-element result as a hypothesis. <code>lean/README.md</code> lists what is covered for each theorem. The sources are packaged alongside this report (<code>union-growth-and-frankl-lean.zip</code>).</p>
 </section>

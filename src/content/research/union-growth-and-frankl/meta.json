@@ -33,6 +33,18 @@
       "UnionGrowth/External/CubeStability.lean",
       "UnionGrowth/External/CubeStabilityScalar.lean",
       "UnionGrowth/External/CubeStabilityStatement.lean",
+      "UnionGrowth/External/DW/Basic.lean",
+      "UnionGrowth/External/DW/Bridge.lean",
+      "UnionGrowth/External/DW/CompatDism.lean",
+      "UnionGrowth/External/DW/Defs.lean",
+      "UnionGrowth/External/DW/DualConsequences.lean",
+      "UnionGrowth/External/DW/Duality.lean",
+      "UnionGrowth/External/DW/Intervals.lean",
+      "UnionGrowth/External/DW/IntervalsLower.lean",
+      "UnionGrowth/External/DW/Main.lean",
+      "UnionGrowth/External/DW/Overlapping.lean",
+      "UnionGrowth/External/DW/Pairing.lean",
+      "UnionGrowth/External/DW/Semidistrim.lean",
       "UnionGrowth/External/DefantWilliams.lean",
       "UnionGrowth/External/Ellis.lean",
       "UnionGrowth/External/EllisCount.lean",
@@ -153,5 +165,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "ed5ef6c732d1c17c823d21a82e161188951e526c"
+  "built_from": "aa826a6c2729a4f9c6212bd4147092f75bcb20dd"
 }
