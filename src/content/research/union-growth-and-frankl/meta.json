@@ -552,6 +552,10 @@
       "UnionGrowth/Paper03_RisingInjection.lean",
       "UnionGrowth/Paper03_RisingReimer.lean",
       "UnionGrowth/Paper03_RisingSharp.lean",
+      "UnionGrowth/Paper03_StationarySequence.lean",
+      "UnionGrowth/Paper03_StationarySequenceBox.lean",
+      "UnionGrowth/Paper03_StationarySequenceTypes.lean",
+      "UnionGrowth/Paper03_StationarySequenceUniform.lean",
       "UnionGrowth/Paper03_UnionGrowthStructure.lean",
       "UnionGrowth/Paper04_BoolSumTwoLaws.lean",
       "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean",
@@ -633,5 +637,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "51d5d63cfc398828023a0bd8d7a34dca478ef67d"
+  "built_from": "6d45cf2c64c3c726c214b8495986f32a3bd0fca6"
 }
