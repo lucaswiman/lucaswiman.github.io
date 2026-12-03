@@ -549,6 +549,9 @@
       "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean",
       "UnionGrowth/Paper02_Frankl12.lean",
       "UnionGrowth/Paper03_LexFourFunctions.lean",
+      "UnionGrowth/Paper03_Remainders.lean",
+      "UnionGrowth/Paper03_RemaindersDonor.lean",
+      "UnionGrowth/Paper03_RemaindersStationary.lean",
       "UnionGrowth/Paper03_RisingInjection.lean",
       "UnionGrowth/Paper03_RisingReimer.lean",
       "UnionGrowth/Paper03_RisingSharp.lean",
@@ -615,7 +618,7 @@
     {
       "path": "papers/03-union-growth-structural-theorems.pdf",
       "label": "Paper 3: Counting Distinct Unions: Bounds and Equality Cases for UG (PDF)",
-      "bytes": 400042
+      "bytes": 433229
     },
     {
       "path": "papers/04-boolean-sums-xor-doubling-union-roots-and-graph-closures.pdf",
@@ -644,5 +647,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "cf06eca430c61d465591305d12997df5109841c6"
+  "built_from": "98e56141a9b401518501cdeb8a4532ae09ec6bb4"
 }

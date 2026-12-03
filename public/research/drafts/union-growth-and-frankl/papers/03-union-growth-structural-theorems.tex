@@ -73,6 +73,8 @@ The first two proofs count unions explicitly. For a downward-closed image we enc
 
 Section~\ref{sec:idempotent} considers small growth from the opposite direction, asking what the dimension of the monomial product space forces about the family. The last two results in the main text concern equality in the closed case and a sufficient condition for a counterexample. The appendix gives examples that limit two counting arguments.
 
+\paragraph{Formal verification.} The numbered results of this paper have been formalized and machine-checked in Lean~4 with Mathlib in the accompanying formalization, in the module \texttt{UnionGrowth/}\allowbreak\texttt{Paper03\_UnionGrowthStructure.lean} and its companion \texttt{Paper03\_*} modules, together with the Mirandola--Z\'emor linear Kneser theorem used in Theorem~\ref{thm:spectral-gap}, which is proved there over every field. This includes the equivalence of the two descriptions of stationary laws in Section~\ref{sec:stationary}, Theorem~\ref{thm:donor-barrier} for the families with the thresholds $t/5-t^{2/3}$ and $4t/5-t^{2/3}$ used in its proof, and the consequences stated after the main inequalities of Corollary~\ref{cor:strict-UI}, Theorem~\ref{thm:dist-avoid} and Theorem~\ref{thm:perm-collapse}.
+
 \section{Downward-Closed Binary Images and Fixed-Composition Classes}
 
 \begin{theorem}[Downward-closed binary images]\label{thm:downward}
@@ -170,7 +172,7 @@ Charge $\{P, Q\}$ to $(U, Q)$, where $U \in \D \setminus \A$ is the label of the
 
 Set $j = p(U)$. Since $i \in u$ and $i$ is not yet processed, $i \in U$ and so $i \le j$. If $i = j$, then $j \in Q$; if $j > i$, then $j \in u \setminus \{i\} = t$ is unprocessed, so $j \in P \subseteq \phi_{i-1}(Q)$, whence $j \in Q$. Thus $(U, Q)$ is an available slot.
 At step $i$, $u$ determines $t$ and trajectory injectivity determines $P$, so no slot is used twice at step $i$. Immediately after step $i$, the gap label $U$ moves down to $u \setminus \{i\}$ and permanently loses $i \in Q$, preventing any later charge with endpoint $Q$. This proves injectivity.
-Sharpness is attained by bottom and all $n$ singletons, where $|\Ocal| = \binom{n}{2} = a\gamma$.
+Sharpness is attained by bottom and all $n \ge 2$ singletons, where $a = 1$ and $|\Ocal| = \binom{n}{2} = a\gamma$.
 \end{proof}
 
 \begin{corollary}[Generalized Reimer average-size inequality]\label{cor:gen-reimer}
@@ -201,7 +203,7 @@ Let $f, \alpha, \beta : 2^E \to \R_{\ge 0}$ satisfy
 \[
  f(P) f(Q) \le \alpha(P \cup Q)\,\beta(P \cap Q) \qquad \text{for all } P \neq Q \text{ in } 2^E.
 \]
-Fix any lexicographic order on $2^E$ with $0 < 1$ (even adaptively branching on the common prefix). Then
+Fix any lexicographic order on $2^E$ with $0 < 1$, even one branching adaptively on the common prefix: two distinct sets are compared at the first tested coordinate on which they differ, the set containing it being larger, and the coordinate tested next may depend on the coordinates already tested and on the common values of the two sets there (a binary decision tree in which every path tests each element of $E$ exactly once). Then
 \[
  \Bigl(\sum_{U} \alpha(U)\Bigr)\Bigl(\sum_{I} \beta(I)\Bigr)
  \ge \sum_{U >_{\mathrm{lex}} I} \alpha(U)\beta(I)
@@ -211,7 +213,7 @@ Fix any lexicographic order on $2^E$ with $0 < 1$ (even adaptively branching on 
 
 \begin{proof}
 Induct on $|E|$, the case $E = \varnothing$ being vacuous. Let $x \in E$ be the first tested coordinate, and for each function $g$ put $g_0(P) = g(P)$ and $g_1(P) = g(P \cup \{x\})$ on $2^{E \setminus \{x\}}$.
-Within each slice $i \in \{0,1\}$, the distinct-pair hypothesis is inherited, so induction bounds the within-slice distinct-pair sum by $\sum_{U >_{\mathrm{lex}} I} \alpha_i(U)\beta_i(I)$.
+Within each slice $i \in \{0,1\}$, ordered by the subtree followed after the common answer $i$ at $x$, the distinct-pair hypothesis is inherited, so induction bounds the within-slice distinct-pair sum by $\sum_{U >_{\mathrm{lex}} I} \alpha_i(U)\beta_i(I)$.
 For any $P, Q \subseteq E \setminus \{x\}$, the sets $P$ and $Q \cup \{x\}$ are automatically distinct, so
 \[
  f_0(P) f_1(Q) \le \alpha_1(P \cup Q)\,\beta_0(P \cap Q).
@@ -251,7 +253,7 @@ For every bottomed finite family $\A \subseteq 2^E$:
 \begin{enumerate}
  \item $L_{\mathrm{int}} \ge \sum_j (v_j - 1) = s + \delta_{HV} \ge s$ and $\gamma \ge s + (h - k) + 2\delta_{HV}$.
  \item \emph{(Spectral gap.)} $s \in \{0\} \cup \mathbb{Z}_{\ge 3}$ and $L_{\mathrm{int}} \in \{0\} \cup \mathbb{Z}_{\ge 3}$, with $s = 0 \iff L_{\mathrm{int}} = 0 \iff \eta = 0 \iff \D = \F$.
- \item \emph{(Clique-closure bound.)} Extending a basis of $L$ to $V$ by $s$ nonempty source monomials $\mathcal{S} = \{A_1,\dots,A_s\} \subseteq \A \setminus \{\varnothing\}$, define the graph $\Gamma_{\mathcal{S}}$ on $[s]$ with edge $\{i,j\}$ iff $A_i \cup A_j \notin \A$. Every hole $Z \in \Hh$ has a minimum-size representation $Z = \bigcup_{i \in J} A_i$ ($|J| \ge 3$) forming a clique in $\Gamma_{\mathcal{S}}$; hence $\eta \le 2^s - 1 - s - \binom{s}{2}$.
+ \item \emph{(Clique-closure bound.)} Extending a basis of $L$ to $V$ by $s$ nonempty source monomials $\mathcal{S} = \{A_1,\dots,A_s\} \subseteq \A \setminus \{\varnothing\}$, define the graph $\Gamma_{\mathcal{S}}$ on $[s]$ with edge $\{i,j\}$ iff $A_i \cup A_j \notin \A$. Every hole $Z \in \Hh$ is a union $Z = \bigcup_{i \in J} A_i$, and every minimum-size such representation has $|J| \ge 3$ and forms a clique in $\Gamma_{\mathcal{S}}$; hence $\eta \le 2^s - 1 - s - \binom{s}{2}$.
  \item \emph{(Möbius-shadow bounds.)} Let $\Sh(\Hh) = \{S \in \F : \exists Z \in \Hh,\, \mu_\F(S, Z) \neq 0\}$ and $\F_{\mathrm{sing}} = \{S \in \F : \{S\} \text{ is a singleton block of } H\}$, and let $b = |\{j : |C_j| \ge 2\}|$. Then $S \in \F_{\mathrm{sing}} \iff \delta_S \in W \iff S \notin \Sh(\Hh)$, every nonsingleton block satisfies $v_j \ge 4$, $r_j \ge 2v_j - 1 \ge 7$, $r_j - v_j \ge 3$, $|C_j| \ge 8$, and
  \[
   b \le \lfloor L_{\mathrm{int}}/3 \rfloor, \qquad
@@ -265,15 +267,15 @@ For every bottomed finite family $\A \subseteq 2^E$:
 \begin{proof}
 (1) Since $HV = \bigoplus_j V_j$, $\dim(HV) = m + h - k + \delta_{HV}$, so $\sum_j (v_j - 1) = s + \delta_{HV}$. On each block $C_j$, $\St_{\Q^{C_j}}(W_j) = \Q\one_{C_j}$, so the Mirandola--Zémor / Beck--Lecouvey linear Kneser theorem~\cite[Theorem~3.3]{MirandolaZemor2015} (see also~\cite[Theorem~4.1]{BeckLecouvey2017}) gives $r_j \ge 2v_j - 1$, hence $L_{\mathrm{int}} = \sum_j (r_j - v_j) \ge \sum_j (v_j - 1) = s + \delta_{HV}$.
 
-(3) Write $V = L \oplus U$ with $U = \operatorname{span}\{p_{A_1},\dots,p_{A_s}\}$. Since $L \subseteq \St(V^2)$, induction on $t \ge 2$ gives $V^t = V^2 + \sum_{r=3}^t U^r$. If a minimum-size representation $Z = \bigcup_{i \in J} A_i$ ($|J| \ge 3$) of $Z \in \Hh$ had $A_i \cup A_j = B \in \A$, expanding $p_B \in L + U$ and multiplying by $\prod_{r \in J \setminus \{i,j\}} p_{A_r}$ puts $p_Z \in V^2 + \sum_{t=3}^{|J|-1} U^t$, contradicting linear independence of $\{p_T : T \in \F\}$ and minimality of $|J|$.
+(3) Write $V = L \oplus U$ with $U = \operatorname{span}\{p_{A_1},\dots,p_{A_s}\}$. Since $L \subseteq \St(V^2)$, induction on $t \ge 2$ gives $V^t = V^2 + \sum_{r=3}^t U^r$. Since $p_Z \in V^t$ for some $t$ while $p_Z \notin V^2$, linear independence of $\{p_T : T \in \F\}$ gives $Z = \bigcup_{i \in J} A_i$ for some $J$ with $|J| \ge 3$. If a minimum-size representation $Z = \bigcup_{i \in J} A_i$ ($|J| \ge 3$) of $Z \in \Hh$ had $A_i \cup A_j = B \in \A$, expanding $p_B \in L + U$ and multiplying by $\prod_{r \in J \setminus \{i,j\}} p_{A_r}$ puts $p_Z \in V^2 + \sum_{t=3}^{|J|-1} U^t$, contradicting linear independence of $\{p_T : T \in \F\}$ and minimality of $|J|$.
 
 (2) Clearly $s = 0 \iff V^3 \subseteq V^2 \iff \D = \F \iff L_{\mathrm{int}} = 0$. If $s \le 2$, idempotence of $p_{A_i}$ forces $U^3 = U^2 \subseteq V^2$, so $V^3 = V^2$ and $s = 0$. Hence $L_{\mathrm{int}} \in \{1,2\} \implies s \le 2 \implies s = 0 \implies L_{\mathrm{int}} = 0$.
 
-(4) Expanding $\delta_S = \sum_{T \in \F} \mu_\F(S,T) p_T$ shows $\delta_S \in W \iff S \notin \Sh(\Hh) \iff \{S\}$ is a singleton block of $H$. If $v_j \in \{2,3\}$, choosing a basis $\{\one_{C_j}, f_1, \dots, f_{v_j-1}\}$ of $V_j$ consisting of idempotents makes $V_j^2$ stable under multiplication by $f_1 \notin \Q\one_{C_j}$, contradicting trivial stabilizer on $C_j$. Thus every nonsingleton block has $v_j \ge 4$, $r_j \ge 2v_j - 1 \ge 7$, $r_j - v_j \ge 3$, and $|C_j| \ge r_j + 1 \ge 8$. Summing $3 \le r_j - v_j$ and $r_j \le 2(r_j - v_j) + 1$ over the $b$ nonsingleton blocks yields the linear bounds.
+(4) Expanding $\delta_S = \sum_{T \in \F} \mu_\F(S,T) p_T$ shows $\delta_S \in W \iff S \notin \Sh(\Hh) \iff \{S\}$ is a singleton block of $H$. Let $C_j$ be a nonsingleton block. Source monomials separate the points of $\F$, because each member of $\F$ is the union of the sources it contains; hence some restriction $p_A|_{C_j}$ with $A \in \A$ is nonconstant, and $v_j \ge 2$. The space $V_j$ is spanned by the idempotents $p_A|_{C_j}$ ($A \in \A$), among them $\one_{C_j} = p_\varnothing|_{C_j}$. If $v_j \in \{2,3\}$, we may therefore choose a basis $\{\one_{C_j}, f_1, \dots, f_{v_j-1}\}$ of $V_j$ consisting of such restrictions, with $f_1$ nonconstant. Then $V_j^2$ is spanned by $\one_{C_j}$, the $f_i$ and their products, so it is stable under multiplication by $f_1 \notin \Q\one_{C_j}$, contradicting trivial stabilizer on $C_j$. Thus every nonsingleton block has $v_j \ge 4$, and by (1) $r_j \ge 2v_j - 1 \ge 7$ and $r_j - v_j \ge 3$. Finally $r_j < |C_j|$, since $W_j = \Q^{C_j}$ would be stabilized by all of $\Q^{C_j}$; hence $|C_j| \ge r_j + 1 \ge 8$. Summing $3 \le r_j - v_j$ and $r_j \le 2(r_j - v_j) + 1$ over the $b$ nonsingleton blocks yields the linear bounds.
 
-(5) Suppose $s=3$. By (2) and (3), $\Hh=\{Z\}$ with $Z=A_1\cup A_2\cup A_3$. Thus $W$ has codimension one in $\Q^\F$. Each nonsingleton block has $r_j<|C_j|$, so there is exactly one, $C_0=\Sh(\{Z\})$, and $r_0=|C_0|-1$. On $C_0$, elements of $L$ are constant, so the restrictions of $p_{A_1},p_{A_2},p_{A_3}$ and $1$ span $V_0$. Source monomials separate points of $\F$ because each member is the union of the sources it contains. Thus the three bits $x_i=p_{A_i}|_{C_0}$ distinguish the elements of $C_0$. Together with (4) this gives $v_0=4$ and $8\le |C_0|\le 2^3$. Hence $C_0$ realizes the full three-cube and $L_{\mathrm{int}}=7-4=3$. Conversely, $L_{\mathrm{int}}=3$ forces $s=3$ by (1) and (2).
+(5) Suppose $s=3$. By (2) and (3), $\Hh=\{Z\}$ with $Z=A_1\cup A_2\cup A_3$. Thus $W$ has codimension one in $\Q^\F$. Each nonsingleton block has $r_j<|C_j|$, so there is exactly one, $C_0=\Sh(\{Z\})$, and $r_0=|C_0|-1$. On $C_0$, elements of $L$ are constant, so the restrictions of $p_{A_1},p_{A_2},p_{A_3}$ and $1$ span $V_0$. As noted in (4), source monomials separate points of $\F$. Thus the three bits $x_i=p_{A_i}|_{C_0}$ distinguish the elements of $C_0$. Together with (4) this gives $v_0=4$ and $8\le |C_0|\le 2^3$. Hence $C_0$ realizes the full three-cube and $L_{\mathrm{int}}=7-4=3$. Conversely, $L_{\mathrm{int}}=3$ forces $s=3$ by (1) and (2).
 
-Write $S_J$ for the point of $C_0$ with bits $\one_J$. The functional $\ell_Z(f)=\sum_{S\subseteq Z,\,S\in\F}\mu_\F(S,Z)f(S)$ annihilates $W$ and has $\ell_Z(p_Z)=1$. On the three-cube, $W_0$ consists of the polynomials of degree at most two, and $p_Z=x_1x_2x_3$. The third mixed difference is the unique functional with these values, so $\mu_\F(S_J,Z)=(-1)^{3-|J|}$.
+Write $S_J$ for the point of $C_0$ with bits $\one_J$. The functional $\ell_Z(f)=\sum_{S\subseteq Z,\,S\in\F}\mu_\F(S,Z)f(S)$ annihilates $W$, has $\ell_Z(p_Z)=1$, and is supported on $\Sh(\{Z\})=C_0$. On the three-cube, $W_0$ consists of the polynomials of degree at most two, and $p_Z=x_1x_2x_3$. The third mixed difference is the unique functional with these values, so $\mu_\F(S_J,Z)=(-1)^{3-|J|}$.
 
 Every source indicator $p_R|_{C_0}$ is a Boolean-valued affine function. Each nonzero coefficient is $1$ or $-1$, and the range width is the sum of their absolute values, which is at most one. Thus a nonconstant restriction is $x_i$ or $1-x_i$. Every $S\in C_0$ lies below $Z$ by the definition of the shadow, and $Z$ has all three bits equal to one. If $R\subseteq S$ anywhere on the block, then $R\subseteq Z$, which excludes $1-x_i$. Group sources according to the five remaining restrictions $1,0,x_1,x_2,x_3$, respectively. Products omitting the $x_i$ class are independent of bit $i$ on the block and cannot be $p_Z$. This gives $\langle\A\setminus\A_i\rangle_\cup\subseteq\D$.
 \end{proof}
@@ -310,7 +312,7 @@ Every point active in $I$ therefore has $L_z = 1$ and belongs to some atom $B_i$
 Each atom $B_i$ has a private point outside $\bigcup_{r \neq i} B_r$, forcing $\lambda_i = 1$ and disjointness of $B_1, \dots, B_k$. Since $p_i = b_i = 1/2$, every upper trace on $B_i$ is empty or full, and all $2^k$ whole-block masks occur in $J$. Together with $I$ and the twins of $x$, $\F$ is the Boolean algebra of unions of the blocks of a partition.
 \end{proof}
 
-\section{A Finite Stationary-Law Test for UG Counterexamples}
+\section{A Finite Stationary-Law Test for UG Counterexamples}\label{sec:stationary}
 
 Call a probability distribution $P$ on $2^E$ \emph{stationary} if $\max H(A \cup B) = H(P)$ over all couplings $(A, B)$ with both marginals equal to $P$ (equivalently, $\operatorname{supp}(P)$ is union-closed and $P(S) \le P(T)$ whenever $S \subseteq T$ in $\operatorname{supp}(P)$). For two laws $P, Q$ on $2^E$, write $M(P, Q) = \max H(A \cup B)$ over couplings with $A \sim P$, $B \sim Q$ (in natural logarithms).
 
@@ -332,7 +334,7 @@ For two laws $P, Q$, any pair of words in $A_n(P) \times A_n(Q)$ has joint type 
 
 If necessary, approximate the weights by rationals preserving both strict inequalities, and let $L$ and $p$ denote the resulting averages (with $p$ still maximized over coordinates). Represent the rational weights by a uniform list $P_1,\dots,P_b$. Using one disjoint $n$-copy block for each permutation $\pi \in S_b$, form the $b$ boxes $Q_i = \prod_{\pi \in S_b} A_n(P_{\pi(i)})$ of equal size $B = \exp(n b! L + o(n))$.
 Every off-diagonal pair of boxes averages $M(P_i, P_j)$ uniformly over distinct indices, strictly below $L$ since $M(P_i, P_i) = H(P_i)$. Choosing $\varepsilon$ small enough makes every mixed box image have size $O(B e^{-c' n})$.
-Each intersection $Q_i\cap Q_j$ for $i\ne j$ lies in the mixed union image, since any common row is its own union. Taking $\A_n=\{\varnothing\}\cup\bigcup_i Q_i$ therefore gives $m_n=(b+o(1))B$ and $d_n-m_n=O(Be^{-c''n})$. In each block, type concentration and permutation symmetry give the limiting marginal $P_{\pi(i)}$ for a uniform row of $Q_i$. Averaging over boxes and discarding their $o(B)$ overlaps yields $a_n/m_n\to p<1/2$, which violates UG for large $n$.
+Each intersection $Q_i\cap Q_j$ for $i\ne j$ lies in the mixed union image, since any common row is its own union. Taking $\A_n=\{\varnothing\}\cup\bigcup_i Q_i$ therefore gives $m_n=(b+o(1))B$ and $d_n-m_n=O(Be^{-c''n})$, which is $O(m_n^{1-\eta})$ with $\eta=c''/(2\,b!\,L)$ because $\log B=n\,b!\,L+o(n)$ and $L>\E[M(P,Q)]\ge0$. In each block, a uniform row of $Q_i$ has limiting marginal $P_{\pi(i)}$, with control from above and below. By permutation symmetry, the probability that a fixed row of a uniform word of $A_n(P)$ contains a point $x$ is the average of $s(\{S : x \in S\})$ over the types $s$ of the words. For every $\varepsilon'\in(0,\varepsilon]$, the discarding estimate above with $\varepsilon'$ in place of $\varepsilon$ shows that all but an exponentially small fraction of $A_n(P)$ has $\|s-P\|_1\le\varepsilon'$, so this average lies within $\varepsilon'+o(1)$ of $\Prb_{A\sim P}(x\in A)$. Averaging over boxes and discarding their $o(B)$ overlaps yields $a_n/m_n\to p<1/2$, which violates UG for large $n$.
 
 (2) Write $M_0=\E[M(P,Q)]$. Part~(1) gives $M_0\ge L$ whenever $p<1/2$. Keep the original law list with probability $\theta$ and otherwise use a deterministic law. If $p<1/2$, add the full set. The cap becomes $1-\theta(1-p)$, and the inequality for the mixture reads $\theta^2 M_0\ge\theta L$. Letting $\theta$ decrease to $1/[2(1-p)]$ gives~\eqref{eq:stationary-ineq}. If $p\ge1/2$, add the empty set. The cap is now $\theta p$, and the inequality is $\theta^2 M_0+2\theta(1-\theta)L\ge\theta L$. Letting $\theta$ increase to $1/(2p)$ gives the same bound.
 \end{proof}
@@ -347,7 +349,7 @@ For every integer $t \ge 4$, there exist disjoint, empty-free, uniform antichain
 \[
  |\F_t \vee \mathcal{G}_t| = t\bigl((t-1)^3 + 1\bigr).
 \]
-In particular, at $t = 7$ ($n = 70$) two shores of $5{,}040$ sets produce only $1{,}519$ distinct mixed unions, and taking Cartesian powers defeats every subexponential-in-$n$ lower bound on $|\F \vee \mathcal{G}| / |\F|$ (and equivalently on $|B - A|^2 / (|A|\,|B|)$ for families with identical coordinate frequencies).
+In particular, at $t = 7$ ($n = 70$) two shores of $5{,}040$ sets produce only $1{,}519$ distinct mixed unions, and taking Cartesian powers defeats every subexponential-in-$n$ lower bound on $|\F \vee \mathcal{G}| / |\F|$ (and equivalently, passing to the complements of the members of $\mathcal{G}_t$, on $|\B - \A|^2 / (|\A|\,|\B|)$ for families $\A, \B$ with identical coordinate frequencies, where $\B - \A = \{B \setminus A : A \in \A,\ B \in \B\}$).
 \end{theorem}
 
 \begin{proof}
@@ -358,7 +360,7 @@ Let $P, Q$ be disjoint sets of size $t - 2$, $W = P \cup Q$, and define $t$-set 
 \]
 Call $\varnothing$ exceptional and the other $t - 1$ sets regular; every regular cross pair has union $W$, and each element of $P$ (resp.\ $Q$) occurs once in $F$ and $t-1$ times in $G$ (resp.\ reversed).
 On $t$ labelled disjoint copies of $W$, let $\F_t$ (resp.\ $\mathcal{G}_t$) consist of all $t!$ tuples using each member of $F$ (resp.\ $G$) exactly once. Each coordinate has combined frequency $(1 + t - 1)(t-1)! = t!$.
-In a mixed union with exceptional positions $i$ (left) and $j$ (right): if $i = j$, the output is $\varnothing$ at $i$ and $W$ elsewhere ($t$ outputs); if $i \neq j$, the output is a regular $G$-row at $i$, a regular $F$-row at $j$, and $W$ elsewhere ($t(t-1)(t-1)^2$ outputs, each uniquely recovering $i, j$ and both regular rows because $|P|,|Q| \ge 2$).
+In a mixed union with exceptional positions $i$ (left) and $j$ (right): if $i = j$, the output is $\varnothing$ at $i$ and $W$ elsewhere ($t$ outputs); if $i \neq j$, the output is a regular $G$-row at $i$, a regular $F$-row at $j$, and $W$ elsewhere ($t(t-1)(t-1)^2$ outputs, each uniquely recovering $i, j$ and both regular rows because $|P|,|Q| \ge 2$). For the reformulation, let $V$ be the union of the $t$ copies of $W$ and $\B = \{V \setminus G : G \in \mathcal{G}_t\}$; since $(V \setminus G) \setminus F = V \setminus (F \cup G)$, we have $|\B - \F_t| = |\F_t \vee \mathcal{G}_t|$, while $|\B| = |\F_t|$ and $f_z(\B) = |\mathcal{G}_t| - f_z(\mathcal{G}_t) = f_z(\F_t)$ by exact balance. Cartesian powers preserve disjointness, uniformity and exact balance, and multiply $|\F|$ and $|\F \vee \mathcal{G}|$ coordinatewise.
 \end{proof}
 
 \begin{theorem}[Polynomial lower bound on fixed donors for UG]\label{thm:donor-barrier}
