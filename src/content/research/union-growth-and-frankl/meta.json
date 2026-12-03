@@ -45,11 +45,13 @@
       "UnionGrowth/External/DW/Overlapping.lean",
       "UnionGrowth/External/DW/Pairing.lean",
       "UnionGrowth/External/DW/Semidistrim.lean",
+      "UnionGrowth/External/DW/Thm91Full.lean",
       "UnionGrowth/External/DefantWilliams.lean",
       "UnionGrowth/External/Ellis.lean",
       "UnionGrowth/External/EllisCount.lean",
       "UnionGrowth/External/EllisProof.lean",
       "UnionGrowth/External/EllisReal.lean",
+      "UnionGrowth/External/EllisRoot.lean",
       "UnionGrowth/External/EllisStability.lean",
       "UnionGrowth/External/Entropy.lean",
       "UnionGrowth/External/Frankl12Claims/All.lean",
@@ -527,6 +529,7 @@
       "UnionGrowth/External/LinearKneser.lean",
       "UnionGrowth/External/LinearKneserBaseChange.lean",
       "UnionGrowth/External/LinearKneserBasic.lean",
+      "UnionGrowth/External/LinearKneserGeneral.lean",
       "UnionGrowth/External/LinearKneserInfinite.lean",
       "UnionGrowth/External/LinearKneserProof.lean",
       "UnionGrowth/External/LopsidedLLL.lean",
@@ -539,10 +542,15 @@
       "UnionGrowth/Paper01_CoordinatePinning.lean",
       "UnionGrowth/Paper01_FinitePinning.lean",
       "UnionGrowth/Paper01_Mixtures.lean",
+      "UnionGrowth/Paper01_SignedKernelMeasure.lean",
+      "UnionGrowth/Paper01_SignedKernelMeasureFinite.lean",
       "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean",
       "UnionGrowth/Paper02_Frankl12.lean",
+      "UnionGrowth/Paper03_LexFourFunctions.lean",
       "UnionGrowth/Paper03_UnionGrowthStructure.lean",
+      "UnionGrowth/Paper04_BoolSumTwoLaws.lean",
       "UnionGrowth/Paper04_EntropyDoublingRootsGraphsLattices.lean",
+      "UnionGrowth/Paper04_UDEntropy.lean",
       "UnionGrowth/Paper05_ReimerStability.lean",
       "UnionGrowth/Paper06_VCDimension.lean",
       "UnionGrowth/Paper07_MarkedSections.lean",
@@ -620,5 +628,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "5a0ea9a5480fa8c5b18dd9c1361c48d371e1ff99"
+  "built_from": "fb7859b43e78841c2effd1ffde82429f6fe3385e"
 }
