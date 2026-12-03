@@ -60,6 +60,9 @@ Theorem~\ref{thm:mixtures} uses a prescribed random label in place of the expose
 \paragraph{Numerical verification.}
 The scalar sign tests in Theorems~\ref{thm:signed-kernel} and~\ref{thm:finite-pinning} use rational interval arithmetic. For a positive rational argument, reduction by powers of two leaves $1\le y\le2$. Put $z=(y-1)/(y+1)$. After $n$ terms, $2\sum_{j=0}^{n-1}z^{2j+1}/(2j+1)$ bounds $\ln y$ from below, and adding $2z^{2n+1}/[(2n+1)(1-z^2)]$ gives an upper bound. The same bounds at $y=2$ enclose $\ln2$. Decimal endpoints in the estimates below denote exact rationals.
 
+\paragraph{Formal verification.}
+The numbered results of this paper have been formalized and machine-checked in Lean~4 with Mathlib in the accompanying formalization. The relevant modules are \texttt{UnionGrowth/\allowbreak Paper01\_\allowbreak *.lean} and \texttt{UnionGrowth/\allowbreak Pinning/*.lean}. Two clauses differ from the printed statements. The last sentence of Remark~\ref{rem:labelled-lift}, which quotes the protocols of Jiang and of Costa--Sadhu, is not formalized; Theorem~\ref{thm:finite-pinning} for those two pairs is instead derived from the $(c_*,w_*)$ case, as at the end of its proof. Theorem~\ref{thm:mixtures} is formalized for a label $U$ with finitely many values. All numerical inputs, including the sign test for~\eqref{eq:S-bound}, the envelope inequalities and the constants $2.65\times10^{-6}$, $9.10\times10^{-6}$ and $0.38289086574$, are checked by the Lean kernel with its own interval decompositions; Sawin's bound $I\ge\phi Me$ used below is derived there from Boppana's inequality~\cite{Boppana2023}.
+
 \section{The Exact Signed Entropy Kernel}
 
 Let $h(x) = -x\ln x - (1-x)\ln(1-x)$ for $x \in [0,1]$, and define the diagonal binary-entropy loss
@@ -103,7 +106,7 @@ Since $J(x,y)/(xy)=h(x)/x+h(y)/y-h(xy)/(xy)$ and $\sum_{n\ge1}1/[n(n+1)]=1$, sub
 \end{proof}
 
 \begin{theorem}[Exact signed entropy kernel]\label{thm:signed-kernel}
-For every probability law $P$ on $[0,1]$ and every conditionally i.i.d.\ pair law $\rho$ on $[0,1]^2$ with both marginals equal to $P$,
+For every probability law $P$ on $[0,1]$ and every conditionally i.i.d.\ pair law $\rho$ on $[0,1]^2$ with both marginals equal to $P$, that is, $\rho=\int\nu_v\otimes\nu_v\,d\mu(v)$ for a probability measure $\mu$ and a measurable family of probability laws $\nu_v$ on $[0,1]$ with $\int\nu_v\,d\mu(v)=P$,
 \begin{equation}\label{eq:signed-kernel}
  w_* \iint h(xy)\,dP(x)\,dP(y) + (1-w_*) \iint h(r(x,y))\,d\rho(x,y)
  \;\ge\; \frac{\int x\,dP(x)}{m_*} \int h(x)\,dP(x).
@@ -193,9 +196,9 @@ Let $(c,w)$ be the exact signed-kernel pair $(c_*, w_*)$ (or either the Jiang or
 
 \begin{proof}[Proof of Corollary~\ref{cor:narrow-band} from Theorem~\ref{thm:finite-pinning}]
 Let $X$ be uniform on $\A$, so $H(X) = \ln m$ and $\mathcal{H}_{w_*}(X) \le \ln d$.
-For $p < 0.38287525$, the unpinned inequality~\eqref{eq:signed-kernel} already gives $\ln d \ge \frac{1-p}{1-c_*} \ln m > (1 + 1.6 \times 10^{-5}) \ln m$.
+For $p < 0.38287525$, the unpinned inequality, namely~\eqref{eq:labelled-kernel} with a constant label, already gives $\ln d \ge \frac{1-p}{1-c_*} \ln m > (1 + 1.6 \times 10^{-5}) \ln m$.
 For $0.38287525 \le p \le c_*$, Theorem~\ref{thm:finite-pinning}(2) yields $\ln d \ge (1 + 9.10\times 10^{-6})\ln m$, proving (1).
-For a nontrivial union-closed family, $d = m$ forces $p > 0.38287525$; if $p \le 0.38290026$, Theorem~\ref{thm:finite-pinning}(2) gives $1 \ge g(p) + 9.10 \times 10^{-6}$, i.e.\ $p \ge c_* + (1-c_*)\cdot 9.10\times 10^{-6} \ge 0.38289086574$, proving (2).
+For a nontrivial union-closed family with $m=1$ we have $p=1$. If $m\ge2$, then $d = m$ forces $p > 0.38287525$; if $p \le 0.38290026$, Theorem~\ref{thm:finite-pinning}(2) gives $1 \ge g(p) + 9.10 \times 10^{-6}$, i.e.\ $p \ge c_* + (1-c_*)\cdot 9.10\times 10^{-6} \ge 0.38289086574$, proving (2).
 For (3), take $c_*<p\le c_*+(1-c_*)\kappa/2$, inside the narrow band. Then $d/m\ge m^{\kappa/2}$, whereas a strict failure of union growth would require $d/m<1/m+(1-1/m)/(2p)\le 1+1/(2c_*)$. These bounds are incompatible for all sufficiently large $m$.
 \end{proof}
 
@@ -315,7 +318,7 @@ Since $F(1)\ge v\ge v_0$, $L/N=v+u\le v+3.23(v-v_0)$, and $1/r>4.23$, Bernoulli'
  G/L\ge \sigma\frac{h_0M_*}{Rv_0}
            \left(\theta^2v_0/M_*\right)^{1/r}\ge 2.65\times10^{-6}.
 \]
-For either named pair $(c',w')$, the auxiliary maximum includes independence and both output entropies are at most $2L$. Thus increasing the independent weight costs at most $2(w'-w_*)_+L$. Adding the change in baseline, the total loss per unit $L$ is at most
+For either named pair $(c',w')$ we have $c'\ge0.38288525$, so its band $c'-10^{-5}\le p\le23/60$ lies in the range treated above. The auxiliary maximum includes independence and both output entropies are at most $2L$. Thus increasing the independent weight costs at most $2(w'-w_*)_+L$. Adding the change in baseline, the total loss per unit $L$ is at most
 $2(w'-w_*)_++(1-p)|1/(1-c')-1/(1-c_*)|<5\times10^{-8}$.
 
 For part~(2), take $M_0=.61709$. Supplement the six envelopes in Step~1 with
@@ -350,7 +353,7 @@ Each independent union bit is absent with probability $(1-p_n)^2$, giving $H(Y_0
 While Theorem~\ref{thm:finite-pinning} applies unconditionally to arbitrary set families near $c_*$, the same posterior-resampling and shared-threshold coupling idea extends all the way up to $p < 1/2$ for families that become nearly coordinate-independent given a small label.
 
 \begin{theorem}[Mixtures below half frequency]\label{thm:mixtures}
-Fix $p < 1/2$. There exist constants $\delta_p, \epsilon_p > 0$ such that for every finite row law $X$ with $\max_i \Prb(i \in X) \le p$, entropy $L = H(X) > 0$, a separating coordinate set $S$, and any random label $U$ with conditional dependence $\tau = \sum_{i \in S} H(X_i \mid U) - H(X_S \mid U)$, setting $N = \max\{1,\lceil (H(X_S \mid U) + \tau)/\epsilon_p \rceil\}$ and $\tilde h(t) = h(\min(t,1/2))$, there exists a conditionally i.i.d.\ coupling of two copies of $X$ whose union $Y$ satisfies
+Fix $p < 1/2$. There exist constants $\delta_p, \epsilon_p > 0$ such that for every finite row law $X$ with $\max_i \Prb(i \in X) \le p$, entropy $L = H(X) > 0$, a separating coordinate set $S$ (one for which $X\cap S$ determines $X$ on the support of $X$), and any random label $U$ with conditional dependence $\tau = \sum_{i \in S} H(X_i \mid U) - H(X_S \mid U)$, setting $N = \max\{1,\lceil (H(X_S \mid U) + \tau)/\epsilon_p \rceil\}$ and $\tilde h(t) = h(\min(t,1/2))$, there exists a conditionally i.i.d.\ coupling of two copies of $X$ whose union $Y$ satisfies
 \[
  H(Y) \ge (1 + \delta_p)\bigl(L - I(X;U)\bigr) - N\,\tilde h\!\left(\sqrt{\frac{2\tau}{N}}\right).
 \]
@@ -375,6 +378,8 @@ Because both $\min$ and product are $1$-Lipschitz, replacing label rates $q_i(U)
 By the chain rule, $\sum_{i \in S} \E[D_{\mathrm{KL}}(\mathrm{Bern}(U_i)\|\mathrm{Bern}(q_i(U)))] = \tau$, so Pinsker's inequality and Cauchy--Schwarz bound the total expected probability shift across the at most $N$ coordinates of $S \setminus J$ by $\sqrt{2N\tau}$.
 Using $|h(x) - h(y)| \le \tilde h(|x-y|)$ and concavity of $\tilde h$, the total entropy loss is at most $N \tilde h(\sqrt{2\tau/N})$.
 Mix the two protocols with weights $\lambda,1-\lambda$ and put $\delta_p=\min(\lambda(\rho-1),\gamma)>0$. By concavity the two trace contributions together pay at least $(1+\delta_p)(H(X_J\mid U)+\sum_{i\in S\setminus J}e_i)$ before the entropy loss. The parenthesis is at least $H(X_S\mid U)=L-I(X;U)$. The separating trace determines each row, so the full union has at least the entropy of its projection.
+
+For the final assertion, $H(Y)\le\ln|\A^{\vee 2}|$ and $L=\ln m$. Since $H(X_S\mid U)\le L$, we have $N\le1+(L+\tau)/\epsilon_p=O(\ln m)$. Using $\tilde h(t)\le3\sqrt t$, the loss is at most $3N(2\tau/N)^{1/4}=3(2N^3\tau)^{1/4}$, which is $o(\ln m)$ when $\tau=o(\ln m)$.
 \end{proof}
 
 \section{Chains Uniquely Maximize Binary-Union Entropy}

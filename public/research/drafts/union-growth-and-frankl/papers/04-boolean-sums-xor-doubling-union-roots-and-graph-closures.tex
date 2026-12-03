@@ -66,7 +66,7 @@ In particular, for \emph{any} nonempty finite set family $\F \subseteq 2^V$ of s
 \begin{equation}\label{eq:UD-entropy}
  H(X \mid U, D) = \frac{1}{m^2}\sum_{U, D} q_{U,D}\log_2 q_{U,D} \le \frac{1}{2}\log_2 m,
 \end{equation}
-with equality for a union-closed family $\F$ if and only if $\F = \{C_0 \cup \bigcup_{j \in J} B_j : J \subseteq [k]\}$ for pairwise disjoint $C_0, B_1, \dots, B_k$.
+with equality if and only if $\F$ is a disjoint-block affine cube~\eqref{eq:affine-cube}; for a union-closed family $\F$ this holds if and only if $\F = \{C_0 \cup \bigcup_{j \in J} B_j : J \subseteq [k]\}$ for pairwise disjoint $C_0, B_1, \dots, B_k$.
 \end{theorem}
 
 \begin{proof}
@@ -98,7 +98,7 @@ In the deterministic case, equality in the first step of~\eqref{eq:chain-34} req
 Putting $c = f(0)$ and comparing $(\one_{A \cup B}, 0)$ with $(\one_A, \one_B)$ for any disjoint $A, B \subseteq [k]$ yields $f(A \cup B) + c = f(A) + f(B)$.
 Hence $f$ (if $c = 0$) or $1 - f$ (if $c = 1$) is a $\{0,1\}$-valued function additive on disjoint unions, so it is either identically $0$ or a single coordinate projection. This gives~\eqref{eq:affine-cube}; conversely,~\eqref{eq:affine-cube} attains equality by tensorizing~\eqref{eq:1d-34}.
 
-Finally, for $X, Y \sim \mathrm{Unif}(\F)$, the vector $X + Y$ encodes $(U, D)$ bijectively ($U$ is the support of $X+Y \ge 1$ and $D$ is the support of $X+Y = 1$), and $(X, X+Y)$ determines $Y$. Hence $H(X \mid U, D) = H(X, Y \mid X + Y) = 2\log_2 m - H(X + Y) \le \frac{1}{2}\log_2 m$, giving~\eqref{eq:UD-entropy}. If $\F$ is union-closed and attains equality, then for each block $B_j$ in~\eqref{eq:affine-cube} the union of its two complementary traces must equal one of them, forcing one trace to be $\varnothing$ and the other to be all of $B_j$.
+Finally, for $X, Y \sim \mathrm{Unif}(\F)$, the vector $X + Y$ encodes $(U, D)$ bijectively ($U$ is the support of $X+Y \ge 1$ and $D$ is the support of $X+Y = 1$), and $(X, X+Y)$ determines $Y$. Hence $H(X \mid U, D) = H(X, Y \mid X + Y) = 2\log_2 m - H(X + Y) \le \frac{1}{2}\log_2 m$, giving~\eqref{eq:UD-entropy}. Since $H(X)=\log_2 m$, equality holds exactly when equality holds in~\eqref{eq:34-bound}, that is, by the first part, exactly when $\F$ is a disjoint-block affine cube. If $\F$ is union-closed and attains equality, then for each block $B_j$ in~\eqref{eq:affine-cube} the union of its two complementary traces must equal one of them, forcing one trace to be $\varnothing$ and the other to be all of $B_j$.
 \end{proof}
 
 \section{An abundance criterion from symmetric-difference doubling}
@@ -206,7 +206,7 @@ For $d=3$, $x=1/12$ gives the stated bound on the fraction containing $e$. For $
 For $d=1,2$, the star-union family is a Cartesian product over components, so the frequency of an edge is its frequency in its own component. On $K_2$ this fraction is $1/2$. On $C_k$, label the edges cyclically by $\Z/k\Z$. The vertex stars are the translates of $\{0,1\}$, so the Aaronson--Ellis--Leader bound~\cite{AEL2021} gives average union size at least $k/2$. Rotation gives every edge the same frequency fraction, hence at least $1/2$. In every degree deleting the empty union preserves each edge count and reduces the denominator.
 
 For (1), the connected regular graph of degree one is $K_2$, whose only minimum cut is its unique edge. On $C_n$, every pair of edges is a minimum cut, so $\U_{\min}(C_n)=\{\varnothing\}\cup\{X\subseteq E:|X|\ge2\}$ and the edge frequency fraction is $(2^{n-1}-1)/(2^n-n)>1/2$.
-In a nonregular edge-transitive graph each edge has the same unordered pair of endpoint degrees $\{r,s\}$, with $r<s$. The two degree classes form a bipartition and the automorphism group is transitive on each class. By Tian--Meng--Chen~\cite[Corollary~1.6]{TianMengChen2014}, every minimum cut isolates a vertex. The minimum cuts are therefore the stars of the degree-$r$ vertices, which partition $E$ and give frequency fraction $1/2$.
+In a nonregular edge-transitive graph each edge has the same unordered pair of endpoint degrees $\{r,s\}$, with $r<s$. The two degree classes form a bipartition and the automorphism group is transitive on each class, so $G$ is half-transitive in the sense of~\cite{TianMengChen2014}. By Tian--Meng--Chen~\cite[Corollary~1.6]{TianMengChen2014}, the only connected half-transitive simple graphs that are not super-$\lambda$ are the cycles; since $G$ is not regular, it is not a cycle, so every minimum cut isolates a vertex. The minimum cuts are therefore the stars of the degree-$r$ vertices, which partition $E$ and give frequency fraction $1/2$.
 In the regular case $d\ge3$, $G$ is not a cycle, so by Li and Li~\cite[Theorem~1]{LiLi1999} (their ``edge-symmetric'' means edge-transitive) it is super-$\lambda$: every minimum cut has size $\lambda(G)=d$ and isolates a vertex, so the minimum cuts are exactly the vertex stars. Thus $\U_{\min}(G)=\F_\star(G)$ and part~(2) applies. Deleting $\varnothing$ increases the fraction in each case.
 \end{proof}
 
@@ -233,13 +233,13 @@ Each summand is nonnegative, since $I(S)+r\subseteq S$ for fixed $r\in R$. At eq
 Let $L$ be a finite semidistrim lattice~\cite{DefantWilliams2023} with directed Galois graph $D$ and underlying simple graph $H$ on the join-irreducibles $J(L)$.
 Let $C \neq \varnothing$ be a union of connected components of $H$, put $E = J(L) \setminus C$, and suppose $|\mathord{\uparrow}_L c| = |L|/2$ for every $c \in C$.
 Then the upper interval $L_C = [\bigvee E, 1]$ is Boolean of rank $|C|$ and $D[C]$ is edgeless.
-In particular, if $\F \subseteq 2^U$ is a finite bottomed active all-low union-closed family ($2f_x(\F) \le |\F|$ for all $x \in U$) whose complement lattice $L = \{U \setminus A : A \in \F\}$ is semidistrim, then any such $C$ splits off as a literal partition-block Boolean Cartesian factor $\F = \{A_0 \cup \bigcup_{c \in S} B_c : A_0 \in \F_0,\, S \subseteq C\}$.
+In particular, if $\F \subseteq 2^U$ is a finite bottomed active all-low union-closed family ($2f_x(\F) \le |\F|$ for all $x \in U$) whose complement lattice $L = \{U \setminus A : A \in \F\}$ is semidistrim, then any such $C$ splits off as a literal partition-block Boolean Cartesian factor $\F = \{A_0 \cup \bigcup_{c \in S} B_c : A_0 \in \F_0,\, S \subseteq C\}$, where the blocks $B_c$ ($c \in C$) are nonempty, pairwise disjoint, and disjoint from every member of $\F_0$.
 \end{theorem}
 
 \begin{proof}
 Put $u_E = \bigvee E$ (with $\bigvee \varnothing = 0$). Because $C$ is isolated from $E$ in $H$, no Galois edge goes from $e \in E$ to $c \in C$, which by definition of the Galois graph~\cite{DefantWilliams2023} means $e \le \kappa(c)$ for all $e \in E, c \in C$, hence $u_E \le \kappa(c)$. Meanwhile $e \le u_E$ and $e \not\le \kappa(e)$, so $\{j \in J(L) : u_E \le \kappa(j)\} = C$.
 By Defant--Williams's interval inheritance~\cite[Theorem~7.8, Corollaries~7.9--7.10]{DefantWilliams2023}, $L_C = [u_E, 1]$ is semidistrim with Galois graph $D[C]$.
-In the independent-set parametrization of a semidistrim lattice, $I$ represents $y(I)=\bigwedge_{j\in I}\kappa(j)$~\cite[Theorems~6.4 and~9.1]{DefantWilliams2023}. Thus $c\le y(I)$ precisely when $I$ avoids $c$ and its out-neighbors. Writing $i(G')$ for the number of independent sets of a graph $G'$, it follows that
+In the independent-set parametrization of a semidistrim lattice, $I$ represents $y(I)=\bigwedge_{j\in I}\kappa(j)$~\cite[Theorems~5.6, 6.4 and~9.1]{DefantWilliams2023}. Thus $c\le y(I)$ precisely when $I$ avoids $c$ and its out-neighbors. Writing $i(G')$ for the number of independent sets of a graph $G'$, it follows that
 \[
  |L|=i(H[C])i(H[E]),\qquad
  |\mathord\uparrow_L c|=i(H[C]\setminus\Gamma_D^+[c])i(H[E]).
@@ -273,6 +273,9 @@ In a component of minimum degree two containing a degree-three vertex there are 
 Finally $|\mathord\uparrow_L j|=i(H-\Gamma_D^+[j])$ by the parametrization above. A coordinate in $j$ minus its unique lower cover has base $j$, so it occurs in exactly $|L|-|\mathord\uparrow_L j|$ complementary rows. If no coordinate has a strict majority, the graph classification therefore gives equality at every vertex. Apply Theorem~\ref{thm:semidistrim} with $C=J(L)$ to obtain the partition into Boolean blocks. Conversely, each block occurs in exactly half the unions of the blocks.
 \end{proof}
 
+\paragraph{Formal verification.}
+The numbered results of this paper (Theorems~\ref{thm:boolean-sum}--\ref{thm:subcubic}, Lemma~\ref{lem:span-sat} and Corollary~\ref{thm:ael-eq}), together with inequality~\eqref{eq:34-bound} for independent vectors with arbitrary laws, have been formalized and machine-checked in Lean~4 with Mathlib, in the module \texttt{UnionGrowth/\allowbreak Paper04\_\allowbreak EntropyDoublingRootsGraphsLattices.lean} and three companion modules of the accompanying formalization. The cited results used in the proofs are proved there as well rather than assumed: Karpas's Theorems~1.2 and~1.4 (with the hypothesis $\F\ne\{\varnothing\}$), Green and Tao's Proposition~6.1, the lopsided local lemma, the Aaronson--Ellis--Leader theorem, the super-$\lambda$ theorems of Li--Li and of Tian--Meng--Chen, and the Defant--Williams results quoted in Section~5, with their definitions transcribed from~\cite{DefantWilliams2023}.
+
 % Companion notes in ../frankl: subcubic stopping families (Theorems 713, 719,
 % 721, 740), compositional-semilattice-theory.tex, Lorentzian lifts (615, 619,
 % 621), and Hasse-graph Markov chains (358, 503).
@@ -299,7 +302,7 @@ T.~Crmarić, V.~Kovač, and S.~Shiraki,
 \bibitem{DefantWilliams2023}
 C.~Defant and N.~Williams,
 \emph{Semidistrim lattices},
-Forum Math.\ Sigma \textbf{11} (2023), e50.
+Forum Math.\ Sigma \textbf{11} (2023), e50; arXiv:2111.08122 (theorem numbers as in the arXiv version).
 
 \bibitem{ErdosSpencer1991}
 P.~Erdős and J.~Spencer,

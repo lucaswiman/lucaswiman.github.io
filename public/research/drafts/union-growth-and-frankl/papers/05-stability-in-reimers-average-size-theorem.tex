@@ -61,11 +61,13 @@ Counting incident edges at the members of $\F$ gives $v-u=\sum_{S\in\F}(2|S|-n)$
 \begin{proof}[Proof of Theorem~\ref{thm:stability}]
 If $e$ counts internal cube edges, then $\sum_S|S|=e+v$. The edge boundary exceeds $m\log_2(2^n/m)$ by
 \[
- m\log_2m-2e=2v-2m\varepsilon=O(m\varepsilon).
+ m\log_2m-2e=2v-2m\varepsilon\le4m\varepsilon,
 \]
-By Ellis's stability theorem~\cite{ellis}, some subcube $B$ satisfies $|\F\triangle B|=O(m\varepsilon/\log_2(1/\varepsilon))$. At zero excess the equality case of the edge-isoperimetric inequality gives $\F=B$.
+since $\theta\le1/3$ and Lemma~\ref{lem:edges} give $v\le3m\varepsilon$. Ellis's stability theorem~\cite{ellis}, in the form stated in its abstract, provides an absolute $c>0$ such that a nonempty $A\subseteq2^{[n]}$ with $|\partial A|\le|A|(\log_2(2^n/|A|)+\eta)$ for some $0<\eta<c$ differs from some subcube $B$ in at most $(2\eta/\log_2(1/\eta))|A|$ members. Apply it with $\eta=4\varepsilon$, assuming $4\varepsilon<c$ and $\varepsilon<1/16$. Then $\log_2(1/(4\varepsilon))\ge\frac12\log_2(1/\varepsilon)$, so $|\F\triangle B|\le16m\varepsilon/\log_2(1/\varepsilon)\le4m\varepsilon$, and $C=16$ suffices.
 
-If $B$ fixed a coordinate to one, deleting it from each member of $\F\cap B$ would yield distinct sets outside $B$. At most $|\F\setminus B|$ of them could belong to $\F$. Thus $v\ge m-2|\F\setminus B|$, contrary to Lemma~\ref{lem:edges} for small $\varepsilon$. Hence $B=2^W$ and $W\ne\varnothing$ since $m\ge2$ and the relative distance is less than $1/2$.
+If $B$ fixed a coordinate to one, deleting it from each member of $\F\cap B$ would yield distinct sets outside $B$. At most $|\F\setminus B|$ of them could belong to $\F$. Thus $v\ge m-2|\F\setminus B|\ge m-8m\varepsilon$, contrary to $v\le3m\varepsilon$ for $\varepsilon<1/16$. Hence $B=2^W$ and $W\ne\varnothing$ since $m\ge2$ and the relative distance is less than $1/2$.
+
+The theorem of Ellis needs $\eta>0$, so zero excess is treated directly. At $\varepsilon=0$ Lemma~\ref{lem:edges} gives $v=0$: every set obtained by deleting one point from a member of $\F$ lies in $\F$. Hence $\F$ is a down-set. Being union-closed, it contains $W=\bigcup\F$, so $\F=2^W$, and $W\ne\varnothing$ since $m\ge2$.
 
 For sharpness, adjoin $[b]\cup\{z\}$ to $2^{[b]}$, where $z\notin[b]$. This closed family needs exactly one edit, since $m=2^b+1$ is not a power of two for $b\ge1$. Its mean size is $b/2+(1+b/2)/(2^b+1)$, so $\varepsilon\sim b/2^{b+1}$ and $m\varepsilon/\log_2(1/\varepsilon)$ stays bounded above and below by positive constants.
 \end{proof}
@@ -97,10 +99,13 @@ There is an absolute $\delta>0$ such that every finite union-closed family with 
 For small enough excess, Theorem~\ref{thm:stability} gives $|\F\triangle 2^W|<m/5$, so $|2^W|>4m/5$ and fewer than a quarter of its members are missing. Apply Theorem~\ref{thm:dense}. A singleton family on a nonempty active ground already has a point of frequency one.
 \end{proof}
 
+\paragraph{Formal verification.}
+Lemma~\ref{lem:edges}, Theorem~\ref{thm:stability} (the bound with $C=16$, the case $\varepsilon=0$ and the sharpness example), Theorem~\ref{thm:dense} and its corollary have been formalized and machine-checked in Lean~4 with Mathlib, in the module \texttt{UnionGrowth/Paper05\_ReimerStability.lean} of the accompanying formalization. The formal statements agree with the printed ones. The cited results are proved there too: Reimer's theorem, Harper's edge bound used in Theorem~\ref{thm:dense}, the edge-isoperimetric inequality, and Ellis's theorem in the form quoted above, for $0<\eta<c$. The formal proof of Ellis's theorem replaces his rough stability step by a linear stability bound proved by induction on the dimension, and then follows his bootstrap argument.
+
 \begin{thebibliography}{9}
 \bibitem{bbe} I.~Balla, B.~Bollob\'as and T.~Eccles, \emph{Union-closed families of sets}, J. Combin. Theory Ser.~A \textbf{120} (2013), 531--544.
 \bibitem{eccles} T.~Eccles, \emph{A stability result for the union-closed size problem}, Combin. Probab. Comput. \textbf{25} (2016), 399--418; \href{https://arxiv.org/abs/1311.2298}{arXiv:1311.2298}.
-\bibitem{ellis} D.~Ellis, \emph{Almost isoperimetric subsets of the discrete cube}, Combin. Probab. Comput. \textbf{20} (2011), 363--380.
+\bibitem{ellis} D.~Ellis, \emph{Almost isoperimetric subsets of the discrete cube}, Combin. Probab. Comput. \textbf{20} (2011), 363--380; \href{https://arxiv.org/abs/1310.8179}{arXiv:1310.8179}.
 \bibitem{harper} L.~H. Harper, \emph{Optimal assignments of numbers to vertices}, J. Soc. Indust. Appl. Math. \textbf{12} (1964), 131--135.
 \bibitem{reimer} D.~Reimer, \emph{An average set size theorem}, Combin. Probab. Comput. \textbf{12} (2003), 89--93.
 \end{thebibliography}

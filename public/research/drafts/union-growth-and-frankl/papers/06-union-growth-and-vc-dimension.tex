@@ -48,6 +48,9 @@ In particular, sufficiently large union-closed families with bounded $v_s$ have 
 \end{theorem}
 Part (2) also covers a family of $N$ nonempty sets with $a(d-1)<\binom N2$. Adjoining $\varnothing$ increases the left side by $a$ and the right side by $N\ge a$, preserving strict failure and the nonempty rows on which $v_s$ is measured. Part (1) measures frequencies on the entire family.
 
+\paragraph{Formal verification.}
+Theorems~\ref{main} and~\ref{mixed} (with the cardinality form and $C<310$) and Lemma~\ref{pin} are formalized and machine-checked in Lean~4 with Mathlib, in the module \texttt{UnionGrowth/\allowbreak Paper06\_VCDimension.lean} of the accompanying formalization; the limits inferior in Theorem~\ref{main} appear there in the equivalent form with an explicit error and size threshold. The inputs from~\cite{pinning}, the weighted Haussler bound and the finite minimax step are proved there too, and the interval estimates behind the constants of Lemma~\ref{pin} are checked by the Lean kernel.
+
 \section{An entropy inequality for mixed unions}
 \begin{theorem}\label{mixed}
 Let $X,Y$ be independent random sets on a common ordered ground. Let $v_X,v_Y$ be the VC dimensions of their supports, $p_i^X=\Prob(i\in X)$ and $e_i^X=H(X_i\mid X_{<i})$, and define $p_i^Y,e_i^Y$ likewise. Then

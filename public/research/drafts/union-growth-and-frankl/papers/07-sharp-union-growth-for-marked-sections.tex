@@ -57,6 +57,9 @@ Fix $p_*\in(0,1/2)$. Take $r$ distinct singleton marker traces. For each $s$-sub
 \]
 As $r\to\infty$ choose $s/r\to2p_*$. Then $p\to p_*$, $\ln r=o(t)$ and $u/t\to2p_*$. Thus $\ln d/\ln m\to2(1-p_*)$. Adjoining the empty set increases both counts by one.
 
+\paragraph{Formal verification.}
+Lemma~\ref{prices}, both parts of Theorem~\ref{main} and the sharpness construction have been formalized and machine-checked in Lean~4 with Mathlib, in the module \texttt{UnionGrowth/\allowbreak Paper07\_MarkedSections.lean} of the accompanying formalization. The conditional part takes Frankl's conjecture as an explicit hypothesis. The sharpness clause is formalized as the upper bound $\ln d/\ln m\le2(1-p_*)+\epsilon$ with $|p-p_*|<\epsilon$ for arbitrarily large families of this kind; the matching lower bound is Theorem~\ref{main} with $M\le3$.
+
 \section{Mixed unions of chains and cubes}
 For a uniform row of a family $A$ let $p_A(x)$ denote its probability of containing $x$. Assign a nonnegative weight $u_A(x)$ to each coordinate. For a packet cube assign $\ln2$ to one representative of each packet. For a chain $a_1\subsetneq\cdots\subsetneq a_h$ choose $x_j\in a_{j+1}\setminus a_j$ and assign it $\phi(h-j)/h$, where
 \[
@@ -71,6 +74,7 @@ For any two such families and any choices of representatives,
  \sum_x \big[u_A(x)(1-p_B(x))+u_B(x)(1-p_A(x))\big].
 \]
 \end{lemma}
+When $B$ is a packet cube, the proof below gives slightly more: the factor $1-p_A(x)$ at the representative $x$ of a packet $P$ may be replaced by the probability that a uniform row of $A$ does not contain $P$. At a leaf $\{a\}$ one then counts every packet not contained in $a$, and the induction step is unchanged.
 Averaging over independent section indices gives
 $\E R(B_I,B_J)=2\sum_x\E u_{B_I}(x)(1-\E p_{B_J}(x))\ge2(1-p)L$, proving~\eqref{mixed}.
 

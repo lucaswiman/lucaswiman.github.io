@@ -43,6 +43,8 @@ Let $q$ be the minimum active universe size over all counterexamples. Lo Faro~\c
 
 Theorem~\ref{thm:3cover} gives the second reduction for each $k\ge3$ and frequency threshold $1/k<\rho\le1/2$. The appendix treats the graph lattice in Knill's theorem.
 
+\paragraph{Formal verification.} Lemma~\ref{lem:min-basics}, Theorem~\ref{thm:4q3}, both directions of Theorem~\ref{thm:3cover}, and Proposition~\ref{prop:knill-gap} have been formalized and machine-checked in Lean~4 with Mathlib, and the formal statements agree with the printed ones (modules \texttt{Paper02\_CounterexampleSizeAndKnill.lean} and \texttt{Paper02\_Frankl12.lean} of the \texttt{UnionGrowth} library). The 54-member consequence is proved there with no hypothesis: the cited theorem of Vučković and Živković~\cite{VuckovicZivkovic2017}, that every counterexample has at least $13$ active elements, has been independently re-derived in Lean and is checked by the Lean kernel, without trusting compiled code. That proof does not replay the published computer search, and it replaces the hand-argued combination step of the published case analysis by further machine-checked finite claims.
+
 \section{Every Counterexample Has at Least \texorpdfstring{$4q+3$}{4q+3} Members}\label{sec:4q3}
 
 We may minimize size among \emph{bottomed} families, those containing $\varnothing$. In an empty-free counterexample, replace an inclusion-minimal member by $\varnothing$. No union of remaining members equals the removed member, so this preserves union closure and size and weakly decreases every frequency. A counterexample has at least two members, so a nonempty member remains.
