@@ -552,6 +552,12 @@
       "UnionGrowth/Paper03_RisingInjection.lean",
       "UnionGrowth/Paper03_RisingReimer.lean",
       "UnionGrowth/Paper03_RisingSharp.lean",
+      "UnionGrowth/Paper03_SpectralAlgebra.lean",
+      "UnionGrowth/Paper03_SpectralBlockBounds.lean",
+      "UnionGrowth/Paper03_SpectralClique.lean",
+      "UnionGrowth/Paper03_SpectralRigidity.lean",
+      "UnionGrowth/Paper03_SpectralRigidityAux.lean",
+      "UnionGrowth/Paper03_SpectralShadow.lean",
       "UnionGrowth/Paper03_StationarySequence.lean",
       "UnionGrowth/Paper03_StationarySequenceBox.lean",
       "UnionGrowth/Paper03_StationarySequenceTypes.lean",
@@ -637,5 +643,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "6d45cf2c64c3c726c214b8495986f32a3bd0fca6"
+  "built_from": "2baaad7c6c084a0e60dfdfe6b76095b0370141ff"
 }
