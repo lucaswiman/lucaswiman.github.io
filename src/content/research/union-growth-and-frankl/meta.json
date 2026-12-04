@@ -59,12 +59,6 @@
       "UnionGrowth/External/Frankl12Claims3/K1.lean",
       "UnionGrowth/External/Frankl12Claims3/K10.lean",
       "UnionGrowth/External/Frankl12Claims3/K11.lean",
-      "UnionGrowth/External/Frankl12Claims3/K12.lean",
-      "UnionGrowth/External/Frankl12Claims3/K13.lean",
-      "UnionGrowth/External/Frankl12Claims3/K14.lean",
-      "UnionGrowth/External/Frankl12Claims3/K15.lean",
-      "UnionGrowth/External/Frankl12Claims3/K16.lean",
-      "UnionGrowth/External/Frankl12Claims3/K17.lean",
       "UnionGrowth/External/Frankl12Claims3/K2.lean",
       "UnionGrowth/External/Frankl12Claims3/K3.lean",
       "UnionGrowth/External/Frankl12Claims3/K4.lean",
@@ -77,12 +71,7 @@
       "UnionGrowth/External/Frankl12Claims3/S1.lean",
       "UnionGrowth/External/Frankl12Claims3/S2.lean",
       "UnionGrowth/External/Frankl12Claims3/S3.lean",
-      "UnionGrowth/External/Frankl12Claims3/S4.lean",
-      "UnionGrowth/External/Frankl12Claims3/S5.lean",
-      "UnionGrowth/External/Frankl12Claims3/S6.lean",
-      "UnionGrowth/External/Frankl12Claims3/S7.lean",
-      "UnionGrowth/External/Frankl12Claims3/S8.lean",
-      "UnionGrowth/External/Frankl12Claims3/S9.lean",
+      "UnionGrowth/External/Frankl12CombCount.lean",
       "UnionGrowth/External/Frankl12Cubes.lean",
       "UnionGrowth/External/Frankl12FCClass.lean",
       "UnionGrowth/External/Frankl12FCClassDefs.lean",
@@ -251,5 +240,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "4ddd991f188285bfe0137d5c9f1cfa4238ba4b84"
+  "built_from": "ecf09e65069c9bcdaba9120ecd518d828f7814a5"
 }
