@@ -31,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-Let $\A$ be a family of $m\ge2$ distinct sets, and let $p$ be the largest fraction of its members containing any one element. If $p\le c_*$, where $c_*\approx0.38288526$, then $\A$ has at least $m^{1+9.10\times10^{-6}}$ distinct binary unions. Here $c_*$ is the sharp threshold for the single-coordinate two-protocol entropy bound. Conditioning on a random set of coordinates gives a further entropy gain near $c_*$ and implies that every nontrivial union-closed family has an element of frequency at least $0.38289086574\,m$.
+Let $\A$ be a family of $m\ge2$ distinct sets, and let $p$ be the largest fraction of its members containing any one element. If $p\le c_*$, where $c_*\approx0.38288526$, then $\A$ has at least $m^{1+9.10\times10^{-6}}$ distinct binary unions. Here $c_*$ is the sharp threshold for the single-coordinate two-protocol entropy bound. Conditioning on a random set of coordinates gives a further entropy gain near $c_*$ and implies that every nontrivial union-closed family has an element of frequency at least $0.38289086574\,m$. For union-closed families Sadhu and Ursin earlier obtained the larger constant $c_*+92\cdot10^{-6}$ by a related argument that uses the union-closedness of fibres; the argument here does not use closure.
 
 For each fixed $p<1/2$ we also obtain polynomial growth when the coordinates become nearly independent given a label carrying $o(\ln m)$ information. In the opposite direction, among union-closed families of a fixed size, chains uniquely maximize the entropy of the union of two independent uniform members.
 \end{abstract}
@@ -45,18 +45,20 @@ Let $\A$ be a finite family of $m \ge 2$ distinct subsets of a finite ground set
 and write $f_x = |\{A \in \A : x \in A\}|$, $a = \max_{x \in E} f_x$, and $p = a/m$.
 Frankl's union-closed sets conjecture (1979)~\cite{BruhnSchaudt2015} asserts that $p\ge 1/2$ whenever $\A$ is union-closed ($d=m$) and has a nonempty member. A one-member family with active ground has $p=1$.
 
-For a uniform row $X\in\A$, every coupling of two copies has union entropy at most $\ln d$. Thus an entropy bound larger than $\ln m$ forces new binary unions. Gilmer~\cite{Gilmer2022} used independent rows to obtain a positive universal frequency bound for closed families. The sharp independent-row threshold is $\psi=(3-\sqrt5)/2$~\cite{AHS2022,ChaseLovett2022,Sawin2022,Pebody2022,Boppana2023}. Mixing independence with a second coupling raises this threshold~\cite{Sawin2022,Yu2023,Cambie2022,Cambie2023,Liu2023}. Jiang~\cite{Jiang2026} and Costa and Sadhu~\cite{CostaSadhu2026} brought it close to the single-coordinate limit, attained by Bhattacharjee and Bhattacharya~\cite{Bhattacharjee2026},
+For a uniform row $X\in\A$, every coupling of two copies has union entropy at most $\ln d$. Thus an entropy bound larger than $\ln m$ forces new binary unions. Gilmer~\cite{Gilmer2022} used independent rows to obtain a positive universal frequency bound for closed families. The sharp independent-row threshold is $\psi=(3-\sqrt5)/2$~\cite{AHS2022,ChaseLovett2022,Sawin2022,Pebody2022}; Boppana~\cite{Boppana2023} gave a short proof of the scalar inequality behind it. Mixing independence with a second coupling raises this threshold~\cite{Sawin2022,Yu2023,Cambie2022,Cambie2023,Liu2023}. Jiang~\cite{Jiang2026} and Costa and Sadhu~\cite{CostaSadhu2026} brought it close to the single-coordinate limit, attained by Bhattacharjee and Bhattacharya~\cite{Bhattacharjee2026},
 \begin{equation}\label{eq:cstar}
  c_*=\frac12-\frac{(1-q^*)\ln(1+q^*)}{2\ln2}=0.382885259966797796\ldots,
 \end{equation}
-where $q^*$ is the unique interior root of $(1-q)\ln(1-q)+q\ln(1+q)=0$.
+where $q^*$ is the unique interior root of $(1-q)\ln(1-q)+q\ln(1+q)=0$. That $c_*$ is the limit of this single-coordinate method was shown in~\cite{Sadhu2026,Jiang2026,CostaSadhu2026}.
 
-The gain beyond $c_*$ comes from conditioning on several coordinates together. We first put the single-coordinate bound in a form that keeps track of its surplus (Theorem~\ref{thm:signed-kernel}). We then expose a random set of coordinates in each row. If independent unions do not already supply the gain, the entropy left on a disjoint block does, after averaging over the exposed set (Theorem~\ref{thm:finite-pinning}). Corollary~\ref{cor:narrow-band} gives the resulting bounds on $d$ and on element frequencies. At fixed $p>0$, polynomial growth of $d/m$ also gives $a(d-1)\ge\binom m2$ for all sufficiently large $m$.
+Sadhu and Ursin~\cite{SadhuUrsin2026} passed $c_*$ for union-closed families: they prove that some element has frequency more than $(c_*+92\cdot10^{-6})m$. Their gain comes from applying the single-coordinate inequality to the fibres obtained by fixing a set of coordinates, which are again union-closed, and from averaging over random subsets of the high-entropy coordinates. Jiang's global coupling gives a further gain over the single-coordinate bound that depends on the size of the family~\cite{Jiang2026}; in~\cite{Bhattacharjee2026} it gives $c_*+\ln^2(2m-1)/(128\,m^2\ln^2m)$.
+
+As in~\cite{SadhuUrsin2026}, the gain beyond $c_*$ here comes from conditioning on several coordinates together, but the closure of fibres is not used. The argument therefore also bounds the number of binary unions of a family that is not union-closed. For union-closed families it gives a smaller constant than~\cite{SadhuUrsin2026}: $c_*+5.6\cdot10^{-6}$ against $c_*+92\cdot10^{-6}$. We first put the single-coordinate bound in a form that keeps track of its surplus (Theorem~\ref{thm:signed-kernel}). We then expose a random set of coordinates in each row. If independent unions do not already supply the gain, the entropy left on a disjoint block does, after averaging over the exposed set (Theorem~\ref{thm:finite-pinning}). Corollary~\ref{cor:narrow-band} gives the resulting bounds on $d$ and on element frequencies. At fixed $p>0$, polynomial growth of $d/m$ also gives $a(d-1)\ge\binom m2$ for all sufficiently large $m$.
 
 Theorem~\ref{thm:mixtures} uses a prescribed random label in place of the exposed coordinates. The final section determines how large the independent union entropy can be when $d=m$. All entropies are in nats, and $0\ln0=0$.
 
-% Rational certificates: checks/check_exact_signed_entropy.py,
-% checks/check_pinned_trace_entropy.py, and checks/check_narrow_band_pinning.py.
+% Rational certificates: the Lean modules UnionGrowth/Pinning/*.lean and
+% UnionGrowth/Paper01_CoordinatePinning.lean, with generators in lean/scripts/.
 \paragraph{Numerical verification.}
 The scalar sign tests in Theorems~\ref{thm:signed-kernel} and~\ref{thm:finite-pinning} use rational interval arithmetic. For a positive rational argument, reduction by powers of two leaves $1\le y\le2$. Put $z=(y-1)/(y+1)$. After $n$ terms, $2\sum_{j=0}^{n-1}z^{2j+1}/(2j+1)$ bounds $\ln y$ from below, and adding $2z^{2n+1}/[(2n+1)(1-z^2)]$ gives an upper bound. The same bounds at $y=2$ enclose $\ln2$. Decimal endpoints in the estimates below denote exact rationals.
 
@@ -80,7 +82,7 @@ and
 \]
 Note that $b_* = (1-q^*)\ln(1+q^*)/\ln 2$, so $c_* = \frac{1}{2} - \frac{b_*}{2}$ agrees with~\eqref{eq:cstar}.
 
-At a single coordinate, consider the signed shared-randomness coupling of Costa--Sadhu~\cite{CostaSadhu2026}: draw a fresh uniform sign $R \in \{-1, +1\}$; given its native conditional zero-probability $x \in [0,1]$ and $R$, each operand privately draws its bit with zero-probability $x + R\sqrt{\tau_*}\,x(1-x) \in [0,1]$.
+At a single coordinate, consider the following signed shared-randomness coupling. It is Example~5 of Liu~\cite{Liu2023} in the parameterization $f(x)=\ell x(1-x)$ of Costa and Sadhu~\cite{CostaSadhu2026}, with $\ell^2=\tau_*$. The value $\tau_*$, at which $g(q^*)=1/2$ in the notation below, is the tangency parameter of Sadhu~\cite{Sadhu2026}, also used in~\cite{SadhuUrsin2026}. Draw a fresh uniform sign $R \in \{-1, +1\}$; given its native conditional zero-probability $x \in [0,1]$ and $R$, each operand privately draws its bit with zero-probability $x + R\sqrt{\tau_*}\,x(1-x) \in [0,1]$.
 Because $\E[R] = 0$, the marginal zero-probability of each operand is $x$, while the averaged joint zero-probability for two operands with native rates $x, y$ is
 \[
  r(x,y) = xy\bigl(1 + \tau_*(1-x)(1-y)\bigr), \qquad g(x) := r(x,x) = x^2\bigl(1 + \tau_*(1-x)^2\bigr).
@@ -113,12 +115,14 @@ For every probability law $P$ on $[0,1]$ and every conditionally i.i.d.\ pair la
 \end{equation}
 \end{theorem}
 
+For this kernel and these constants, inequality~\eqref{eq:signed-kernel} is also~\cite[Lemma~2.3]{SadhuUrsin2026}, proved there with interval certificates; \cite{Bhattacharjee2026} attains $c_*$ with a different auxiliary function. The proof below goes through the pointwise inequality~\eqref{eq:S-bound}, which Section~3 uses again.
+
 \begin{proof}
 We first note the pointwise inequality
 \begin{equation}\label{eq:r-sqrt}
  h(r(x,y)) \ge \sqrt{h(g(x))\,h(g(y))} \qquad (x,y \in [0,1]).
 \end{equation}
-This follows verbatim from Costa--Sadhu~\cite[Lemma~6.1, eqs.~(37)--(41)]{CostaSadhu2026} for any $\tau_* \in (0,1)$ satisfying the small-$y$ condition: when $g(y) < 1/2$, monotonicity of $g$ and $g(45/64) > 1/2$ imply $0 < x < y < 45/64$; setting $W = 1 + \tau_*(1-x)(1-y)$, each factor $r_x/y$ and $r_y/x$ is at least $1 - \frac{13}{32}\tau_*$, and $(1 - \frac{13}{32}\tau_*)^2 > \tau_*$ for $\tau_* \in (0.496,0.497)$, giving $W r_x r_y \ge \tau_* xy(1-r)$, which is eq.~(41) of~\cite{CostaSadhu2026}. The case $g(y) \ge 1/2$ uses only $0 < \tau_* < 1$, and symmetry/continuity cover the boundary.
+This is the argument of Costa and Sadhu~\cite[Lemma~6.1, eqs.~(37)--(41)]{CostaSadhu2026}. They give it for $\tau_0=1985281/4000000$, and it applies to any $\tau_* \in (0,1)$ satisfying the small-$y$ condition: when $g(y) < 1/2$, monotonicity of $g$ and $g(45/64) > 1/2$ imply $0 < x < y < 45/64$; setting $W = 1 + \tau_*(1-x)(1-y)$, each factor $r_x/y$ and $r_y/x$ is at least $1 - \frac{13}{32}\tau_*$, and $(1 - \frac{13}{32}\tau_*)^2 > \tau_*$ for $\tau_* \in (0.496,0.497)$, giving $W r_x r_y \ge \tau_* xy(1-r)$, the inequality from which~\cite{CostaSadhu2026} deduce their~(41). The case $g(y) \ge 1/2$ uses only $0 < \tau_* < 1$, and symmetry/continuity cover the boundary.
 
 Next we claim that
 \begin{equation}\label{eq:S-bound}
@@ -178,6 +182,8 @@ Let $(c,w)$ be the exact signed-kernel pair $(c_*, w_*)$ (or either the Jiang or
  for $(c_*, w_*)$ (and $\kappa = 9.05 \times 10^{-6}$ for all three pairs).
 \end{enumerate}
 \end{theorem}
+
+The single-coordinate inequalities hold for arbitrary row laws, so they already bound $d$ for families that are not union-closed: for each fixed $p<\psi$ polynomial growth follows from~\cite{Gilmer2022,Sawin2022,Pebody2022,ChaseLovett2022}, and for $p<0.38287525$ it follows from~\eqref{eq:signed-kernel} alone, as the proof below shows. The range added by part~(1) of the corollary is the band $0.38287525\le p\le c_*$. For part~(2), the larger constant of~\cite{SadhuUrsin2026} was noted in the introduction.
 
 \begin{corollary}[Polynomial union growth and unconditional Frankl bound]\label{cor:narrow-band}
 \leavevmode
@@ -429,8 +435,8 @@ For the quantitative deficit, order the $x$-avoiding sets of $\A$ before the $x$
 
 \bibitem{AHS2022}
 R.~Alweiss, B.~Huang, and M.~Sellke,
-\emph{Improved lower bound for the union-closed sets conjecture},
-arXiv:2211.11731 (2022).
+\emph{Improved lower bound for Frankl's union-closed sets conjecture},
+Electron.\ J.\ Combin.\ \textbf{31}(3) (2024), \#P3.35; arXiv:2211.11731.
 
 \bibitem{Bhattacharjee2026}
 D.~Bhattacharjee and U.~Bhattacharya,
@@ -480,7 +486,7 @@ arXiv:2609.08291 (2026).
 \bibitem{Liu2023}
 J.~Liu,
 \emph{Improving the lower bound for the union-closed sets conjecture via conditionally IID coupling},
-arXiv:2306.08824 (2023); also in \emph{Proc.\ IEEE ISIT} (2024).
+arXiv:2306.08824 (2023); also in \emph{Proc.\ 58th Annual Conference on Information Sciences and Systems (CISS)} (2024), 1--6.
 
 \bibitem{Pebody2022}
 L.~Pebody,
@@ -491,6 +497,16 @@ arXiv:2211.13139 (2022).
 A.~Quas,
 \emph{Entropy upper bound for the union of uniform distributions over union-closed families},
 answer to MathOverflow question \href{https://mathoverflow.net/q/437282}{437282} (2022).
+
+\bibitem{Sadhu2026}
+A.~Sadhu,
+\emph{The exact ceiling of the product relaxation for the union-closed sets conjecture},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.22225967}{doi:10.5281/zenodo.22225967}.
+
+\bibitem{SadhuUrsin2026}
+A.~Sadhu and T.~Ursin,
+\emph{An improved lower bound for union-closed families},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.23322347}{doi:10.5281/zenodo.23322347}.
 
 \bibitem{Sawin2022}
 W.~Sawin,

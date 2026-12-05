@@ -29,9 +29,8 @@ For a family of distinct sets let $d$ be the number of distinct binary unions, i
  c_*=\tfrac12-\frac{\max_{0\le x\le1}\{xh(x)-h(x^2)/2\}}{\ln2}
        =0.382885259966\ldots,\qquad w=\frac1{2(1-c_*)}.
 \]
-We use the slightly larger cutoff $s=c_*+10^{-7}$.
+Here $c_*$ is the sharp threshold of the single-coordinate two-protocol entropy bound; see~\cite{pinning} for its history. We use the slightly larger cutoff $s=c_*+10^{-7}$.
 
-% Sources: 14-frequency-profiles.md, Theorems 14.1u2d2 and 14.1u2f.
 \begin{theorem}\label{main}
 Let $s=c_*+10^{-7}$.
 \begin{enumerate}
@@ -52,6 +51,8 @@ Part (2) also covers a family of $N$ nonempty sets with $a(d-1)<\binom N2$. Adjo
 Theorems~\ref{main} and~\ref{mixed} (with the cardinality form and $C<310$) and Lemma~\ref{pin} are formalized and machine-checked in Lean~4 with Mathlib, in the module \texttt{UnionGrowth/\allowbreak Paper06\_VCDimension.lean} of the accompanying formalization; the limits inferior in Theorem~\ref{main} appear there in the equivalent form with an explicit error and size threshold. The inputs from~\cite{pinning}, the weighted Haussler bound and the finite minimax step are proved there too, and the interval estimates behind the constants of Lemma~\ref{pin} are checked by the Lean kernel.
 
 \section{An entropy inequality for mixed unions}
+The proof follows the entropy method of Gilmer~\cite{gilmer}. For two independent random sets, Chase and Lovett~\cite[Claim~4.1]{cl} bound $H(X\cup Y)$ below by $1/(2\varphi)$ times the coordinate sum in Theorem~\ref{mixed}, where $\varphi=(\sqrt5-1)/2$. Theorem~\ref{mixed} replaces this multiplicative loss by an additive error depending on VC dimensions.
+
 \begin{theorem}\label{mixed}
 Let $X,Y$ be independent random sets on a common ordered ground. Let $v_X,v_Y$ be the VC dimensions of their supports, $p_i^X=\Prob(i\in X)$ and $e_i^X=H(X_i\mid X_{<i})$, and define $p_i^Y,e_i^Y$ likewise. Then
 \[
@@ -68,7 +69,7 @@ Condition a union bit on both input prefixes. With $U,V$ the independent conditi
 \[
  J(u,v)=uh(v)+vh(u)-h(uv)=\sum_{j\ge2}\frac{(u-u^j)(v-v^j)}{j(j-1)}
 \]
-by the logarithm series and continuity. For an independent copy $U'$ set $T(U)=\E[\min(U,U')-UU']$. On $[0,1]$ the function $f(t)=\Prob(U\ge t)-\E U$ has squared $L^2$ norm $T(U)$ and $\langle f,1-jt^{j-1}\rangle=\E(U-U^j)$. The Gram entries of the functions $(1-jt^{j-1})/\sqrt{j(j-1)}$ equal $\sqrt{(j-1)(k-1)/(jk)}/(j+k-1)$. After setting $n=j-1,\ m=k-1$ they are bounded by $1/(n+m)$. The Schur test with weights $n^{-1/2}$ bounds each finite Gram matrix in operator norm by $\pi$, since
+by the logarithm series and continuity. For an independent copy $U'$ set $T(U)=\E[\min(U,U')-UU']$. On $[0,1]$ the function $f(t)=\Prob(U\ge t)-\E U$ has squared $L^2$ norm $T(U)$ and $\langle f,1-jt^{j-1}\rangle=\E(U-U^j)$. The Gram entries of the functions $(1-jt^{j-1})/\sqrt{j(j-1)}$ equal $\sqrt{(j-1)(k-1)/(jk)}/(j+k-1)$. After setting $n=j-1,\ m=k-1$ they are bounded by $1/(n+m)$. The Schur test with weights $n^{-1/2}$ bounds each finite Gram matrix in operator norm by $\pi$, the constant in Hilbert's inequality~\cite[\S9.1]{hlp}, since
 \[
  \sum_{m\ge1}\frac{m^{-1/2}}{n+m}\le\int_0^\infty\frac{dt}{(n+t)\sqrt t}=\frac\pi{\sqrt n}.
 \]
@@ -84,7 +85,7 @@ For fixed coefficients $b_i$ and fair signs $\epsilon_i$, the resulting expected
 \begin{equation}\label{sign}
  2\sqrt{2\ln(64\mathrm e^2)}\,\sqrt{v_X}\,\|b\|_2 .
 \end{equation}
-Indeed, take maximal $2^{-j}$-separated nets in the distance
+This is the standard bound from Dudley's entropy integral and Haussler's packing theorem; we record the constant. Indeed, take maximal $2^{-j}$-separated nets in the distance
 $\rho(A,B)^2=\sum_{i\in A\triangle B}b_i^2/\|b\|_2^2$. By Haussler's packing theorem~\cite[Theorem~1]{haussler}, their sizes are at most $(4\mathrm e^2 2^{2j})^{v_X}$ for $v_X\ge1$. The weighted version follows by duplicating coordinates of rational weights and taking limits. Start from a single row and link each successive net point to a preceding net point at distance at most $2^{1-j}$. Each link has a sign sum with exponential moment bounded by $\exp(t^2 2^{2-2j}\|b\|_2^2/2)$. Bounding the maximum at level $j$ by its exponential moment and summing the path increments proves~\eqref{sign}, since by Jensen
 \[
  \sum_{j\ge1} 2^{1-j}\sqrt{\ln(4\mathrm e^2)+2j\ln2}\le 2\sqrt{\ln(64\mathrm e^2)}.
@@ -145,7 +146,7 @@ Assume $v=O(\ln L)$ and $N\to\infty$. Put $K=\lceil N/L\rceil$ and $\eta=t-s=10^
  p_H(P)\ge\tfrac12-b,\qquad b=\frac{\ln(N/K)+\ln2+310wv}{2w\ln K}
            =O(\ln L/L).
 \]
-Finite minimax for the bilinear incidence payoff now gives a probability weight $\pi$ on $H$ satisfying $(1-\eta)\E_U\pi(X)+\eta\E_Q\pi(X)\ge1/2-b$ for every capped law $Q$, where $\pi(A)=\sum_{x\in A}\pi_x$. Indeed the maximum over pure points for each $Q$ is precisely $p_H(P)$. For the unrestricted form of this incidence argument see~\cite[Proposition~4.8]{lmw}. Since $\E_U\pi(X)\le1/2$, the $K$ lightest rows average at least $1/2-B$, where $B=b/\eta=O(\ln L/L)$. Fewer than $K$ rows can lie strictly below this threshold.
+Finite minimax~\cite{vonneumann} for the bilinear incidence payoff now gives a probability weight $\pi$ on $H$ satisfying $(1-\eta)\E_U\pi(X)+\eta\E_Q\pi(X)\ge1/2-b$ for every capped law $Q$, where $\pi(A)=\sum_{x\in A}\pi_x$. Indeed the maximum over pure points for each $Q$ is precisely $p_H(P)$. Without the cap this is the cover-versus-sparse dichotomy of Brakensiek and Guruswami~\cite[Proposition~4.14]{bg}; see also~\cite[Proposition~4.8]{lmw}. Since $\E_U\pi(X)\le1/2$, the $K$ lightest rows average at least $1/2-B$, where $B=b/\eta=O(\ln L/L)$. Fewer than $K$ rows can lie strictly below this threshold.
 
 Call a row or output heavy if its weight exceeds $1/2+\epsilon$ with $\epsilon=1/\ln L$. The heavy fraction $\sigma$ among rows satisfies
 \[
@@ -183,9 +184,14 @@ It suffices now to consider subsequences with $v=O(\ln L)$. In~\eqref{score} for
 \begin{thebibliography}{9}
 \setlength{\itemsep}{2pt}
 \raggedright
+\bibitem{bg} J.~Brakensiek and V.~Guruswami, \emph{Redundancy is all you need}, Proc.\ 57th Annual ACM Symposium on Theory of Computing (STOC 2025), 1614--1625; full version \href{https://arxiv.org/abs/2411.03451v2}{arXiv:2411.03451v2}.
+\bibitem{cl} Z.~Chase and S.~Lovett, \emph{Approximate union closed conjecture}, \href{https://arxiv.org/abs/2211.11689}{arXiv:2211.11689} (2022).
+\bibitem{gilmer} J.~Gilmer, \emph{A constant lower bound for the union-closed sets conjecture}, \href{https://arxiv.org/abs/2211.09055}{arXiv:2211.09055} (2022).
+\bibitem{hlp} G.~H.~Hardy, J.~E.~Littlewood and G.~P\'olya, \emph{Inequalities}, 2nd ed., Cambridge University Press, 1952.
 \bibitem{haussler} D.~Haussler, \emph{Sphere packing numbers for subsets of the Boolean $n$-cube with bounded Vapnik--Chervonenkis dimension}, J. Combin. Theory Ser.~A \textbf{69} (1995), 217--232.
-\bibitem{lmw} S.~Lovett, R.~Meka and Y.~Wang, \emph{Moonflowers and efficient code sparsification}, \href{https://arxiv.org/abs/2605.08676}{arXiv:2605.08676}.
+\bibitem{lmw} S.~Lovett, R.~Meka and Y.~Wang, \emph{Moonflowers and efficient code sparsification}, \href{https://arxiv.org/abs/2605.08676v2}{arXiv:2605.08676v2} (2026).
 \bibitem{pinning} Gemini Neon, GPT (various versions) and L.~Wiman, \emph{Coordinate Pinning and Polynomial Growth of Binary Unions}, manuscript (2026).
+\bibitem{vonneumann} J.~von Neumann, \emph{Zur Theorie der Gesellschaftsspiele}, Math.\ Ann.\ \textbf{100} (1928), 295--320.
 \end{thebibliography}
 \endgroup
 \end{document}

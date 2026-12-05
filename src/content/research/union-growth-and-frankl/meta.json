@@ -9,7 +9,7 @@
     "GPT (various versions)",
     "Lucas Wiman"
   ],
-  "abstract": "A collection of seven standalone research notes around Frankl's union-closed sets conjecture\nand the stronger union-growth inequality $a(d-1) \\ge \\binom{m}{2}$ for arbitrary finite set\nfamilies. Highlights include breaking strictly past the single-coordinate two-protocol entropy\nwall $c_* \\approx 0.38288526$ via random coordinate pinning (yielding $d \\ge m^{1 + 9.10 \\times 10^{-6}}$\nfor all families with $p \\le c_*$ and the unconditional Frankl bound $p \\ge 0.38289086574$),\na combinatorial $4q+3 \\ge 55$ lower bound repairing Hore's proof alongside a $C_4$ erratum to\nBruhn\u2013Schaudt's proof of Knill's theorem, sharp stability in Reimer's average set size theorem,\nmixed-union VC-dimension bounds, sharp $2(1-p)$ union growth for marked sections, and equality\nand rigidity theorems for Boolean sums, XOR doubling, union convolution roots, regular star\nclosures, and subcubic semidistrim lattices.",
+  "abstract": "A collection of seven standalone research notes around Frankl's union-closed sets conjecture\nand the stronger union-growth inequality $a(d-1) \\ge \\binom{m}{2}$ for arbitrary finite set\nfamilies. Highlights include polynomial union growth up to the single-coordinate two-protocol\nentropy wall $c_* \\approx 0.38288526$ via random coordinate pinning ($d \\ge m^{1 + 9.10 \\times 10^{-6}}$\nfor all families with $p \\le c_*$, with a Lean-verified Frankl bound $p \\ge 0.38289086574$ that is\nbelow the $0.38297726$ of Sadhu\u2013Ursin), a $4q+3$ lower bound on the size of a counterexample\nrepairing Hore's proof alongside a gap in Bruhn\u2013Schaudt's proof of Knill's theorem, sharp\nstability in Reimer's average set size theorem, mixed-union VC-dimension bounds, union growth\nwith sharp exponent $2(1-p)$ for families whose marked sections are chains or Boolean subcubes,\nthe equality case of the Crmari\u0107\u2013Kova\u010d\u2013Shiraki entropy inequality for sums of Boolean vectors,\nan XOR-doubling criterion, rigidity of union-convolution roots, edgewise frequency bounds for\nregular star closures, and a strict-majority classification for subcubic semidistrim lattices.",
   "description": "Seven standalone papers on Frankl's union-closed sets conjecture, the union-growth inequality, coordinate pinning past the single-coordinate entropy barrier, Reimer stability, VC dimension, and extremal set families.",
   "tags": [
     "combinatorics",
@@ -206,44 +206,39 @@
     {
       "path": "papers/01-pinning-entropy-beyond-single-coordinate.pdf",
       "label": "Paper 1: Coordinate Pinning and Polynomial Growth of Binary Unions (PDF)",
-      "bytes": 438368
+      "bytes": 443457
     },
     {
       "path": "papers/02-minimum-counterexample-size-and-knill-erratum.pdf",
       "label": "Paper 2: Counterexample Size and Symmetric Covers in Frankl's Conjecture (PDF)",
-      "bytes": 347843
+      "bytes": 354248
     },
     {
       "path": "papers/03-union-growth-structural-theorems.pdf",
       "label": "Paper 3: Counting Distinct Unions: Bounds and Equality Cases for UG (PDF)",
-      "bytes": 433244
+      "bytes": 441483
     },
     {
       "path": "papers/04-boolean-sums-xor-doubling-union-roots-and-graph-closures.pdf",
       "label": "Paper 4: Entropy, Doubling, and Equality Cases for Families of Sets (PDF)",
-      "bytes": 443866
+      "bytes": 447685
     },
     {
       "path": "papers/05-stability-in-reimers-average-size-theorem.pdf",
       "label": "Paper 5: Stability in Reimer's Average Set Size Theorem (PDF)",
-      "bytes": 302042
+      "bytes": 309456
     },
     {
       "path": "papers/06-union-growth-and-vc-dimension.pdf",
       "label": "Paper 6: Union Growth and the VC Dimension of Frequent Coordinates (PDF)",
-      "bytes": 392278
+      "bytes": 402292
     },
     {
       "path": "papers/07-sharp-union-growth-for-marked-sections.pdf",
       "label": "Paper 7: Sharp Union Growth for Families with Marked Sections (PDF)",
-      "bytes": 314671
+      "bytes": 320326
     }
   ],
-  "links": [
-    {
-      "label": "union-growth-conjecture repository",
-      "url": "https://github.com/lucaswiman/union-growth-conjecture"
-    }
-  ],
-  "built_from": "60d132482f5f2b1e4380dd458f211c2ea3a31e96"
+  "links": [],
+  "built_from": "b2741d54967c0b90b75e78962ce8ce2929171155"
 }

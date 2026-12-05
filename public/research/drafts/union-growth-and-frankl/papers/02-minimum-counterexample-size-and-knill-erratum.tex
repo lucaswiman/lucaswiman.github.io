@@ -30,7 +30,7 @@
 \maketitle
 
 \begin{abstract}
-Let $q$ be the least possible size of the union of a counterexample to Frankl's conjecture. We prove that every counterexample has at least $4q+3$ members. The argument repairs a missing case in Hore's proof of the $4q+1$ bound and excludes equality. With the verified bound $q\ge13$, this gives a combinatorial derivation of the known 55-member lower bound.
+Let $q$ be the least possible size of the union of a counterexample to Frankl's conjecture. We prove that every counterexample has at least $4q+3$ members. The argument repairs a missing case in Hore's proof of the $4q+1$ bound and excludes equality. With the computer-assisted bound $q\ge13$ of Vučković and Živković, the inequality proves Frankl's conjecture for families of at most 54 sets. Computer-assisted proofs have reached 54 sets (Bhattacharjee and Bhattacharya) and, more recently, 62 sets (Peng).
 
 We also reduce Frankl's conjecture to families covered by three interchangeable points. In these families the three frequencies approach $1/3$, and the sections containing just one cover point have the same pairwise intersection. A final note identifies a failed cover relation in a survey proof of Knill's theorem.
 \end{abstract}
@@ -39,7 +39,7 @@ We also reduce Frankl's conjecture to families covered by three interchangeable 
 
 Frankl's conjecture asserts that in every finite union-closed family $\F$ with a nonempty member, some point belongs to at least $|\F|/2$ members~\cite{BruhnSchaudt2015}. We consider two ways of restricting a hypothetical counterexample. For the size bound we minimize the number of sets. For the cover reduction we take Cartesian powers, which preserve frequency fractions while allowing us to impose symmetry.
 
-Let $q$ be the minimum active universe size over all counterexamples. Lo Faro~\cite{LoFaro1994} and Roberts and Simpson~\cite{RobertsSimpson2010} obtained the bound $4q-1$. Hore~\cite{Hore2018} gave an argument for $4q+1$ that leaves open the case in which a point in the family avoiding two chosen points misses only the empty set. Theorem~\ref{thm:4q3} treats this case and rules out equality for a family of minimum size. Together with the verification on twelve points~\cite{VuckovicZivkovic2017}, it gives Frankl's conjecture through 54 members. Bhattacharjee and Bhattacharya~\cite{Bhattacharjee2026} obtained the same finite cutoff by a computer-assisted proof.
+Let $q$ be the minimum active universe size over all counterexamples. Lo Faro~\cite{LoFaro1994} (see~\cite{BruhnSchaudt2015}) and, independently, Roberts and Simpson~\cite{RobertsSimpson2010} obtained the bound $4q-1$. Hu~\cite{Hu2023} proved that a separating counterexample with the fewest members has at least $4|\U(\F)|-1$ members. Hore~\cite{Hore2018} gave an argument for $4q+1$ that leaves open the case in which a point in the family avoiding two chosen points misses only the empty set. Theorem~\ref{thm:4q3} treats this case and rules out equality for a family of minimum size. Its proof follows the argument and notation of Hore and of Roberts and Simpson, except for Case~1b and Step~2. Together with the verification on twelve points~\cite{VuckovicZivkovic2017}, it gives Frankl's conjecture through 54 members. Bhattacharjee and Bhattacharya~\cite{Bhattacharjee2026} obtained the same finite cutoff by a computer-assisted proof, and Peng~\cite{Peng2026} has since announced a computer-assisted proof for families of at most 62 sets.
 
 Theorem~\ref{thm:3cover} gives the second reduction for each $k\ge3$ and frequency threshold $1/k<\rho\le1/2$. The appendix treats the graph lattice in Knill's theorem.
 
@@ -55,7 +55,7 @@ Write $\F_x = \{A \in \F : x \in A\}$ and $\overline{\F}_x = \{A \in \F : x \not
 \begin{enumerate}
  \item $|\F| = 2r + 1$ is odd, and $|\F_x| \le r$ for every $x \in \U(\F)$.
  \item $\F$ is \emph{separating}: distinct elements $x, y \in \U(\F)$ have $\F_x \neq \F_y$.
- \item Call $x \in \U(\F)$ \emph{critical} if $|\F_x| = r$. Then $\F$ has at least three critical elements.
+ \item Call $x \in \U(\F)$ \emph{critical} if $|\F_x| = r$. Then $\F$ has at least three critical elements (Norton and Sarvate~\cite{NortonSarvate1993}).
 \end{enumerate}
 \end{lemma}
 
@@ -65,7 +65,7 @@ If $|\F|=2r$, deleting a minimal nonempty member preserves union closure and lea
 For (3), write $|\F|=2r+1$. A minimal member containing a given point is union-irreducible. If there are one or two critical points, choose one such member for each, counting duplicates only once. Deleting these members preserves closure and brings every frequency down to at most $r-1$, strictly below half of the remaining $2r$ or $2r-1$ members. If there are no critical points, delete any minimal nonempty member with the same conclusion. A bottomed union-closed family of three distinct sets consists of the empty set, a nonempty set, and its strict superset, so it has an abundant point. Thus $r\ge2$, and each deletion leaves a nontrivial counterexample, contradicting minimality.
 \end{proof}
 
-\begin{theorem}[Repaired Roberts--Hore bound and equality exclusion]\label{thm:4q3}
+\begin{theorem}[Hore's bound, repaired, with equality excluded]\label{thm:4q3}
 Let $q$ be the minimum active universe size among all counterexamples to Frankl's conjecture, and let $\F$ be a bottomed counterexample minimizing first $|\F|$ and then $p = |\U(\F)|$. Then
 \begin{equation}\label{eq:4p3}
  |\F| \ge 4p + 3 \ge 4q + 3.
@@ -244,9 +244,10 @@ Knill~\cite{Knill1991,Knill1994} proved Frankl's conjecture for nontrivial union
 For a graph $G=(V,E)$ and $X\subseteq V$, let $E_X$ consist of the edges with both endpoints in $X$. The induced-edge family $\Lcal(G)=\{E_X:X\subseteq V\}$ is closed under intersection, and its complements are exactly the unions of stars. The survey argument applies Reinhold's theorem for lower semimodular lattices~\cite{Reinhold2000} to $\Lcal(G)$.
 Call a vertex subset $X \subseteq V$ \emph{canonical} (or \emph{proper}) if $G[X]$ has no isolated vertices; then $X \mapsto E_X$ is an order isomorphism from canonical subsets of $V$ onto $(\Lcal(G), \subseteq)$.
 
-Bruhn and Schaudt~\cite[\S3.2, proof of Theorem~4]{BruhnSchaudt2015} assert that $\Lcal(G)$ is lower semimodular. This would imply that whenever $a\vee b$ covers both $a$ and $b$, both cover $a\wedge b$.
+Bruhn and Schaudt~\cite[arXiv version~2, \S3.2, proof of Theorem~4]{BruhnSchaudt2015} assert that $\Lcal(G)$ is lower semimodular. This would imply that whenever $a\vee b$ covers both $a$ and $b$, both cover $a\wedge b$.
+Dorang and McCullough~\cite[Theorem~6.6]{DorangMcCullough2026} showed that this fails for the $4$-cycle, with the pair used below (up to relabelling), in the language of LCM lattices of edge ideals; for a simple graph that lattice is isomorphic to $\Lcal(G)$, its elements corresponding to induced subgraphs without isolated vertices. More generally, for a connected simple graph $G$ with at least one edge they prove that the lattice is lower semimodular if and only if $G$ is gap-free, $C_4$-free and diamond-free.
 
-\begin{proposition}\label{prop:knill-gap}
+\begin{proposition}[{\cite[Theorem~6.6]{DorangMcCullough2026}}]\label{prop:knill-gap}
 The induced-edge lattice $\Lcal(C_4)$ fails lower semimodularity.
 \end{proposition}
 
@@ -273,15 +274,25 @@ H.~Bruhn and O.~Schaudt,
 \emph{The journey of the union-closed sets conjecture},
 Graphs Combin.\ \textbf{31} (2015), 2043--2074; arXiv:1309.3297.
 
+\bibitem{DorangMcCullough2026}
+M.~Dorang and J.~McCullough,
+\emph{Properties of LCM lattices of monomial ideals},
+Combin.\ Theory \textbf{6}(3) (2026), \href{https://doi.org/10.5070/C6.69941}{doi:10.5070/C6.69941}; arXiv:2505.08722.
+
 \bibitem{Hore2018}
 A.~Hore,
 \emph{A lower bound for the minimal counter-example to Frankl's conjecture},
 Australas.\ J.\ Combin.\ \textbf{72}(2) (2018), 350--356.
 
+\bibitem{Hu2023}
+Y.~Hu,
+\emph{On the union-closed sets conjecture},
+Discrete Math.\ \textbf{346}(8) (2023), 113430; arXiv:1706.06167.
+
 \bibitem{Knill1991}
 E.~Knill,
-\emph{Families of sets with local structure},
-PhD thesis, University of Colorado at Boulder (1991).
+\emph{Generalized degrees and densities for families of sets},
+PhD thesis, University of Colorado at Boulder (1991); arXiv:math/9411220.
 
 \bibitem{Knill1994}
 E.~Knill,
@@ -295,8 +306,18 @@ J.\ Graph Theory \textbf{57} (2008), 344--352.
 
 \bibitem{LoFaro1994}
 G.~Lo Faro,
-\emph{A note on the union-closed sets conjecture},
-J.\ Austral.\ Math.\ Soc.\ Ser.\ A \textbf{57} (1994), 230--236.
+\emph{Union-closed sets conjecture: improved bounds},
+J.\ Combin.\ Math.\ Combin.\ Comput.\ \textbf{16} (1994), 97--102.
+
+\bibitem{NortonSarvate1993}
+R.~M.~Norton and D.~G.~Sarvate,
+\emph{A note of the union-closed sets conjecture},
+J.\ Austral.\ Math.\ Soc.\ Ser.\ A \textbf{55} (1993), 411--413.
+
+\bibitem{Peng2026}
+Y.~J.~Peng,
+\emph{Frankl's union-closed sets conjecture for families of at most 62 sets},
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24386035}{doi:10.5281/zenodo.24386035}.
 
 \bibitem{Reinhold2000}
 J.~Reinhold,

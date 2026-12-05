@@ -23,10 +23,9 @@ Partition a finite set family of size $m$ by its traces on a set of marked point
 \end{abstract}
 
 \section{Reading a union from its trace}
-% Provenance: 03-contraction-and-gluing.md, Theorem 3.5d1 and Corollary 3.5d1c.
 Let $\A$ be a family of $m\ge2$ distinct subsets of a finite ground. Choose a set of markers and let $T_1,\ldots,T_r$ be the distinct traces of members on these markers. Write $B_i$ for the family of exterior parts of members with trace $T_i$, and put $w_i=|B_i|/m$. For families on the exterior write $A\vee B=\{a\cup b:a\in A,b\in B\}$. The number of distinct binary unions of the original family is $d=|\A\vee\A|$, and $p$ denotes the largest point frequency divided by $m$, including marker frequencies. All logarithms are natural.
 
-Gilmer's entropy argument studies the union of two independent random members~\cite{gilmer}. With marked coordinates, a union also reveals information about which sections supplied its two operands. The theorem below measures what this information contributes to the output count.
+Gilmer's entropy argument studies the union of two independent random members~\cite{gilmer}. Applied to the uniform distribution, the entropy inequality of Chase and Lovett~\cite{chaselovett} (Claim~4.1) gives $d\ge m^{(1-p)/\varphi}$ for every family, where $\varphi=(\sqrt5-1)/2$. Gilmer's Example~3, a rare first coordinate followed by dense coordinates, has entropy ratio $H(A\cup B)/H(A)\approx2(1-p)$ for a non-uniform law; the sharpness construction below is a combinatorial counterpart. With marked coordinates, a union also reveals information about which sections supplied its two operands. The theorem below measures what this information contributes to the output count.
 
 A \emph{packet cube} consists of a fixed set together with all unions of a collection of disjoint nonempty blocks, or packets, disjoint from the fixed set. A chain is ordered by inclusion. These descriptions concern the actual exterior coordinates and allow different sections to use different packets or chains.
 
@@ -37,6 +36,8 @@ Let $M=\max_V|\{(i,j):T_i\cup T_j=V\}|$ and $H(w)=-\sum_iw_i\ln w_i$. If each $B
 \]
 The same conclusion holds for arbitrary union-closed $B_i$ under Frankl's conjecture.
 \end{theorem}
+
+Frankl's conjecture asserts that every finite union-closed family containing a nonempty set has a point in at least half of its members~\cite{bruhnschaudt}. The conditional statement contains it: with no markers and a single union-closed section one has $d=m$, $M=1$ and $H(w)=0$, so the bound reads $m\ge m^{2(1-p)}$, that is, $p\ge1/2$.
 
 For marker traces of size at most $k$, one has $M\le3^{2k}$: each point of a union trace belongs to the left trace only, the right only, or both. For $k=1$ one has $M\le3$, including the possible empty trace. Thus when $k=o(\ln m)$, the exponent is at least $2(1-p)-o(1)$.
 
@@ -65,7 +66,7 @@ For a uniform row of a family $A$ let $p_A(x)$ denote its probability of contain
 \[
  \phi(t)=(t+1)\ln(t+1)-t\ln t,\qquad 0\ln0=0.
 \]
-All other weights are zero. Both assignments sum to $\ln|A|$.
+All other weights are zero. Both assignments sum to $\ln|A|$. For the query orders used below ($x_1,x_2,\ldots$ for a chain, one representative per packet for a cube), $u_A(x)$ is the conditional entropy of the coordinate $x$ of a uniform row of $A$ given the earlier queried coordinates. Lemma~\ref{prices} therefore has the shape of the Chase--Lovett inequality $H(A\cup B)\ge\frac1{2\varphi}\sum_x[\Prob(A_x=0)H(B_x\mid B_{<x})+\Prob(B_x=0)H(A_x\mid A_{<x})]$~\cite{chaselovett}, with support size in place of entropy and constant $1$ in place of $1/(2\varphi)$, for these two classes; each family uses its own query order.
 
 \begin{lemma}\label{prices}
 For any two such families and any choices of representatives,
@@ -127,6 +128,8 @@ For each list position $i$ form a box $Q_i=\prod_{\pi} B_{\pi(i)}$ on disjoint c
 It remains to extract the coefficient in~\eqref{mixed}. If $p_0<1/2$, mix in the full singleton with probability $z$. The new maximum is $(1-z)p_0+z$ and its excess is $(1-z)^2G-z(1-z)L$. This excess must be nonnegative as $z$ increases to $(1/2-p_0)/(1-p_0)$ from below. Hence $G\ge(1-2p_0)L$. If $p_0\ge1/2$, mix in the empty singleton instead. The corresponding quantities are $(1-z)p_0$ and $(1-z)^2G+z(1-z)L$. Let $z$ decrease to $1-1/(2p_0)$ from above for the same conclusion. As $p_0\le p$, this proves~\eqref{mixed} and Theorem~\ref{main}. An empty exterior has $L=0$ and satisfies the bound directly.
 
 \begin{thebibliography}{9}
+\bibitem{bruhnschaudt} H.~Bruhn and O.~Schaudt, \emph{The journey of the union-closed sets conjecture}, Graphs Combin.\ \textbf{31} (2015), 2043--2074.
+\bibitem{chaselovett} Z.~Chase and S.~Lovett, \emph{Approximate union closed conjecture}, \href{https://arxiv.org/abs/2211.11689}{arXiv:2211.11689} (2022).
 \bibitem{gilmer} J.~Gilmer, \emph{A constant lower bound for the union-closed sets conjecture}, \href{https://arxiv.org/abs/2211.09055}{arXiv:2211.09055} (2022).
 \end{thebibliography}
 \end{document}

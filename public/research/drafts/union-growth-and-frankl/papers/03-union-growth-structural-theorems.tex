@@ -54,11 +54,10 @@ The union-growth conjecture asks whether every such family satisfies
 \begin{equation}\label{eq:UG}
  a(d - 1) \ge \binom{m}{2}.
 \end{equation}
-For a union-closed family with $m\ge2$ we have $d=m$, so~\eqref{eq:UG} reduces to Frankl's conjecture $a\ge m/2$~\cite{BruhnSchaudt2015}. When $a<m/2$, the question is how many additional unions $\D\setminus\A$ must contain.
+For a union-closed family with $m\ge2$ we have $d=m$, so~\eqref{eq:UG} reduces to Frankl's conjecture $a\ge m/2$~\cite{BruhnSchaudt2015}. When $a<m/2$, the question is how many additional unions $\D\setminus\A$ must contain. For two families $\F,\mathcal{G}$ with few distinct unions $F\cup G$, Eccles asked (see~\cite{GowersFUNC1}) for a function $\phi$ such that $|\F|=r$, $|\mathcal{G}|=s$ and at most $t$ distinct unions force some $x$ with $f_x(\F)+f_x(\mathcal{G})\ge\phi(r,s,t)$;~\eqref{eq:UG} is an explicit choice in the diagonal case $\F=\mathcal{G}$.
 
 Even the first possible excess, $d-m=1$, detects every failure of Frankl's conjecture.
 
-% Provenance: ../frankl/theorems/removal-contraction-or/17-one-hole-union-growth.md
 \begin{proposition}\label{prop:one-hole}
 Frankl's conjecture is false if and only if some bottomed family on a nonempty active ground satisfies $m=2k$, $a\le k-1$, and $d=2k+1$. Equivalently, Frankl's conjecture holds if and only if~\eqref{eq:UG} holds for every bottomed family with $d=m+1$.
 \end{proposition}
@@ -139,7 +138,7 @@ Equality in the rare case forces $N = k$, which occurs only for two letters with
 
 \section{Rising Intervals and a Generalized Reimer Inequality}
 
-Fix an ordering $1, \dots, n$ of $E$ and let $\A \subseteq 2^E$ be any nonempty family (bottom optional). Use the rising map of Reimer~\cite{Reimer2003} and Rodaro~\cite{Rodaro2012}. Namely, at step $i$, each current set $X$ rises to $X \cup \{i\}$ if $X \cup \{i\}$ is currently absent, and stays at $X$ otherwise.
+Fix an ordering $1, \dots, n$ of $E$ and let $\A \subseteq 2^E$ be any nonempty family (bottom optional). Use the rising map (up-compression~\cite{BruhnSchaudt2015}) of Reimer~\cite{Reimer2003}, studied for arbitrary families by Rodaro~\cite{Rodaro2012}. Namely, at step $i$, each current set $X$ rises to $X \cup \{i\}$ if $X \cup \{i\}$ is currently absent, and stays at $X$ otherwise.
 Write $\phi_i(P)$ for the trajectory of $P \in \A$ after step $i$, $\phi = \phi_n$, and $I_i(P) = [P, \phi_i(P)]$.
 Rising preserves $|\A|$ and inclusion of families, and $\phi(\A)$ is upward closed.
 Let $p(U) = \max U$ for nonempty $U \subseteq E$, and let $\Ocal$ be the set of unordered distinct source pairs $\{P, Q\} \subseteq \A$ whose final intervals $I_n(P)$ and $I_n(Q)$ intersect.
@@ -182,7 +181,7 @@ For any nonempty family $\A \subseteq 2^E$ of size $m$, letting $d_P$ denote the
  \ge \frac{1}{2}\log_2 m - \frac{1}{m}\sum_{P \in \A} \log_2(d_P + 1)
  \ge \frac{1}{2}\log_2 m - \log_2\!\left(1 + \frac{2a\gamma}{m}\right).
 \]
-When $\A$ is union-closed ($\gamma = 0$), this recovers Reimer's theorem~\cite{Reimer2003}.
+When $\Ocal = \varnothing$, in particular when $\A$ is union-closed ($\gamma = 0$), this is Reimer's theorem~\cite{Reimer2003}. As formulated by Raz~\cite{Raz2017}, Reimer's argument gives the bound $\frac{1}{2}\log_2 m$ for every family with a bijection $P \mapsto F_P$ onto an upward-closed family such that $P \subseteq F_P$ and the intervals $[P, F_P]$ are pairwise disjoint; the terms $\log_2(d_P + 1)$ correct for overlapping intervals.
 \end{corollary}
 
 \begin{proof}
@@ -265,7 +264,7 @@ For every bottomed finite family $\A \subseteq 2^E$:
 \end{theorem}
 
 \begin{proof}
-(1) Since $HV = \bigoplus_j V_j$, $\dim(HV) = m + h - k + \delta_{HV}$, so $\sum_j (v_j - 1) = s + \delta_{HV}$. On each block $C_j$, $\St_{\Q^{C_j}}(W_j) = \Q\one_{C_j}$, so the Mirandola--Zémor / Beck--Lecouvey linear Kneser theorem~\cite[Theorem~3.3]{MirandolaZemor2015} (see also~\cite[Theorem~4.1]{BeckLecouvey2017}) gives $r_j \ge 2v_j - 1$, hence $L_{\mathrm{int}} = \sum_j (r_j - v_j) \ge \sum_j (v_j - 1) = s + \delta_{HV}$.
+(1) Since $HV = \bigoplus_j V_j$, $\dim(HV) = m + h - k + \delta_{HV}$, so $\sum_j (v_j - 1) = s + \delta_{HV}$. On each block $C_j$, $\St_{\Q^{C_j}}(W_j) = \Q\one_{C_j}$, so the linear Kneser theorem in the coordinatewise form of Mirandola and Zémor~\cite[Theorem~3.3]{MirandolaZemor2015} (see also~\cite[Theorem~4.1]{BeckLecouvey2017}), whose proof follows Hou, Leung and Xiang's extension-field version~\cite{HouLeungXiang2002} (whose separability hypothesis was removed in~\cite{BachocSerraZemor2018}), gives $r_j \ge 2v_j - 1$, hence $L_{\mathrm{int}} = \sum_j (r_j - v_j) \ge \sum_j (v_j - 1) = s + \delta_{HV}$.
 
 (3) Write $V = L \oplus U$ with $U = \operatorname{span}\{p_{A_1},\dots,p_{A_s}\}$. Since $L \subseteq \St(V^2)$, induction on $t \ge 2$ gives $V^t = V^2 + \sum_{r=3}^t U^r$. Since $p_Z \in V^t$ for some $t$ while $p_Z \notin V^2$, linear independence of $\{p_T : T \in \F\}$ gives $Z = \bigcup_{i \in J} A_i$ for some $J$ with $|J| \ge 3$. If a minimum-size representation $Z = \bigcup_{i \in J} A_i$ ($|J| \ge 3$) of $Z \in \Hh$ had $A_i \cup A_j = B \in \A$, expanding $p_B \in L + U$ and multiplying by $\prod_{r \in J \setminus \{i,j\}} p_{A_r}$ puts $p_Z \in V^2 + \sum_{t=3}^{|J|-1} U^t$, contradicting linear independence of $\{p_T : T \in \F\}$ and minimality of $|J|$.
 
@@ -342,7 +341,7 @@ Each intersection $Q_i\cap Q_j$ for $i\ne j$ lies in the mixed union image, sinc
 \appendix
 \section{Limits of pair-counting arguments}
 
-In the first example two balanced families of size $t!$ have only $O(t^4)$ distinct cross-unions. The second bounds how many fixed sources are needed if one counts only unions involving those sources.
+In the first example two balanced families of size $t!$ have only $O(t^4)$ distinct cross-unions. In the setting of Eccles's two-family question~\cite{GowersFUNC1}, every coordinate $z$ of these families satisfies $f_z(\F_t)+f_z(\mathcal{G}_t)=t!$ exactly. The second bounds how many fixed sources are needed if one counts only unions involving those sources.
 
 \begin{theorem}[Permutation collapse of balanced mixed support]\label{thm:perm-collapse}
 For every integer $t \ge 4$, there exist disjoint, empty-free, uniform antichains $\F_t, \mathcal{G}_t$ of $N = t!$ subsets of a $2t(t-2)$-element ground such that every coordinate $z$ satisfies exact balance $f_z(\F_t) + f_z(\mathcal{G}_t) = N$, while
@@ -384,6 +383,11 @@ R.~Ahlswede and D.~E.~Daykin,
 \emph{An inequality for the weights of two families of sets, their unions and intersections},
 Z.\ Wahrscheinlichkeitstheorie und Verw.\ Gebiete \textbf{43} (1978), 183--185.
 
+\bibitem{BachocSerraZemor2018}
+C.~Bachoc, O.~Serra and G.~Zémor,
+\emph{Revisiting Kneser's theorem for field extensions},
+Combinatorica \textbf{38}(4) (2018), 759--777; arXiv:1510.01354.
+
 \bibitem{BeckLecouvey2017}
 V.~Beck and C.~Lecouvey,
 \emph{Additive combinatorics methods in associative algebras},
@@ -394,10 +398,26 @@ H.~Bruhn and O.~Schaudt,
 \emph{The journey of the union-closed sets conjecture},
 Graphs Combin.\ \textbf{31} (2015), 2043--2074; arXiv:1309.3297.
 
+\bibitem{GowersFUNC1}
+T.~Gowers,
+\emph{FUNC1 --- strengthenings, variants, potential counterexamples},
+blog post, 29 January 2016, Strengthening~3 (due to T.~Eccles),
+\url{https://gowers.wordpress.com/2016/01/29/func1-strengthenings-variants-potential-counterexamples/}.
+
+\bibitem{HouLeungXiang2002}
+X.-D.~Hou, K.~H.~Leung and Q.~Xiang,
+\emph{A generalization of an addition theorem of Kneser},
+J.\ Number Theory \textbf{97}(1) (2002), 1--9.
+
 \bibitem{MirandolaZemor2015}
 D.~Mirandola and G.~Zémor,
 \emph{Critical pairs for the product Singleton bound},
 IEEE Trans.\ Inform.\ Theory \textbf{61}(9) (2015), 4928--4937; arXiv:1501.06419.
+
+\bibitem{Raz2017}
+A.~Raz,
+\emph{Note on the union-closed sets conjecture},
+Electron.\ J.\ Combin.\ \textbf{24}(3) (2017), \#P3.53; arXiv:1704.07022.
 
 \bibitem{Reimer2003}
 D.~Reimer,
