@@ -58,7 +58,6 @@
       "UnionGrowth/External/Frankl12Claims3/K0.lean",
       "UnionGrowth/External/Frankl12Claims3/K1.lean",
       "UnionGrowth/External/Frankl12Claims3/K10.lean",
-      "UnionGrowth/External/Frankl12Claims3/K11.lean",
       "UnionGrowth/External/Frankl12Claims3/K2.lean",
       "UnionGrowth/External/Frankl12Claims3/K3.lean",
       "UnionGrowth/External/Frankl12Claims3/K4.lean",
@@ -71,6 +70,8 @@
       "UnionGrowth/External/Frankl12Claims3/S1.lean",
       "UnionGrowth/External/Frankl12Claims3/S2.lean",
       "UnionGrowth/External/Frankl12Claims3/S3.lean",
+      "UnionGrowth/External/Frankl12Claims3/S4.lean",
+      "UnionGrowth/External/Frankl12Claims3/S5.lean",
       "UnionGrowth/External/Frankl12CombCount.lean",
       "UnionGrowth/External/Frankl12Cubes.lean",
       "UnionGrowth/External/Frankl12FCClass.lean",
@@ -134,13 +135,16 @@
       "UnionGrowth/External/Reimer.lean",
       "UnionGrowth/Paper01_CoordinatePinning.lean",
       "UnionGrowth/Paper01_FinitePinning.lean",
+      "UnionGrowth/Paper01_GramBounds.lean",
       "UnionGrowth/Paper01_Mixtures.lean",
       "UnionGrowth/Paper01_MixturesCorollary.lean",
+      "UnionGrowth/Paper01_MixturesMeasure.lean",
       "UnionGrowth/Paper01_SignedKernelMeasure.lean",
       "UnionGrowth/Paper01_SignedKernelMeasureFinite.lean",
       "UnionGrowth/Paper01_ThreePairs.lean",
       "UnionGrowth/Paper02_CounterexampleSizeAndKnill.lean",
       "UnionGrowth/Paper02_Frankl12.lean",
+      "UnionGrowth/Paper03_CompositionCount.lean",
       "UnionGrowth/Paper03_LexFourFunctions.lean",
       "UnionGrowth/Paper03_Remainders.lean",
       "UnionGrowth/Paper03_RemaindersDonor.lean",
@@ -166,6 +170,7 @@
       "UnionGrowth/Paper05_ReimerStability.lean",
       "UnionGrowth/Paper06_VCDimension.lean",
       "UnionGrowth/Paper07_MarkedSections.lean",
+      "UnionGrowth/Paper07_Sharpness.lean",
       "UnionGrowth/Pinning/Basic.lean",
       "UnionGrowth/Pinning/BlockScalar.lean",
       "UnionGrowth/Pinning/Envelopes.lean",
@@ -201,22 +206,22 @@
     {
       "path": "papers/01-pinning-entropy-beyond-single-coordinate.pdf",
       "label": "Paper 1: Coordinate Pinning and Polynomial Growth of Binary Unions (PDF)",
-      "bytes": 436421
+      "bytes": 438368
     },
     {
       "path": "papers/02-minimum-counterexample-size-and-knill-erratum.pdf",
       "label": "Paper 2: Counterexample Size and Symmetric Covers in Frankl's Conjecture (PDF)",
-      "bytes": 347772
+      "bytes": 347843
     },
     {
       "path": "papers/03-union-growth-structural-theorems.pdf",
       "label": "Paper 3: Counting Distinct Unions: Bounds and Equality Cases for UG (PDF)",
-      "bytes": 433229
+      "bytes": 433244
     },
     {
       "path": "papers/04-boolean-sums-xor-doubling-union-roots-and-graph-closures.pdf",
       "label": "Paper 4: Entropy, Doubling, and Equality Cases for Families of Sets (PDF)",
-      "bytes": 443852
+      "bytes": 443866
     },
     {
       "path": "papers/05-stability-in-reimers-average-size-theorem.pdf",
@@ -231,7 +236,7 @@
     {
       "path": "papers/07-sharp-union-growth-for-marked-sections.pdf",
       "label": "Paper 7: Sharp Union Growth for Families with Marked Sections (PDF)",
-      "bytes": 316087
+      "bytes": 314671
     }
   ],
   "links": [
@@ -240,5 +245,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "ecf09e65069c9bcdaba9120ecd518d828f7814a5"
+  "built_from": "7eaac23fe86f14093c62884bb43e8f1b699f3034"
 }
