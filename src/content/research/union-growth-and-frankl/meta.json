@@ -9,7 +9,7 @@
     "GPT (various versions)",
     "Lucas Wiman"
   ],
-  "abstract": "A collection of seven standalone research notes around Frankl's union-closed sets conjecture\nand the stronger union-growth inequality $a(d-1) \\ge \\binom{m}{2}$ for arbitrary finite set\nfamilies. Highlights include breaking strictly past the single-coordinate two-protocol entropy\nwall $c_* \\approx 0.38288526$ via random coordinate pinning (yielding $d \\ge m^{1 + 9.10 \\times 10^{-6}}$\nfor all families with $p \\le c_*$ and the unconditional Frankl bound $p \\ge 0.38289086574$),\na combinatorial $4q+3 \\ge 55$ lower bound repairing Hore's proof alongside a $C_4$ erratum to\nBruhn--Schaudt's proof of Knill's theorem, sharp stability in Reimer's average set size theorem,\nmixed-union VC-dimension bounds, sharp $2(1-p)$ union growth for marked sections, and equality\nand rigidity theorems for Boolean sums, XOR doubling, union convolution roots, regular star\nclosures, and subcubic semidistrim lattices.",
+  "abstract": "A collection of seven standalone research notes around Frankl's union-closed sets conjecture\nand the stronger union-growth inequality $a(d-1) \\ge \\binom{m}{2}$ for arbitrary finite set\nfamilies. Highlights include breaking strictly past the single-coordinate two-protocol entropy\nwall $c_* \\approx 0.38288526$ via random coordinate pinning (yielding $d \\ge m^{1 + 9.10 \\times 10^{-6}}$\nfor all families with $p \\le c_*$ and the unconditional Frankl bound $p \\ge 0.38289086574$),\na combinatorial $4q+3 \\ge 55$ lower bound repairing Hore's proof alongside a $C_4$ erratum to\nBruhn\u2013Schaudt's proof of Knill's theorem, sharp stability in Reimer's average set size theorem,\nmixed-union VC-dimension bounds, sharp $2(1-p)$ union growth for marked sections, and equality\nand rigidity theorems for Boolean sums, XOR doubling, union convolution roots, regular star\nclosures, and subcubic semidistrim lattices.",
   "description": "Seven standalone papers on Frankl's union-closed sets conjecture, the union-growth inequality, coordinate pinning past the single-coordinate entropy barrier, Reimer stability, VC dimension, and extremal set families.",
   "tags": [
     "combinatorics",
@@ -245,5 +245,5 @@
       "url": "https://github.com/lucaswiman/union-growth-conjecture"
     }
   ],
-  "built_from": "7eaac23fe86f14093c62884bb43e8f1b699f3034"
+  "built_from": "60d132482f5f2b1e4380dd458f211c2ea3a31e96"
 }
