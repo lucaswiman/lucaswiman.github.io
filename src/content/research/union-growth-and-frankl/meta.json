@@ -9,7 +9,7 @@
     "GPT (various versions)",
     "Lucas Wiman"
   ],
-  "abstract": "A collection of seven standalone research notes around Frankl's union-closed sets conjecture\nand the stronger union-growth inequality $a(d-1) \\ge \\binom{m}{2}$ for arbitrary finite set\nfamilies. Highlights include polynomial union growth up to the single-coordinate two-protocol\nentropy wall $c_* \\approx 0.38288526$ via random coordinate pinning ($d \\ge m^{1 + 9.10 \\times 10^{-6}}$\nfor all families with $p \\le c_*$, with a Lean-verified Frankl bound $p \\ge 0.38289086574$ that is\nbelow the $0.38297726$ of Sadhu\u2013Ursin), a $4q+3$ lower bound on the size of a counterexample\nrepairing Hore's proof alongside a gap in Bruhn\u2013Schaudt's proof of Knill's theorem, sharp\nstability in Reimer's average set size theorem, mixed-union VC-dimension bounds, union growth\nwith sharp exponent $2(1-p)$ for families whose marked sections are chains or Boolean subcubes,\nthe equality case of the Crmari\u0107\u2013Kova\u010d\u2013Shiraki entropy inequality for sums of Boolean vectors,\nan XOR-doubling criterion, rigidity of union-convolution roots, edgewise frequency bounds for\nregular star closures, and a strict-majority classification for subcubic semidistrim lattices.",
+  "abstract": "A collection of seven standalone research notes around Frankl's union-closed sets conjecture\nand the stronger union-growth inequality $a(d-1) \\ge \\binom{m}{2}$ for arbitrary finite set\nfamilies. Highlights include polynomial binary-union growth for arbitrary (non-closed) families\nup to the single-coordinate two-protocol entropy wall $c_* \\approx 0.38288526$ via random\ncoordinate pinning ($d \\ge m^{1 + 9.10 \\times 10^{-6}}$ for all families with $p \\le c_*$),\na $4q+3$ lower bound on the size of a counterexample repairing Hore's proof together with an\n$S_k$-symmetric $k$-cover reduction, sharp stability in Reimer's average set size theorem,\nmixed-union VC-dimension bounds, union growth with sharp exponent $2(1-p)$ for families whose\nmarked sections are chains or Boolean subcubes, the equality case of the Crmari\u0107\u2013Kova\u010d\u2013Shiraki\nentropy inequality for sums of Boolean vectors, an XOR-doubling criterion, rigidity of\nunion-convolution roots, edgewise frequency bounds for regular star closures, and a\nstrict-majority classification for subcubic semidistrim lattices.",
   "description": "Seven standalone papers on Frankl's union-closed sets conjecture, the union-growth inequality, coordinate pinning past the single-coordinate entropy barrier, Reimer stability, VC dimension, and extremal set families.",
   "tags": [
     "combinatorics",
@@ -206,12 +206,12 @@
     {
       "path": "papers/01-pinning-entropy-beyond-single-coordinate.pdf",
       "label": "Paper 1: Coordinate Pinning and Polynomial Growth of Binary Unions (PDF)",
-      "bytes": 443457
+      "bytes": 444355
     },
     {
-      "path": "papers/02-minimum-counterexample-size-and-knill-erratum.pdf",
+      "path": "papers/02-minimum-counterexample-size-and-symmetric-covers.pdf",
       "label": "Paper 2: Counterexample Size and Symmetric Covers in Frankl's Conjecture (PDF)",
-      "bytes": 354248
+      "bytes": 344677
     },
     {
       "path": "papers/03-union-growth-structural-theorems.pdf",
@@ -240,5 +240,5 @@
     }
   ],
   "links": [],
-  "built_from": "b2741d54967c0b90b75e78962ce8ce2929171155"
+  "built_from": "65f73a141a7f5dbf4ccac658268758409cf5fe64"
 }

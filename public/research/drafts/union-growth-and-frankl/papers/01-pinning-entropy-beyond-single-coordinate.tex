@@ -31,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-Let $\A$ be a family of $m\ge2$ distinct sets, and let $p$ be the largest fraction of its members containing any one element. If $p\le c_*$, where $c_*\approx0.38288526$, then $\A$ has at least $m^{1+9.10\times10^{-6}}$ distinct binary unions. Here $c_*$ is the sharp threshold for the single-coordinate two-protocol entropy bound. Conditioning on a random set of coordinates gives a further entropy gain near $c_*$ and implies that every nontrivial union-closed family has an element of frequency at least $0.38289086574\,m$. For union-closed families Sadhu and Ursin earlier obtained the larger constant $c_*+92\cdot10^{-6}$ by a related argument that uses the union-closedness of fibres; the argument here does not use closure.
+Let $\A$ be a finite family of $m\ge2$ distinct sets, not assumed union-closed, and let $p$ be the largest fraction of its members containing any one element. If $p\le c_*$, where $c_*\approx0.38288526$ is the sharp threshold for the single-coordinate two-protocol entropy bound, then $\A$ has at least $m^{1+9.10\times10^{-6}}$ distinct binary unions. Conditioning on a random set of coordinates yields this entropy gain near $c_*$ without using union closure of fibres, extending polynomial binary-union growth strictly past the single-coordinate threshold.
 
 For each fixed $p<1/2$ we also obtain polynomial growth when the coordinates become nearly independent given a label carrying $o(\ln m)$ information. In the opposite direction, among union-closed families of a fixed size, chains uniquely maximize the entropy of the union of two independent uniform members.
 \end{abstract}
@@ -51,9 +51,9 @@ For a uniform row $X\in\A$, every coupling of two copies has union entropy at mo
 \end{equation}
 where $q^*$ is the unique interior root of $(1-q)\ln(1-q)+q\ln(1+q)=0$. That $c_*$ is the limit of this single-coordinate method was shown in~\cite{Sadhu2026,Jiang2026,CostaSadhu2026}.
 
-Sadhu and Ursin~\cite{SadhuUrsin2026} passed $c_*$ for union-closed families: they prove that some element has frequency more than $(c_*+92\cdot10^{-6})m$. Their gain comes from applying the single-coordinate inequality to the fibres obtained by fixing a set of coordinates, which are again union-closed, and from averaging over random subsets of the high-entropy coordinates. Jiang's global coupling gives a further gain over the single-coordinate bound that depends on the size of the family~\cite{Jiang2026}; in~\cite{Bhattacharjee2026} it gives $c_*+\ln^2(2m-1)/(128\,m^2\ln^2m)$.
+Sadhu and Ursin~\cite{SadhuUrsin2026} passed $c_*$ for union-closed families: they prove that some element has frequency more than $(c_*+92\cdot10^{-6})m$. Their gain comes from applying the single-coordinate inequality to the fibres obtained by fixing a set of coordinates, which are again union-closed, and from averaging over random subsets of the high-entropy coordinates. Subsequent December~2026 preprints push the union-closed constant further using union closure: X.~Peng~\cite{XPeng2026} proves a Lean-verified bound of $0.384521$ via exact equal-frequency regularization, random prefixes, and coupled unions, and Astronage~\cite{Astronage2026} reports a strict $0.3850905$ bound with an independent Lean kernel replay (its verification record notes an interrupted full Comparator run, no reported human review, and no Lean formalization of a uniform gap above $0.3850905$). Jiang's global coupling gives a further gain over the single-coordinate bound that depends on the size of the family~\cite{Jiang2026}; in~\cite{Bhattacharjee2026} it gives $c_*+\ln^2(2m-1)/(128\,m^2\ln^2m)$.
 
-As in~\cite{SadhuUrsin2026}, the gain beyond $c_*$ here comes from conditioning on several coordinates together, but the closure of fibres is not used. The argument therefore also bounds the number of binary unions of a family that is not union-closed. For union-closed families it gives a smaller constant than~\cite{SadhuUrsin2026}: $c_*+5.6\cdot10^{-6}$ against $c_*+92\cdot10^{-6}$. We first put the single-coordinate bound in a form that keeps track of its surplus (Theorem~\ref{thm:signed-kernel}). We then expose a random set of coordinates in each row. If independent unions do not already supply the gain, the entropy left on a disjoint block does, after averaging over the exposed set (Theorem~\ref{thm:finite-pinning}). Corollary~\ref{cor:narrow-band} gives the resulting bounds on $d$ and on element frequencies. At fixed $p>0$, polynomial growth of $d/m$ also gives $a(d-1)\ge\binom m2$ for all sufficiently large $m$.
+As in~\cite{SadhuUrsin2026}, the gain beyond $c_*$ here comes from conditioning on several coordinates together, but the closure of fibres is not used. Our main focus is therefore polynomial growth of the binary union image $\D$ for arbitrary (non-closed) families up to $c_*$. We first put the single-coordinate bound in a form that keeps track of its surplus (Theorem~\ref{thm:signed-kernel}). We then expose a random set of coordinates in each row. If independent unions do not already supply the gain, the entropy left on a disjoint block does, after averaging over the exposed set (Theorem~\ref{thm:finite-pinning}). Corollary~\ref{cor:narrow-band} records the resulting polynomial growth bound for $d$ and its asymptotic union-growth consequence just above $c_*$ (together with its weaker union-closed specialization, superseded by~\cite{SadhuUrsin2026,XPeng2026,Astronage2026}). At fixed $p>0$, polynomial growth of $d/m$ also gives $a(d-1)\ge\binom m2$ for all sufficiently large $m$.
 
 Theorem~\ref{thm:mixtures} uses a prescribed random label in place of the exposed coordinates. The final section determines how large the independent union entropy can be when $d=m$. All entropies are in nats, and $0\ln0=0$.
 
@@ -183,9 +183,9 @@ Let $(c,w)$ be the exact signed-kernel pair $(c_*, w_*)$ (or either the Jiang or
 \end{enumerate}
 \end{theorem}
 
-The single-coordinate inequalities hold for arbitrary row laws, so they already bound $d$ for families that are not union-closed: for each fixed $p<\psi$ polynomial growth follows from~\cite{Gilmer2022,Sawin2022,Pebody2022,ChaseLovett2022}, and for $p<0.38287525$ it follows from~\eqref{eq:signed-kernel} alone, as the proof below shows. The range added by part~(1) of the corollary is the band $0.38287525\le p\le c_*$. For part~(2), the larger constant of~\cite{SadhuUrsin2026} was noted in the introduction.
+The single-coordinate inequalities hold for arbitrary row laws, so they already bound $d$ for families that are not union-closed: for each fixed $p<\psi$ polynomial growth follows from~\cite{Gilmer2022,Sawin2022,Pebody2022,ChaseLovett2022}, and for $p<0.38287525$ it follows from~\eqref{eq:signed-kernel} alone, as the proof below shows. The range added by part~(1) of the corollary is the band $0.38287525\le p\le c_*$. For part~(2), the larger union-closed bounds of~\cite{SadhuUrsin2026,XPeng2026,Astronage2026} were noted in the introduction.
 
-\begin{corollary}[Polynomial union growth and unconditional Frankl bound]\label{cor:narrow-band}
+\begin{corollary}[Polynomial union growth near $c_*$]\label{cor:narrow-band}
 \leavevmode
 \begin{enumerate}
  \item Every finite family $\A$ of $m \ge 2$ distinct sets with maximum frequency ratio $p = a/m \le c_*$ satisfies
@@ -438,6 +438,11 @@ R.~Alweiss, B.~Huang, and M.~Sellke,
 \emph{Improved lower bound for Frankl's union-closed sets conjecture},
 Electron.\ J.\ Combin.\ \textbf{31}(3) (2024), \#P3.35; arXiv:2211.11731.
 
+\bibitem{Astronage2026}
+A.~Astronage,
+\emph{A strict $38.50905\%$ frequency bound for union-closed families},
+HexagonMath preprint \href{https://hexagonmath.org/2612.00374v1}{2612.00374v1} (December 2026).
+
 \bibitem{Bhattacharjee2026}
 D.~Bhattacharjee and U.~Bhattacharya,
 \emph{Attaining the entropy limit for union-closed families: paper, interval verification and checks} (\texttt{eUUR}),
@@ -492,6 +497,11 @@ arXiv:2306.08824 (2023); also in \emph{Proc.\ 58th Annual Conference on Informat
 L.~Pebody,
 \emph{Extension of a method of Gilmer},
 arXiv:2211.13139 (2022).
+
+\bibitem{XPeng2026}
+X.~Peng,
+\emph{Frequent elements in union-closed families via random prefixes and coupled unions},
+HexagonMath preprint \href{https://hexagonmath.org/2612.00255v1}{2612.00255v1} (December 2026).
 
 \bibitem{Quas2022}
 A.~Quas,

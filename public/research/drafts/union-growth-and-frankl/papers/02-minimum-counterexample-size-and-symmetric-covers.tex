@@ -32,7 +32,7 @@
 \begin{abstract}
 Let $q$ be the least possible size of the union of a counterexample to Frankl's conjecture. We prove that every counterexample has at least $4q+3$ members. The argument repairs a missing case in Hore's proof of the $4q+1$ bound and excludes equality. With the computer-assisted bound $q\ge13$ of Vučković and Živković, the inequality proves Frankl's conjecture for families of at most 54 sets. Computer-assisted proofs have reached 54 sets (Bhattacharjee and Bhattacharya) and, more recently, 62 sets (Peng).
 
-We also reduce Frankl's conjecture to families covered by three interchangeable points. In these families the three frequencies approach $1/3$, and the sections containing just one cover point have the same pairwise intersection. A final note identifies a failed cover relation in a survey proof of Knill's theorem.
+We also reduce Frankl's conjecture to families covered by three interchangeable points. In these families the three frequencies approach $1/3$, and the sections containing just one cover point have the same pairwise intersection.
 \end{abstract}
 
 \section{Two reductions of Frankl's conjecture}
@@ -41,9 +41,9 @@ Frankl's conjecture asserts that in every finite union-closed family $\F$ with a
 
 Let $q$ be the minimum active universe size over all counterexamples. Lo Faro~\cite{LoFaro1994} (see~\cite{BruhnSchaudt2015}) and, independently, Roberts and Simpson~\cite{RobertsSimpson2010} obtained the bound $4q-1$. Hu~\cite{Hu2023} proved that a separating counterexample with the fewest members has at least $4|\U(\F)|-1$ members. Hore~\cite{Hore2018} gave an argument for $4q+1$ that leaves open the case in which a point in the family avoiding two chosen points misses only the empty set. Theorem~\ref{thm:4q3} treats this case and rules out equality for a family of minimum size. Its proof follows the argument and notation of Hore and of Roberts and Simpson, except for Case~1b and Step~2. Together with the verification on twelve points~\cite{VuckovicZivkovic2017}, it gives Frankl's conjecture through 54 members. Bhattacharjee and Bhattacharya~\cite{Bhattacharjee2026} obtained the same finite cutoff by a computer-assisted proof, and Peng~\cite{Peng2026} has since announced a computer-assisted proof for families of at most 62 sets.
 
-Theorem~\ref{thm:3cover} gives the second reduction for each $k\ge3$ and frequency threshold $1/k<\rho\le1/2$. The appendix treats the graph lattice in Knill's theorem.
+Theorem~\ref{thm:3cover} gives the second reduction for each $k\ge3$ and frequency threshold $1/k<\rho\le1/2$; for a different equal-frequency reduction that makes \emph{every} element of a union-closed family share the same frequency approaching the original maximum, see X.~Peng~\cite[Appendix~E]{XPeng2026}.
 
-\paragraph{Formal verification.} Lemma~\ref{lem:min-basics}, Theorem~\ref{thm:4q3}, both directions of Theorem~\ref{thm:3cover}, and Proposition~\ref{prop:knill-gap} have been formalized and machine-checked in Lean~4 with Mathlib, and the formal statements agree with the printed ones (modules \texttt{Paper02\_CounterexampleSizeAndKnill.lean} and \texttt{Paper02\_Frankl12.lean} of the \texttt{UnionGrowth} library). The 54-member consequence is proved there with no hypothesis: the cited theorem of Vučković and Živković~\cite{VuckovicZivkovic2017}, that every counterexample has at least $13$ active elements, has been independently re-derived in Lean and is checked by the Lean kernel, without trusting compiled code. For each weighted configuration the kernel checks certificates for the individual cubes. A counting argument combines their bounds by charging pairs of exterior triples to the unions they force. Only a table of integer inequalities remains in this step.
+\paragraph{Formal verification.} Lemma~\ref{lem:min-basics}, Theorem~\ref{thm:4q3}, and both directions of Theorem~\ref{thm:3cover} have been formalized and machine-checked in Lean~4 with Mathlib, and the formal statements agree with the printed ones (modules \texttt{Paper02\_CounterexampleSizeAndKnill.lean} and \texttt{Paper02\_Frankl12.lean} of the \texttt{UnionGrowth} library). The 54-member consequence is proved there with no hypothesis: the cited theorem of Vučković and Živković~\cite{VuckovicZivkovic2017}, that every counterexample has at least $13$ active elements, has been independently re-derived in Lean and is checked by the Lean kernel, without trusting compiled code. For each weighted configuration the kernel checks certificates for the individual cubes. A counting argument combines their bounds by charging pairs of exterior triples to the unions they force. Only a table of integer inequalities remains in this step.
 
 \section{Every Counterexample Has at Least \texorpdfstring{$4q+3$}{4q+3} Members}\label{sec:4q3}
 
@@ -236,31 +236,9 @@ Simultaneously permuting $C$ and the $k$ blocks inside every copy of $H$ gives a
 Finally, the section identities imply that $\mathcal U$ is union-closed. If $X\in F_i$ and $X\subseteq Y\in F_j$ with $j\ne i$, then $Y=X\cup Y\in K\subseteq F_i$, which proves the upper-ideal assertion.
 \end{proof}
 
-\appendix
-\section{The graph lattice in Knill's theorem}\label{sec:knill}
-
-Knill~\cite{Knill1991,Knill1994} proved Frankl's conjecture for nontrivial union-closed families admitting generators in which each ground element occurs at most twice. The generators are vertex stars of a graph, with a loop for an element occurring in just one generator. Llano et al.~\cite{Llano2008} gave another proof for simple graphs.
-
-For a graph $G=(V,E)$ and $X\subseteq V$, let $E_X$ consist of the edges with both endpoints in $X$. The induced-edge family $\Lcal(G)=\{E_X:X\subseteq V\}$ is closed under intersection, and its complements are exactly the unions of stars. The survey argument applies Reinhold's theorem for lower semimodular lattices~\cite{Reinhold2000} to $\Lcal(G)$.
-Call a vertex subset $X \subseteq V$ \emph{canonical} (or \emph{proper}) if $G[X]$ has no isolated vertices; then $X \mapsto E_X$ is an order isomorphism from canonical subsets of $V$ onto $(\Lcal(G), \subseteq)$.
-
-Bruhn and Schaudt~\cite[arXiv version~2, \S3.2, proof of Theorem~4]{BruhnSchaudt2015} assert that $\Lcal(G)$ is lower semimodular. This would imply that whenever $a\vee b$ covers both $a$ and $b$, both cover $a\wedge b$.
-Dorang and McCullough~\cite[Theorem~6.6]{DorangMcCullough2026} showed that this fails for the $4$-cycle, with the pair used below (up to relabelling), in the language of LCM lattices of edge ideals; for a simple graph that lattice is isomorphic to $\Lcal(G)$, its elements corresponding to induced subgraphs without isolated vertices. More generally, for a connected simple graph $G$ with at least one edge they prove that the lattice is lower semimodular if and only if $G$ is gap-free, $C_4$-free and diamond-free.
-
-\begin{proposition}[{\cite[Theorem~6.6]{DorangMcCullough2026}}]\label{prop:knill-gap}
-The induced-edge lattice $\Lcal(C_4)$ fails lower semimodularity.
-\end{proposition}
-
-\begin{proof}
-Number the vertices of the cycle in cyclic order. Let $A=\{0,1,3\}$ and $B=\{1,2,3\}$, and put $a=E_A$, $b=E_B$. Their join $E_V$ covers both, since $V$ is the only vertex set properly containing either triple. Their meet $E_{A\cap B}$ is empty, yet
-\[
- \varnothing\subsetneq \{01\}=E_{\{0,1\}}\subsetneq a,
- \qquad
- \varnothing\subsetneq \{12\}=E_{\{1,2\}}\subsetneq b.
-\]
-\end{proof}
-
-In the survey proof, $A\cup B=B\cup\{v\}$ gives $A=(A\cap B)\cup\{v\}$, from which the authors infer that $E_A$ covers $E_{A\cap B}$. Their cover criterion assumes a canonical vertex set at the lower endpoint. Here $A\cap B=\{1,3\}$ has two isolated vertices. Knill's original proof uses local graph structure and Kleitman's lemma~\cite{Knill1994}.
+\begin{remark}[Global equal-frequency regularization]
+Theorem~\ref{thm:3cover} equalizes the frequencies of the $k$ cover points near $1/k$ while enforcing $S_k$ symmetry and common-core sunflower sections. In a complementary direction, X.~Peng~\cite[Appendix~E]{XPeng2026} shows that starting from any union-closed family of maximum frequency $p$, one can use rare markers and small integer count adjustments to construct union-closed families in which \emph{every} ground element has the exact same frequency approaching $p$.
+\end{remark}
 
 \begin{thebibliography}{99}
 
@@ -274,11 +252,6 @@ H.~Bruhn and O.~Schaudt,
 \emph{The journey of the union-closed sets conjecture},
 Graphs Combin.\ \textbf{31} (2015), 2043--2074; arXiv:1309.3297.
 
-\bibitem{DorangMcCullough2026}
-M.~Dorang and J.~McCullough,
-\emph{Properties of LCM lattices of monomial ideals},
-Combin.\ Theory \textbf{6}(3) (2026), \href{https://doi.org/10.5070/C6.69941}{doi:10.5070/C6.69941}; arXiv:2505.08722.
-
 \bibitem{Hore2018}
 A.~Hore,
 \emph{A lower bound for the minimal counter-example to Frankl's conjecture},
@@ -288,21 +261,6 @@ Australas.\ J.\ Combin.\ \textbf{72}(2) (2018), 350--356.
 Y.~Hu,
 \emph{On the union-closed sets conjecture},
 Discrete Math.\ \textbf{346}(8) (2023), 113430; arXiv:1706.06167.
-
-\bibitem{Knill1991}
-E.~Knill,
-\emph{Generalized degrees and densities for families of sets},
-PhD thesis, University of Colorado at Boulder (1991); arXiv:math/9411220.
-
-\bibitem{Knill1994}
-E.~Knill,
-\emph{Graph generated union-closed families of sets},
-arXiv:math/9409215 (1994).
-
-\bibitem{Llano2008}
-B.~Llano, J.~J.~Montellano-Ballesteros, E.~Rivera-Campo, and R.~Strausz,
-\emph{On conjectures of Frankl and El-Zahar},
-J.\ Graph Theory \textbf{57} (2008), 344--352.
 
 \bibitem{LoFaro1994}
 G.~Lo Faro,
@@ -314,15 +272,15 @@ R.~M.~Norton and D.~G.~Sarvate,
 \emph{A note of the union-closed sets conjecture},
 J.\ Austral.\ Math.\ Soc.\ Ser.\ A \textbf{55} (1993), 411--413.
 
+\bibitem{XPeng2026}
+X.~Peng,
+\emph{Frequent elements in union-closed families via random prefixes and coupled unions},
+HexagonMath preprint \href{https://hexagonmath.org/2612.00255v1}{2612.00255v1} (December 2026).
+
 \bibitem{Peng2026}
 Y.~J.~Peng,
 \emph{Frankl's union-closed sets conjecture for families of at most 62 sets},
 Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24386035}{doi:10.5281/zenodo.24386035}.
-
-\bibitem{Reinhold2000}
-J.~Reinhold,
-\emph{Frankl's conjecture is true for lower semimodular lattices},
-Graphs Combin.\ \textbf{16}(1) (2000), 115--116.
 
 \bibitem{RobertsSimpson2010}
 I.~Roberts and J.~Simpson,
