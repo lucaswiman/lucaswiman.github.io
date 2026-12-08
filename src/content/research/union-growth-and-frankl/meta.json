@@ -1,7 +1,7 @@
 {
   "slug": "union-growth-and-frankl",
   "title": "Union Growth, Coordinate Pinning, and Frankl's Conjecture",
-  "subtitle": "Seven standalone notes on binary union growth, entropy barriers, stability, VC dimension, and extremal set families",
+  "subtitle": "Proposing the Union Growth Conjecture: seven standalone notes on binary union growth, Frankl's conjecture, and extremal set families",
   "date": "2026-11-30",
   "updated": null,
   "authors": [
@@ -9,8 +9,8 @@
     "GPT (various versions)",
     "Lucas Wiman"
   ],
-  "abstract": "A collection of seven standalone research notes around Frankl's union-closed sets conjecture\nand the stronger union-growth inequality $a(d-1) \\ge \\binom{m}{2}$ for arbitrary finite set\nfamilies. Highlights include polynomial binary-union growth for arbitrary (non-closed) families\nup to the single-coordinate two-protocol entropy wall $c_* \\approx 0.38288526$ via random\ncoordinate pinning ($d \\ge m^{1 + 9.10 \\times 10^{-6}}$ for all families with $p \\le c_*$),\na $4q+3$ lower bound on the size of a counterexample repairing Hore's proof together with an\n$S_k$-symmetric $k$-cover reduction, sharp stability in Reimer's average set size theorem,\nmixed-union VC-dimension bounds, union growth with sharp exponent $2(1-p)$ for families whose\nmarked sections are chains or Boolean subcubes, the equality case of the Crmari\u0107\u2013Kova\u010d\u2013Shiraki\nentropy inequality for sums of Boolean vectors, an XOR-doubling criterion, rigidity of\nunion-convolution roots, edgewise frequency bounds for regular star closures, and a\nstrict-majority classification for subcubic semidistrim lattices.",
-  "description": "Seven standalone papers on Frankl's union-closed sets conjecture, the union-growth inequality, coordinate pinning past the single-coordinate entropy barrier, Reimer stability, VC dimension, and extremal set families.",
+  "abstract": "We propose the Union Growth Conjecture\u2014a new generalization of Frankl's union-closed sets\nconjecture to arbitrary finite set families without union closure\u2014asserting that every finite\nfamily of $m$ distinct sets containing $\\varnothing$, with maximum element frequency $a$ and $d$\ndistinct binary unions, satisfies $a(d-1) \\ge \\binom{m}{2}$. Collected in seven standalone,\nLean 4\u2013formalized research notes, our results establish the conjecture for downward-closed\nbinary images and fixed-composition classes (with equality classifications), prove its\nequivalence to Frankl's conjecture already at $d = m+1$, extend polynomial binary-union growth\nfor arbitrary non-closed families past the single-coordinate two-protocol entropy wall\n$c_* \\approx 0.38288526$ via random coordinate pinning ($d \\ge m^{1 + 9.10 \\times 10^{-6}}$),\nand prove companion theorems on counterexample size ($4q+3$) and symmetric covers, sharp\nstability in Reimer's average set size theorem, mixed-union VC-dimension bounds, sharp\n$2(1-p)$ union growth for marked sections, Boolean-sum entropy equality, XOR-doubling,\nunion-convolution roots, regular star closures, and subcubic semidistrim lattices.",
+  "description": "Proposing the Union Growth Conjecture\u2014a new generalization of Frankl's conjecture to arbitrary non-closed set families\u2014together with seven Lean-verified papers on binary union growth, coordinate pinning, Reimer stability, VC dimension, and extremal set families.",
   "tags": [
     "combinatorics",
     "frankl",
@@ -216,7 +216,7 @@
     {
       "path": "papers/03-union-growth-structural-theorems.pdf",
       "label": "Paper 3: Counting Distinct Unions: Bounds and Equality Cases for UG (PDF)",
-      "bytes": 441483
+      "bytes": 464320
     },
     {
       "path": "papers/04-boolean-sums-xor-doubling-union-roots-and-graph-closures.pdf",
@@ -240,5 +240,5 @@
     }
   ],
   "links": [],
-  "built_from": "65f73a141a7f5dbf4ccac658268758409cf5fe64"
+  "built_from": "75bc6e5b6733a7a63fa62755e6e9ccf59e077fd4"
 }

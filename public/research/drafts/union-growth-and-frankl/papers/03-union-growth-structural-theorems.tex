@@ -8,6 +8,7 @@
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
+\newtheorem{conjecture}{Conjecture}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -41,20 +42,25 @@
 \maketitle
 
 \begin{abstract}
-For a finite set family $\A$ with $m$ members and $\varnothing\in\A$, let $a$ be the largest element frequency and $d$ the number of distinct binary unions. The union-growth conjecture asks whether $a(d-1)\ge\binom m2$. We prove it when the binary unions form a downward-closed family and when the nonempty members form a full fixed-composition class. We characterize equality in both cases. For arbitrary families the restriction to $d=m+1$ is equivalent to Frankl's conjecture.
+We propose a new generalization of Frankl's union-closed sets conjecture to arbitrary finite set families without any union-closure hypothesis. For a finite set family $\A$ with $m$ members and $\varnothing\in\A$, let $a$ be the largest element frequency and $d$ the number of distinct binary unions. Our \emph{union-growth conjecture} asserts that $a(d-1)\ge\binom m2$, reducing to Frankl's conjecture $a\ge m/2$ when $d=m$ and trading element rarity directly against binary union excess $d-m$ in general. We prove this conjecture when the binary unions form a downward-closed family and when the nonempty members form a full fixed-composition class, characterizing equality in both cases, and show that its restriction to a single new union ($d=m+1$) is already logically equivalent to Frankl's conjecture.
 
-Two estimates apply to arbitrary families. A distinct-pair four-functions inequality bounds $\binom m2$ by the product of the numbers of strict unions and strict intersections. An injection from overlapping rising intervals gives an error term in Reimer's average-size bound in terms of $d-m$. We also classify the first nonzero case in a stabilizer bound for the span of the union monomials, and give a finite entropy criterion sufficient to produce counterexamples.
+Two further estimates apply to arbitrary families. A distinct-pair four-functions inequality bounds $\binom m2$ by the product of the numbers of strict unions and strict intersections. An injection from overlapping rising intervals gives an error term in Reimer's average-size bound in terms of $d-m$. We also classify the first nonzero case in a stabilizer bound for the span of the union monomials, and give a finite entropy criterion sufficient to produce counterexamples.
 \end{abstract}
 
-\section{The union-growth inequality}
+\section{The union-growth conjecture}
 
 Let $\A \subseteq 2^E$ be a finite family of $m = |\A|$ distinct sets (called \emph{sources}) with $\varnothing \in \A$, and let $\D = \A^{\vee 2} = \{P \cup Q : P,Q \in \A\}$ be its set of $d = |\D|$ distinct binary unions, with binary excess $\gamma = d - m \ge 0$. Set $a = \max_{x \in E} f_x$ where $f_x = |\{P \in \A : x \in P\}|$ (taking $a = 0$ if $E = \varnothing$).
 
-The union-growth conjecture asks whether every such family satisfies
+We propose the following generalization of Frankl's union-closed sets conjecture~\cite{BruhnSchaudt2015} to arbitrary finite families.
+
+\begin{conjecture}[Union Growth Conjecture]\label{conj:UG}
+Every finite family $\A \subseteq 2^E$ of $m$ distinct sets with $\varnothing \in \A$ satisfies
 \begin{equation}\label{eq:UG}
  a(d - 1) \ge \binom{m}{2}.
 \end{equation}
-For a union-closed family with $m\ge2$ we have $d=m$, so~\eqref{eq:UG} reduces to Frankl's conjecture $a\ge m/2$~\cite{BruhnSchaudt2015}. When $a<m/2$, the question is how many additional unions $\D\setminus\A$ must contain. For two families $\F,\mathcal{G}$ with few distinct unions $F\cup G$, Eccles asked (see~\cite{GowersFUNC1}) for a function $\phi$ such that $|\F|=r$, $|\mathcal{G}|=s$ and at most $t$ distinct unions force some $x$ with $f_x(\F)+f_x(\mathcal{G})\ge\phi(r,s,t)$;~\eqref{eq:UG} is an explicit choice in the diagonal case $\F=\mathcal{G}$.
+\end{conjecture}
+
+For a union-closed family with $m\ge2$ we have $d=m$, so~\eqref{eq:UG} reduces directly to Frankl's conjecture $a\ge m/2$. Dropping global closure asks how many additional binary unions $\D\setminus\A$ must appear when $a<m/2$. Conjecture~\ref{conj:UG} is sharp on several natural extremal families: bottom plus singletons, full Boolean cubes $2^E$, and top-deleted cubes $2^E\setminus\{E\}$ (Theorem~\ref{thm:downward}). A qualitative two-family precursor was raised by Eccles (see~\cite{GowersFUNC1}), asking for a function $\phi$ such that $|\F|=r$, $|\mathcal{G}|=s$ and at most $t$ distinct unions $F\cup G$ force some $x$ with $f_x(\F)+f_x(\mathcal{G})\ge\phi(r,s,t)$; Conjecture~\ref{conj:UG} proposes an explicit, sharp inequality in the diagonal case $\F=\mathcal{G}$.
 
 Even the first possible excess, $d-m=1$, detects every failure of Frankl's conjecture.
 
