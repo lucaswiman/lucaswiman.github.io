@@ -18,7 +18,7 @@
     "entropy",
     "extremal-set-theory"
   ],
-  "draft": true,
+  "draft": false,
   "toc": true,
   "pdf": null,
   "source": "union-growth-and-frankl-source.tar.gz",
@@ -240,5 +240,5 @@
     }
   ],
   "links": [],
-  "built_from": "75bc6e5b6733a7a63fa62755e6e9ccf59e077fd4"
+  "built_from": "d1f7fe4ac0ebc7d7bf9ccc466d658aa3c5660d9e"
 }
