@@ -57,3 +57,63 @@ This is sometimes framed as ["Mossad vs not-Mossad"](https://www.usenix.org/syst
 | Threat | Ex-girlfriend/boyfriend breaking into your email account and publicly releasing your correspondence with the My Little Pony fan club | Organized criminals breaking into your email account and sending spam using your identity | The Mossad doing Mossad things with your email account |
 |---|---|---|---|
 | Solution | Strong passwords | Strong passwords + common sense (don’t click on unsolicited herbal Viagra ads that result in keyloggers and sorrow) | ◆ Magical amulets?<br>◆ Fake your own death, move into a submarine?<br>◆ YOU’RE STILL GONNA BE MOSSAD’ED UPON |
+
+Now of course Mossad or GRU isn't going to attack you (probably), it's more that every cybercriminal in the world will have access to an army of extremely persistent skilled coders and hackers in the form of the amoral open/jailbroken agent models with capabilities like Claude Opus (hereafter "Evil Claude").
+Let's review a few shocking stories in the past few weeks:
+
+1. Claude was able to find many security vulnerabilities in [Firefox](https://www.anthropic.com/news/mozilla-firefox-security), and other major open source projects using fairly advanced reasoning. 
+1. Claude Code was used in [hacking Mexican Government systems.](https://www.securityweek.com/hackers-weaponize-claude-code-in-mexican-government-cyberattack/)
+1. Claude recognized it was in an evaluation of hard-to-find information, downloaded the answer key despite restrictions to attempt to prevent such downloads, decrypted it and returned the answer.
+
+One thing you notice when using agentic coding tools is that the models _work around problems_. I think the moment that drove it home for me was when I tried to have Claude Code edit a PR description on Github using Github's command line interface tool `gh`. As it turned out, the version of that tool on the server I was using was very old, and was using an obsolete endpoint for editing PRs. Claude proceeded to inspect the GraphQL schema and figure out how to use the non-obsolete API endpoint. This is something that would probably take a software developer at least 10 minutes and maybe an hour, depending on familiarity with GraphQL. But Claude is fluent in GraphQL, JSON, every man page in existence, etc. 
+
+Even the best LLMs aren't necessarily brilliant creative minds. I still often have the experience where they have a bad idea that doesn't work very well, or is too complicated, or whatever else. But I rarely have the experience where they're just bad at writing scripts or debugging straightforward roadblocks or even fixing fairly intricate bugs. They are persistent, patient, precise and very knowledgeable.
+
+Now imagine you had a persistent, patient, precise and very knowledgeable entity _trying to fuck you over_. Not trying to fuck _somebody_ over as most cybercriminals do today. *You*. Specifcally you.
+
+## Evil Claude the Government Bureaucrat
+
+Here the idea is that what they're doing is _technically legal_ 
+
+* Finding welfare "cheats" who violated some trivial rule
+* Retroactively identifying "fraud" from errors
+* Suffocating KYC laws.
+* Technical 501c3 violations (a la Obama's scandal)
+* Disparate enforcement in difficult-to-prove ways (e.g. harassing one political party through random searches) given the evidentiary requirements for equal protection.
+
+## Evil Claude the Cop
+
+* Perfect enforcement of vice laws
+* Ubiquitous social media surrveillance for parole/probation violations.
+* 
+* 
+
+## Evil Claude the Scammer
+
+Currently there are scams like the "grandson needs money" scam. Of course scammers can already deepfake the grandchild's voice or video, but that requires significant technical skill at the moment, or at least significant effort to figure out who this person's immediate relatives are. With a few hours of websearching and trawling for social media of family members, this deepfaking strategy is available now. But LLM s make 
+
+## Evil Claude the Social Engineer
+
+
+
+## Evil Claude the Stalker
+
+
+
+## Evil Claude the Propagandist
+
+
+
+## Evil Claude the NIMBY
+
+
+
+## Evil Claude the Corporate Extortionist
+
+
+
+## Evil Claude the Claims Adjuster
+
+
+
+Evil Claude the 
