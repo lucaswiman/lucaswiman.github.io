@@ -25,7 +25,9 @@ const description = summary(report, 160);
 
 const { paperPdfAssets, dataAssets, hasTopPapers, hasManifest } = splitReportResources(d);
 
-const bodySections = extractReportSections(report.rendered?.html ?? '');
+const bodyHtml = report.rendered?.html ?? '';
+const bodySections = extractReportSections(bodyHtml);
+const hasMath = /\\\(|\\\[|\$\$|class="math\b/.test(bodyHtml);
 const tocSections: ReportSection[] = [
   ...(d.abstract ? [{ id: 'abstract', html: 'Abstract' }] : []),
   ...bodySections,
@@ -57,6 +59,7 @@ const citationDate = d.date.toISOString().slice(0, 10).replaceAll('-', '/');
   ogType="article"
   publishedTime={d.date}
   noindex={d.draft}
+  math={hasMath ? 'client' : 'none'}
   wide={showToc}
 >
   <Fragment slot="head">

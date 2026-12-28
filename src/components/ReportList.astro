@@ -13,7 +13,7 @@ const { reports } = Astro.props;
     {reports.map((report) => (
       <li>
         <span class="post-meta">{formatDate(report.data.date, 'short')}</span>
-        <h3><a href={reportUrl(report)}>{report.data.title}</a></h3>
+        <h2><a href={reportUrl(report)}>{report.data.title}</a></h2>
         {(report.data.description || report.data.abstract) && (
           <p class="report-summary">{report.data.description || report.data.abstract}</p>
         )}

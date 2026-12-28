@@ -1,6 +1,7 @@
 ---
 title: "How to retrieve a file in git by its object hash"
 date: 2020-09-23
+description: "How to hash a file's contents with git hash-object and retrieve that exact blob later using git show or git cat-file, independent of commit hashes."
 ---
 In certain circumstances, you may want to retrieve a file in [git](https://en.wikipedia.org/wiki/Git) by some short identifier.
 

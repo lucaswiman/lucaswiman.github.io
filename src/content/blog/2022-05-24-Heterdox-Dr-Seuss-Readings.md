@@ -1,6 +1,7 @@
 ---
 title: Heterodox Readings of Dr. Seuss
 date: 2022-05-24
+description: "Tongue-in-cheek contrarian readings of classic Dr. Seuss books, from Yertle the Turtle and The Lorax to Green Eggs and Ham."
 ---
 **Yertle the Turtle**: An allegory for the Kennedy assassination. When the arrogant leader King Yertle the Turtle (Kennedy) attempts to reach higher than the moon, a small turtle named Mack (Lee Harvey Oswald) topples his regime.
 

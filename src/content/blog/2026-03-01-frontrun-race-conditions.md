@@ -1,19 +1,19 @@
 ---
 title: "Announcing Frontrun"
 date: 2026-03-01
-description: "Frontrun is a Python library for deterministic concurrency testing: it reproduces race conditions by controlling thread interleavings, with trace markers, bytecode fuzzing, and DPOR."
+description: "Frontrun is a Python library for deterministic concurrency testing, reproducing race conditions via trace markers, bytecode fuzzing, and DPOR."
 ---
 
 ## tl;dr
 
 
-Check out the [documentation](https://lucaswiman.github.io/frontrun), the [GitHub repo](https://github.com/lucaswiman/frontrun), or install it from [PyPI](https://pypi.org/project/frontrun/):
+Check out the [documentation](https://lucaswiman.github.io/frontrun/), the [GitHub repo](https://github.com/lucaswiman/frontrun), or install it from [PyPI](https://pypi.org/project/frontrun/):
 
 ```
 pip install frontrun
 ```
 
-I also wrote a [follow-up post about building frontrun with Claude Code](/blog/2026-03-01-building-frontrun-with-claude).
+I also wrote a [follow-up post about building frontrun with Claude Code](/blog/2026-03-01-building-frontrun-with-claude/).
 
 ## Concurrency testing
 
@@ -125,7 +125,7 @@ But setting it up often required intricate mocking or adding test-only hooks, so
 
 ## Testing under `frontrun`
 
-After a few weeks of building with Claude Code (more on that [in a follow-up post](/blog/2026-02-26-building-frontrun-with-claude)), I ended up with something that I think is pretty promising.
+After a few weeks of building with Claude Code (more on that [in a follow-up post](/blog/2026-03-01-building-frontrun-with-claude/)), I ended up with something that I think is pretty promising.
 
 If you define an _invariant_, you can point `frontrun` at buggy code with something much like an ordinary unit test assertion.
 In our case, the invariant is that both of the deposits should be counted, so no matter how you order the test, you should end up with a balance of $200.

@@ -1,31 +1,47 @@
 ---
 interface Props {
   title?: string;
+  /** Override the full <title> string (e.g. homepage). */
+  fullTitle?: string;
   description?: string;
-  useMath?: boolean;
+  /**
+   * 'none': load no KaTeX assets.
+   * 'css': load only KaTeX CSS (for build-time rendered markdown math).
+   * 'client': load KaTeX CSS + JS auto-render (for raw HTML / pandoc math).
+   */
+  math?: 'none' | 'css' | 'client';
   pwa?: 'nn-chess';
   ogType?: 'website' | 'article';
   publishedTime?: Date;
-  /** Keep the page out of search engines (draft previews). */
+  /** Optional social preview image path or URL; defaults to /og-default.png. */
+  image?: string;
+  /** Keep the page out of search engines (draft previews, 404, archived posts). */
   noindex?: boolean;
+  /** Omit rel="canonical" and og:url (e.g. 404 error pages). */
+  noCanonical?: boolean;
   /** Allow wider main container (e.g. research reports with side navigation). */
   wide?: boolean;
 }
 
 const {
   title,
+  fullTitle,
   description = 'Lucas Wiman on programming, Python, concurrency testing, and mathematics.',
-  useMath = true,
+  math = 'none',
   pwa,
   ogType = 'website',
   publishedTime,
+  image = '/og-default.png',
   noindex = false,
+  noCanonical = false,
   wide = false,
 } = Astro.props;
 const siteTitle = 'Lucas Wiman';
-const pageTitle = title ? `${title} | ${siteTitle}` : siteTitle;
+const pageTitle = fullTitle ?? (title ? (title.length > 55 ? title : `${title} | ${siteTitle}`) : siteTitle);
 const year = new Date().getFullYear();
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(image, Astro.site).href;
+const isDefaultOgImage = image === '/og-default.png';
 
 import '../styles/main.scss';
 import { publishedReports } from '../lib/research';
@@ -41,19 +57,29 @@ const showResearch = (await publishedReports()).length > 0;
   <title>{pageTitle}</title>
   <meta name="description" content={description}>
   <meta name="author" content="Lucas Wiman">
-  <link rel="canonical" href={canonical}>
+  <meta name="google-site-verification" content="YM5YQ9pJ70Slwz88O4X6uQ2_7fPyo0lgIDdom_mYsh0">
+  {!noCanonical && <link rel="canonical" href={canonical}>}
   {noindex && <meta name="robots" content="noindex, nofollow">}
   <link rel="sitemap" href="/sitemap-index.xml">
+  {!pwa && <link rel="icon" type="image/svg+xml" href="/favicon.svg">}
 
   <meta property="og:site_name" content={siteTitle}>
   <meta property="og:title" content={title ?? siteTitle}>
   <meta property="og:description" content={description}>
   <meta property="og:type" content={ogType}>
-  <meta property="og:url" content={canonical}>
+  {!noCanonical && <meta property="og:url" content={canonical}>}
   <meta property="og:locale" content="en_US">
+  <meta property="og:image" content={ogImage}>
+  {isDefaultOgImage && (
+    <>
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+    </>
+  )}
   {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()}>}
   {publishedTime && <meta property="article:author" content="Lucas Wiman">}
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content={ogImage}>
   <meta name="twitter:site" content="@lucaswiman">
   <meta name="twitter:creator" content="@lucaswiman">
   <slot name="head" />
@@ -76,7 +102,7 @@ const showResearch = (await publishedReports()).length > 0;
       <link rel="apple-touch-icon" href="/nn-chess/apple-touch-icon.png" />
       <link rel="icon" type="image/png" sizes="32x32" href="/nn-chess/favicon-32.png" />
       <link rel="icon" type="image/png" sizes="16x16" href="/nn-chess/favicon-16.png" />
-      <style>
+      <style is:inline>
         #nn-update-toast {
           position: fixed;
           bottom: 24px;
@@ -125,7 +151,7 @@ const showResearch = (await publishedReports()).length > 0;
           background: #2a5aba;
         }
       </style>
-      <script>
+      <script is:inline>
         // ── service-worker registration ──────────────────────────────────────
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {
@@ -216,23 +242,29 @@ const showResearch = (await publishedReports()).length > 0;
     </>
   )}
 
-  {useMath && (
+  {math !== 'none' && (
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/katex.min.css" integrity="sha384-Wsr4Nh3yrvMf2KCebJchRJoVo1gTU6kcP05uRSh5NV3sj9+a8IomuJoQzf3sMq4T" crossorigin="anonymous">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/katex.min.js" integrity="sha384-+W9OcrYK2/bD7BmUAk+xeFAyKp0QjyRQUCxeU31dfyTt/FrPsUgaBTLLkVf33qWt" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
-    <script>
-      document.addEventListener("DOMContentLoaded", function() {
-        renderMathInElement(document.body, {
-          delimiters: [
-            {left: "$$", right: "$$", display: true},
-            {left: "\\[", right: "\\]", display: true},
-            {left: "[%", right: "%]", display: true},
-            {left: "$", right: "$", display: false},
-            {left: "\\(", right: "\\)", display: false}
-          ]
+  )}
+  {math === 'client' && (
+    <>
+      <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/katex.min.js" integrity="sha384-+W9OcrYK2/bD7BmUAk+xeFAyKp0QjyRQUCxeU31dfyTt/FrPsUgaBTLLkVf33qWt" crossorigin="anonymous"></script>
+      <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.28/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+      <script is:inline>
+        document.addEventListener("DOMContentLoaded", function() {
+          if (typeof renderMathInElement === "function") {
+            renderMathInElement(document.body, {
+              delimiters: [
+                {left: "$$", right: "$$", display: true},
+                {left: "\\[", right: "\\]", display: true},
+                {left: "[%", right: "%]", display: true},
+                {left: "$", right: "$", display: false},
+                {left: "\\(", right: "\\)", display: false}
+              ]
+            });
+          }
         });
-      });
-    </script>
+      </script>
+    </>
   )}
 </head>
 <body>
@@ -241,7 +273,7 @@ const showResearch = (await publishedReports()).length > 0;
       <a class="site-title" href="/">{siteTitle}</a>
       <nav class="site-nav">
         {showResearch && <a href="/research/">Research</a>}
-        <a href="/about">About</a>
+        <a href="/about/">About</a>
         <a href="/feed.xml">RSS</a>
       </nav>
     </div>
@@ -281,7 +313,7 @@ const showResearch = (await publishedReports()).length > 0;
         }
       });
     }
-    window.onload = wrap_img;
+    document.addEventListener('DOMContentLoaded', wrap_img);
   </script>
 </body>
 </html>

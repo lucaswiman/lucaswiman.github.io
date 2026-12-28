@@ -1,6 +1,7 @@
 ---
 title:  "Prosaic Prolog: Unit testing with SWI Prolog"
 date: 2015-12-05
+description: "A practical guide to setting up a project layout and running PlUnit unit tests from the command line in SWI-Prolog."
 ---
 I've been trying to learn Prolog, since it seems to be built out of a very different and beautiful set of paradigms than any other programming language I've used.
 

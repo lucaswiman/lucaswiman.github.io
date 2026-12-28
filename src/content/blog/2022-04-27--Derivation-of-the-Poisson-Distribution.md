@@ -1,6 +1,7 @@
 ---
 title: Derivation of the Poisson Distribution
 date: 2022-04-27
+description: "Deriving the Poisson probability mass function as the large-n limit of the binomial distribution using the limit definition of exp(x)."
 ---
 This post contains my notes from trying to understand where the Poisson distribution comes from.
 
@@ -86,7 +87,7 @@ plt.show()
 <div class="output_area" markdown="1">
 
 
-![png](/images/2022-04-27--Derivation-of-the-Poisson-Distribution_files/output_3_0.png)
+![Binomial PMF plot for n = 40,000 trials and p = 1/1,000, peaking around k = 40](/images/2022-04-27--Derivation-of-the-Poisson-Distribution_files/output_3_0.png)
 
 
 </div>
@@ -136,7 +137,7 @@ plt.show()
 <div class="output_area" markdown="1">
 
 
-![png](/images/2022-04-27--Derivation-of-the-Poisson-Distribution_files/output_5_0.png)
+![Poisson PMF plot for lambda = 40, matching the binomial limit](/images/2022-04-27--Derivation-of-the-Poisson-Distribution_files/output_5_0.png)
 
 
 </div>

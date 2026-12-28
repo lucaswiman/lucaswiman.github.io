@@ -5,6 +5,7 @@ import { publishedReports, summary } from '../lib/research';
 
 export async function GET(context: { site: URL }) {
   const posts = (await getCollection('blog'))
+    .filter((post) => !post.data.noindex)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
   const items = [

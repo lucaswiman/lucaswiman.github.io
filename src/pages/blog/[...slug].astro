@@ -14,7 +14,9 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const description = post.data.description ?? excerpt(post.body ?? '');
+const renderedHtml = post.rendered?.html ?? '';
+const math = renderedHtml.includes('class="katex"') ? 'css' : 'none';
 ---
-<PostLayout title={post.data.title} date={post.data.date} description={description}>
+<PostLayout title={post.data.title} date={post.data.date} description={description} image={post.data.image} noindex={post.data.noindex} math={math}>
   <Content />
 </PostLayout>

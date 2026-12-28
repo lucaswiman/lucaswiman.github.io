@@ -1,6 +1,7 @@
 ---
 title: Sandboxing code on MacOS
 date: 2023-06-04
+description: "Notes on using macOS sandbox-exec profiles (permissions, predicates, and Seatbelt rules) to run untrusted Python packages with restricted filesystem and network access."
 ---
 This post covers some experimentation I did with the MacOS `sandbox-exec` command. The goal is to be able to run and evaluate Python libraries while significantly reducing the risk of a supply chain attack installing malware on my computer or exfiltrating data from my computer.
 

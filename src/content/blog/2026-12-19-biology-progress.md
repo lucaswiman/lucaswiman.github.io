@@ -1,6 +1,7 @@
 ---
 title: "How big an impact will AI have on biology and medicine?"
 date: 2026-12-19
+description: "Why AI will drive huge gains in biology over a decade, yet physical wetlabs, robotics, land use, and clinical trials keep near-term cures years away."
 ---
 
 **TL;DR:** I think that major medical breakthroughs on the scale of "curing cancer" are at a minimum several years away from being generally available to patients. 
@@ -15,7 +16,9 @@ This post was inspired by these tweets:
 
 > Almost every biologist I see on x dot com says the same thing, something like: "The bottleneck to curing disease is not coming up with new hypotheses, drug candidates, etc.... therefore AI will not be curing cancer or any such nonsense that idiot AI bros (who don't understand biology) think" I'm utterly baffled by this. Have been for a while. Do you really think the big optimizing superintelligent machine won't increasingly be capable of optimizing the other parts of the pipeline? Or inventing entirely new ways of achieving goals? How confident are you that we're at the limits of optimization on all the stages? How confident are you we haven't been doing much of this in a way that will be seen as medieval in a few years? This has happened over generations with humans again and again by the way, so why are the rules different for AI and robotics? Are you sure there's something magical about humans standing at the bench compared to millions of superintelligently guided robots in gigantic automated labs? Which one do you predict will look more magical in ten years, human biologists or AI biologists? Are you sure there aren't a few OOMs left in the tank? Are you sure the limits of simulation are what you think they are? Are you sure you know the true limits of how much better this whole system can get? Are you sure?
 
-[@julianboolean_](https://x.com/julianboolean_/status/2134386079755280446): +1 the outside view is that you should assess biologists making excellent inside view points about the various difficulties with biology the same as you assess mathematicians making excellent inside view points about the difficulties of proving Riemann or Schanuel
+[@julianboolean_](https://x.com/julianboolean_/status/2134386079755280446):
+
+> +1 the outside view is that you should assess biologists making excellent inside view points about the various difficulties with biology the same as you assess mathematicians making excellent inside view points about the difficulties of proving Riemann or Schanuel
 
 I think biologists and medical researchers _should_ take the experience of computer programmers and mathematicians seriously, which yields something like the following prediction: **Anything that requires only thinking and stuff that can be done on a computer will be automated.**
 
@@ -23,7 +26,7 @@ However, in biology, that likely won't lead to an immediate set of breakthroughs
 
 There are a number of factors at play:
 
-### Work Restructuring
+## Work Restructuring
 
 Of course, much of bio cannot be done in a computer, but much of it can. E.g.:
 
@@ -35,7 +38,7 @@ Of course, much of bio cannot be done in a computer, but much of it can. E.g.:
 
 As with all knowledge work, this will yield a quite large but not earth-shattering productivity boost, just from existing or easily extrapolated capabilities of LLMs.
 
-### Special-purpose Robotics
+## Special-purpose Robotics
 
 With current technology, special-purpose robotics will get cheaper to implement. Precise mapping of a workcell will get faster, with modern agents able to design components to be 3D printed, write more advanced video analysis software to map workcells much more quickly and diagnose issues. They should also make control software and integrations with a [LIMS](https://en.wikipedia.org/wiki/Laboratory_information_management_system) (or custom modules to run in that LIMS) dramatically faster to implement. With modern LLM agents, a prompt like the following is likely to work with comparatively minimal iteration (or possibly work out of the box):
 
@@ -43,25 +46,25 @@ With current technology, special-purpose robotics will get cheaper to implement.
 
 I used to work at a diagnostic lab, and those sorts of things would take a team of very smart people with a lot of experience weeks to months to do. That kind of automation will be opened to many more research groups than currently have access to it.
 
-### General Purpose Robotics
+## General Purpose Robotics
 
 More speculatively, we can look at general-purpose (e.g. dextrous humanoid) robotics. If models get much better at general purpose robotics, wetlab biology will get cheaper. A $50K humanoid robot chassis is much cheaper than a human lab worker, and, at the least, can work closer to 24 hours per day than 6-12. I think dramatic progress in general purpose robotics is likely to happen soon, in part because coding agents and simulation software will get better at building RL training environments for robotics tasks IRL. This would require a number of dramatic leaps in intelligence and capabilities in the next year to make a big difference. I think those are very plausible, but far from certain.
 
 Still, affordable humanoid robots that can do object manipulation and visual tasks about as well as a human can would remove some of the biologists' objections to very fast progress.
 
-### In Silico
+## In Silico
 
 I think the lesson from mathematics is that for many tasks, sufficient _quantity_ can yield increases in _quality_. Agents will become much, much better at software than they currently are. This includes simulation software.
 
 It's plausible that given absolutely enormously, inconceivably large amounts of software, specialized models, etc., more parts of biology will be amenable to in silico work than is currently believed. There may also be breakthroughs in related fields like physics, quantum chemistry, quantum computing, etc. which allow simulations at a higher fidelity than we currently have. Groups like [Lanyon AI](https://lanyon.ai/) are building fast, formally verified physical simulation software, and it's plausible there will be a shockingly large number of algorithmic breakthroughs in physical simulation.
 
-### Land Use
+## Land Use
 
 Total lab space would also be a bottleneck for a "fast takeoff" / "biology foom" scenario, and here things get harder. Many kinds of labs need special stuff from the building and/or logistics: better air filtration, fume hoods, biohazard disposal, firefighter training, etc. Building _anything_ in America is a shitshow. New highly automated AI/robotics wetlabs will probably lead to a bigger NIMBY backlash than data centers are currently experiencing. I don't think that's necessarily bearish for AI wetlabs in Singapore or China, but it certainly is for the US.
 
 There's also a "last mile" aspect to pretty much everything in medicine. At the diagnostic lab I worked at, much of the actual assay part of the work was automated in a few comparatively small workcells. A lot of the remaining space was taken up with activities like accessioning (processing new samples and putting them in the LIMS), fulfillment (sending out sample collection kits), data entry, administrative billing tasks, etc.
 
-### Regulation and Clinical Trials
+## Regulation and Clinical Trials
 
 Developing new medications requires a sequence of FDA compliance tasks conducting several sequential clinical trials. Recruitment for a new trial can take a long time. The trials themselves might involve giving a treatment over several months. In the case of preventative medicine like a new cardiovascular drug or a cancer-screening technology, the base-rate of the condition is low. That means you need a large number of participants over a long period of time. Trials with thousands or tens of thousands of people are performed for the most important drugs that lower blood pressure or statins whose goal is primary prevention of heart disease. There is no way to speed up this data collection.[^1]
 

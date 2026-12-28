@@ -1,27 +1,5 @@
 @use 'sass:color';
 
-/**
- * @license
- * MyFonts Webfont Build ID 4736261, 2022-04-27T02:11:38-0400
- *
- * The fonts listed in this notice are subject to the End User License
- * Agreement(s) entered into by the website owner. All other parties are
- * explicitly restricted from using the Licensed Webfonts(s).
- *
- * You may obtain a valid license at the URLs below.
- *
- * Webfont: ComicCodeLigatures-Bold by Tabular Type Foundry
- * URL: https://www.myfonts.com/fonts/tabular-type-foundry/comic-code/ligatures-bold/
- * Copyright: Copyright © 2019 by Toshi Omagari. All rights reserved.
- *
- *
- *
- * © 2022 MyFonts Inc
-*/
-
-/* @import must be at top of file, otherwise CSS will not work */
-@import url("//hello.myfonts.net/count/484505");
-
 // ======================
 // Variables
 // ======================
@@ -469,15 +447,33 @@ li { margin-bottom: 0.25rem; }
     border-bottom: 1px solid $border;
   }
 
-  h3 {
+  h2, h3 {
     margin: 0.25rem 0 0;
     font-size: 1.25rem;
   }
 }
 
 .post-list-heading {
+  font-size: 1.5rem;
   border-bottom: 1px solid $border;
   padding-bottom: 0.5rem;
+}
+
+.project-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2.5rem;
+
+  li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid $border;
+  }
+
+  .project-desc {
+    margin: 0.2rem 0 0;
+    color: $text-muted;
+    font-size: 0.95rem;
+  }
 }
 
 // ======================
@@ -506,15 +502,8 @@ li { margin-bottom: 0.25rem; }
 // Code & Fonts
 // ======================
 
-@font-face {
-  font-family: "ComicCodeLigatures-Bold";
-  src: url('/fonts/comic-code/ComicCodeLigaturesBold.woff2') format('woff2'),
-       url('/fonts/comic-code/ComicCodeLigaturesBold.woff') format('woff');
-  font-display: swap;
-}
-
 pre, .highlight, .codecell, .astro-code {
-  font-family: "ComicCodeLigatures-Bold", "Atkinson Hyperlegible Mono", monospace;
+  font-family: "Atkinson Hyperlegible Mono", monospace;
 }
 
 :not(pre) > code {

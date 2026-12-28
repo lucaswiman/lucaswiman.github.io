@@ -1,6 +1,7 @@
 ---
 title: "Unfair Coins and Bayes' Theorem"
 date: 2022-04-26
+description: "A worked Bayesian statistics example: updating a prior distribution over a coin's bias after 15 heads in 20 flips, and why the Beta distribution is its conjugate prior."
 ---
 This post works through an example that I struggled with early on in learning Bayesian statistics. I think some of the notation below is nonstandard, but hopefully the ideas are clear.
 
@@ -81,7 +82,7 @@ p1.show()
 
 
     
-![png](/images/2022-04-26-Beta-Distribution-and-Unfair-Coins_files/2022-04-26-Beta-Distribution-and-Unfair-Coins_6_0.png)
+![Piecewise uniform prior on [0.4, 0.6] (blue) and updated posterior distribution after 15 heads in 20 flips (green)](/images/2022-04-26-Beta-Distribution-and-Unfair-Coins_files/2022-04-26-Beta-Distribution-and-Unfair-Coins_6_0.png)
     
 
 
@@ -116,7 +117,7 @@ $\displaystyle \frac{p^{15} \left(1 - p\right)^{5}}{\operatorname{B}\left(16, 6\
 
 
     
-![png](/images/2022-04-26-Beta-Distribution-and-Unfair-Coins_files/2022-04-26-Beta-Distribution-and-Unfair-Coins_8_1.png)
+![Uniform Beta(1, 1) prior (blue) and Beta(16, 6) posterior distribution (green) after observing 15 heads and 5 tails](/images/2022-04-26-Beta-Distribution-and-Unfair-Coins_files/2022-04-26-Beta-Distribution-and-Unfair-Coins_8_1.png)
     
 
 
@@ -136,6 +137,6 @@ p1.show()
 
 
     
-![png](/images/2022-04-26-Beta-Distribution-and-Unfair-Coins_files/2022-04-26-Beta-Distribution-and-Unfair-Coins_10_0.png)
+![Posterior distribution computed via explicit symbolic integration of the binomial likelihood against a uniform prior, matching Beta(16, 6)](/images/2022-04-26-Beta-Distribution-and-Unfair-Coins_files/2022-04-26-Beta-Distribution-and-Unfair-Coins_10_0.png)
     
 

@@ -1,13 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Lucas Wiman',
+  url: new URL('/about/', Astro.site).href,
+  jobTitle: 'Software Engineer',
+  sameAs: [
+    'https://github.com/lucaswiman',
+    'https://hachyderm.io/@objectObject',
+    'https://twitter.com/lucaswiman',
+    'https://stackoverflow.com/users/303931/lucas-wiman',
+  ],
+};
 ---
-<BaseLayout title="About">
+<BaseLayout
+  title="About"
+  description="About Lucas Wiman — software engineer (MS Mathematics, UIUC), Python developer, creator of frontrun and emend, and maintainer of Parsimonious."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
   <article class="post">
     <header class="post-header">
       <h1 class="post-title">About</h1>
     </header>
     <div class="post-content">
-      <p>I'm a software engineer who has an MS in mathematics from UIUC (2009). I primarily program in Python. I'm the creator of the concurrency testing library <a href="https://lucaswiman.github.io/frontrun/">frontrun</a>. Relevant links:</p>
+      <p>I'm a software engineer who has an MS in mathematics from UIUC (2009). I primarily program in Python. I'm the creator of the concurrency testing library <a href="https://lucaswiman.github.io/frontrun/">frontrun</a> and the multi-language AST refactoring and search CLI <a href="https://lucaswiman.github.io/emend/">emend</a>. Relevant links:</p>
       <ul>
         <li><a href="https://github.com/lucaswiman">Github</a> I'm currently a maintainer on the python PEG parsing library <a href="https://github.com/erikrose/parsimonious/pulls?q=is%3Apr+is%3Amerged+author%3Alucaswiman">Parsimonious</a>.</li>
         <li><a href="https://twitter.com/lucaswiman">Twitter</a></li>

@@ -3,11 +3,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.noindex)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Lucas Wiman',
+  url: new URL('/', Astro.site).href,
+  description: 'Lucas Wiman on programming, Python, concurrency testing, and mathematics.',
+  author: {
+    '@type': 'Person',
+    name: 'Lucas Wiman',
+    url: new URL('/about/', Astro.site).href,
+  },
+};
 ---
-<BaseLayout>
+<BaseLayout fullTitle="Lucas Wiman — Programming, Python, Concurrency & Math">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
   <div class="home">
-    <h2 class="post-list-heading">Posts</h2>
+    <h1 class="post-list-heading">Posts</h1>
     <ul class="post-list">
       {posts.map((post) => (
         <li>
@@ -19,9 +34,21 @@ const posts = (await getCollection('blog'))
               timeZone: 'UTC',
             })}
           </span>
-          <h3><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+          <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
         </li>
       ))}
+    </ul>
+
+    <h2 class="post-list-heading">Projects</h2>
+    <ul class="project-list">
+      <li>
+        <a href="https://lucaswiman.github.io/frontrun/"><strong>frontrun</strong></a>
+        <p class="project-desc">Deterministic concurrency testing library for Python — find and reproduce race conditions with trace markers, bytecode fuzzing, and DPOR.</p>
+      </li>
+      <li>
+        <a href="https://lucaswiman.github.io/emend/"><strong>emend</strong></a>
+        <p class="project-desc">AST-aware multi-language refactoring, semantic search, and linting CLI built on tree-sitter for Python, TypeScript, and Rust.</p>
+      </li>
     </ul>
   </div>
 </BaseLayout>

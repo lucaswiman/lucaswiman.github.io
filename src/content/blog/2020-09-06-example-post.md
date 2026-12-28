@@ -1,6 +1,7 @@
 ---
 title: Notes on how this blog is generated
 date: 2020-09-06
+noindex: true
 ---
 Based on [https://www.fast.ai/2020/01/20/nb2md/](https://www.fast.ai/2020/01/20/nb2md/), using nbdev and the fastai repo template. 
 

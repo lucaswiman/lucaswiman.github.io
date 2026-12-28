@@ -5,6 +5,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { stripPandocToc } from './lib/research-utils';
+import { enhanceHtmlImages } from './lib/image-dims.mjs';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
@@ -14,6 +15,8 @@ const blog = defineCollection({
     categories: z.string().optional(),
     // Optional SEO summary; falls back to an excerpt of the post body.
     description: z.string().optional(),
+    image: z.string().optional(),
+    noindex: z.boolean().default(false),
   }),
 });
 
@@ -29,6 +32,7 @@ function researchLoader(): Loader {
     name: 'research-reports',
     load: async ({ store, parseData, generateDigest, config, logger }) => {
       const root = fileURLToPath(new URL('./src/content/research/', config.root));
+      const publicDir = fileURLToPath(new URL('./public/', config.root));
       store.clear();
       if (!existsSync(root)) return;
       for (const dirent of await readdir(root, { withFileTypes: true })) {
@@ -39,7 +43,7 @@ function researchLoader(): Loader {
           continue;
         }
         const raw = JSON.parse(await readFile(`${dir}/meta.json`, 'utf8'));
-        const html = stripPandocToc(await readFile(`${dir}/body.html`, 'utf8'));
+        const html = enhanceHtmlImages(stripPandocToc(await readFile(`${dir}/body.html`, 'utf8')), publicDir);
         const id = raw.slug ?? dirent.name;
         const data = await parseData({ id, data: raw });
         store.set({ id, data, rendered: { html }, digest: generateDigest({ raw, html }) });

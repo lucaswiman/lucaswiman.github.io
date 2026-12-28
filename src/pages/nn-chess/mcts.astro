@@ -14,7 +14,7 @@ import MctsExplainer from '../../../nn-chess/ui/MctsExplainer.tsx';
 // careful to keep at least one character between `$` and `{`.
 const intro = String.raw`
   <h1>How nn-chess thinks: PUCT-style MCTS, sims/move, and cPuct</h1>
-  <p><a href="/nn-chess">← back to play</a></p>
+  <p><a href="/nn-chess/">← back to play</a></p>
 
   <p>
     Every time the nn-chess opponent picks a move, it runs a small
@@ -521,8 +521,9 @@ const outro = String.raw`
 <BaseLayout
   title="nn-chess — how MCTS works"
   description="A technical walk-through of PUCT-style Monte Carlo Tree Search, the sims/move and cPuct knobs, plus an interactive mate-in-2 demo run on your own opponent and imitator networks."
-  useMath={true}
+  math="client"
   pwa="nn-chess"
+  noindex
 >
   <Fragment set:html={intro} />
 
