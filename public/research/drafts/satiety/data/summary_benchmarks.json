@@ -1,0 +1,123 @@
+{
+  "provenance": {
+    "repository": "https://github.com/lucaswiman/satiety",
+    "date": "2026-12-28",
+    "v11_commit": "159061eb",
+    "v12_commit": "420ed349",
+    "v13_commit": "9c93b6fc",
+    "holdout_policy": "Strictly aggregate-only on read-only 96-formula SAT Competition 2022-2025 holdout (kissat_holdout_v1); zero per-formula inspection."
+  },
+  "holdout_v11_external": {
+    "budget_s": 60,
+    "seeds": 2,
+    "cells_per_arm": 192,
+    "hardware": "GCP Xeon Spot (n2-standard-16)",
+    "arms": [
+      {"group": "1-core CPU", "solver": "satiety v11 (-j 1)", "solved": 127, "sat": 52, "unsat": 75, "par2_s": 46.65, "par2_ratio": 0.5333, "ci_lo": 0.424, "ci_hi": 0.639, "peak_rss_mib": 529, "excl_win": 70, "excl_loss": 3},
+      {"group": "1-core CPU", "solver": "Kissat 4.0.4", "solved": 60, "sat": 32, "unsat": 28, "par2_s": 87.48, "par2_ratio": 1.0000, "ci_lo": 1.0, "ci_hi": 1.0, "peak_rss_mib": 528, "excl_win": 3, "excl_loss": 70},
+      {"group": "8-core CPU", "solver": "satiety v11 (-j 8)", "solved": 155, "sat": 66, "unsat": 89, "par2_s": 29.02, "par2_ratio": 0.3884, "ci_lo": 0.282, "ci_hi": 0.496, "peak_rss_mib": null, "excl_win": 70, "excl_loss": 0},
+      {"group": "8-core CPU", "solver": "Gimsatul 1.1.3 (-j 8)", "solved": 85, "sat": 51, "unsat": 34, "par2_s": 74.71, "par2_ratio": 1.0000, "ci_lo": 1.0, "ci_hi": 1.0, "peak_rss_mib": null, "excl_win": 0, "excl_loss": 70}
+    ],
+    "rtx_8c_gpu_vs_cpu": {
+      "cells_per_arm": 192,
+      "cpu_solved": 161, "cpu_sat": 67, "cpu_unsat": 94, "cpu_par2": 24.84,
+      "gpu_solved": 165, "gpu_sat": 70, "gpu_unsat": 95, "gpu_par2": 22.04,
+      "all_ratio": 0.8873, "all_ci": [0.777, 0.984], "lofo": 0.9136,
+      "sat_ratio": 0.6449, "sat_ci": [0.429, 0.943],
+      "unsat_ratio": 0.9330, "rss_delta_pct": -8.4
+    }
+  },
+  "holdout_v13_4track": {
+    "budget_s": 60,
+    "seeds": 4,
+    "seed_range": "26122521-26122524",
+    "cells_per_arm": 384,
+    "total_cells": 6912,
+    "tracks": [
+      {"track": "RTX 4060 Ti 8c GPU", "v11_solved": 324, "v11_par2": 24.58, "v12_solved": 328, "v12_par2": 23.43, "v13_solved": 329, "v13_sat": 138, "v13_unsat": 191, "v13_par2": 22.95, "v13_rmst": 14.36},
+      {"track": "RTX 4060 Ti 8c CPU", "v11_solved": 318, "v11_par2": 26.10, "v12_solved": 323, "v12_par2": 24.65, "v13_solved": 323, "v13_sat": 132, "v13_unsat": 191, "v13_par2": 24.89, "v13_rmst": null},
+      {"track": "GCP Xeon 8c CPU", "v11_solved": 304, "v11_par2": 31.54, "v12_solved": 309, "v12_par2": 30.64, "v13_solved": 305, "v13_sat": 126, "v13_unsat": 179, "v13_par2": 30.64, "v13_rmst": 18.29},
+      {"track": "GB10 ARM64 1c GPU", "v11_solved": 253, "v11_par2": 47.25, "v12_solved": 268, "v12_par2": 42.11, "v13_solved": 278, "v13_sat": 114, "v13_unsat": 164, "v13_par2": 38.79, "v13_rmst": 22.23},
+      {"track": "GB10 ARM64 1c CPU", "v11_solved": 273, "v11_par2": 40.75, "v12_solved": 268, "v12_par2": 42.28, "v13_solved": 276, "v13_sat": 108, "v13_unsat": 168, "v13_par2": 39.54, "v13_rmst": null},
+      {"track": "GCP Xeon 1c CPU", "v11_solved": 242, "v11_par2": 50.28, "v12_solved": 238, "v12_par2": 50.84, "v13_solved": 245, "v13_sat": 93, "v13_unsat": 152, "v13_par2": 48.68, "v13_rmst": 26.96}
+    ],
+    "gpu_within_host": [
+      {"label": "RTX 4060 Ti 8c (v11, 2 seeds) — ALL", "ratio": 0.8873, "ci_lo": 0.777, "ci_hi": 0.984, "stratum": "ALL"},
+      {"label": "RTX 4060 Ti 8c (v11, 2 seeds) — SAT", "ratio": 0.6449, "ci_lo": 0.429, "ci_hi": 0.943, "stratum": "SAT"},
+      {"label": "RTX 4060 Ti 8c (v13, 4 seeds) — ALL", "ratio": 0.9224, "ci_lo": 0.832, "ci_hi": 0.992, "stratum": "ALL"},
+      {"label": "RTX 4060 Ti 8c (v13, 4 seeds) — SAT", "ratio": 0.8069, "ci_lo": 0.608, "ci_hi": 0.955, "stratum": "SAT"},
+      {"label": "RTX 4060 Ti 8c (v13, 4 seeds) — UNSAT", "ratio": 1.0191, "ci_lo": 0.930, "ci_hi": 1.110, "stratum": "UNSAT", "ci_note": "flat (+2/-2, 191 vs 191)"},
+      {"label": "GB10 ARM64 1c (v13, 4 seeds) — ALL", "ratio": 0.9810, "ci_lo": 0.891, "ci_hi": 1.078, "stratum": "ALL"},
+      {"label": "GB10 ARM64 1c (v13, 4 seeds) — SAT", "ratio": 0.8868, "ci_lo": 0.734, "ci_hi": 0.989, "stratum": "SAT"},
+      {"label": "GB10 ARM64 1c (v13, 4 seeds) — UNSAT", "ratio": 1.1239, "ci_lo": 1.006, "ci_hi": 1.498, "stratum": "UNSAT"}
+    ]
+  },
+  "swarmbus_ablation": {
+    "corpus": "dev_broad_v1",
+    "formulas": 240,
+    "seeds": 8,
+    "seed_range": "26122501-26122508",
+    "cells_per_arm": 1920,
+    "total_cells": 9600,
+    "budget_s": 60,
+    "arms": [
+      {"id": "A_raw1c", "short": "A: Raw 1c\nCDCL", "solved": 480, "uniq": 78, "sat": 273, "unsat": 207, "rmst_s": 49.85, "par2_s": 94.85, "cpu_s": 48.6, "rss_p95_mib": 309, "rss_max_mib": 1165, "cactus": null},
+      {"id": "B_1c_full", "short": "B: Prod 1c\n(Plane A+B)", "solved": 992, "uniq": 142, "sat": 350, "unsat": 642, "rmst_s": 33.57, "par2_s": 62.57, "cpu_s": 32.4, "rss_p95_mib": 308, "rss_max_mib": 1166, "cactus": null},
+      {"id": "C_8c_indep_pa", "short": "C: 8c Fixed PA\nNo Bus", "solved": 1076, "uniq": 147, "sat": 457, "unsat": 619, "rmst_s": 32.01, "par2_s": 58.39, "cpu_s": 241.5, "rss_p95_mib": 1086, "rss_max_mib": 2368, "cactus": {"1": 423, "5": 667, "15": 809, "30": 933, "60": 1076}},
+      {"id": "D_8c_bus_pa", "short": "D: 8c Fixed PA\n+ SwarmBus", "solved": 1142, "uniq": 157, "sat": 478, "unsat": 664, "rmst_s": 29.38, "par2_s": 53.69, "cpu_s": 220.5, "rss_p95_mib": 1211, "rss_max_mib": 2452, "cactus": {"1": 424, "5": 672, "15": 923, "30": 1053, "60": 1142}},
+      {"id": "E_8c_full", "short": "E: Prod 8c\n(Full Swarm)", "solved": 1288, "uniq": 176, "sat": 528, "unsat": 760, "rmst_s": 24.54, "par2_s": 44.29, "cpu_s": 183.0, "rss_p95_mib": 1270, "rss_max_mib": 2707, "cactus": {"1": 522, "5": 842, "15": 1083, "30": 1213, "60": 1288}}
+    ],
+    "d_vs_c_subgroups": [
+      {"label": "ALL 240 (1,920p)", "ratio": 0.9196, "ci_lo": 0.8856, "ci_hi": 0.9506, "net": "+66 (+100/-34)", "lofo": 0.9265, "logo": 0.9287},
+      {"label": "OFFICIAL_UNSAT (632p)", "ratio": 0.8671, "ci_lo": 0.7883, "ci_hi": 0.9313, "net": "+28 (+28/-0)", "lofo": 0.8842, "logo": null},
+      {"label": "OFFICIAL_SAT (544p)", "ratio": 0.9687, "ci_lo": 0.9195, "ci_hi": 1.0158, "net": "+5 (+27/-22)", "lofo": null, "logo": null},
+      {"label": "OFFICIAL_OTHER (744p)", "ratio": 0.9249, "ci_lo": 0.8738, "ci_hi": 0.9681, "net": "+33 (+45/-12)", "lofo": null, "logo": null},
+      {"label": "RESIDUAL_ELIG (1,509p)", "ratio": 0.9203, "ci_lo": 0.8862, "ci_hi": 0.9509, "net": "+66", "lofo": null, "logo": null}
+    ]
+  },
+  "gpu_systems_and_p2": {
+    "blocking_sync": {
+      "rtx_user_cpu_before_s": 2.95,
+      "rtx_user_cpu_after_s": 0.02,
+      "gb10_user_cpu_before_s": 2.97,
+      "gb10_user_cpu_after_s": 0.06,
+      "rtx_1c_unsat_before": 1.868,
+      "rtx_1c_unsat_after": 1.057,
+      "gb10_1c_unsat_before": 2.036,
+      "gb10_1c_unsat_after": 1.001
+    },
+    "p2_queue_ablation": [
+      {"arm": "Stock (none)", "solved": 29, "total": 60, "par2_s": 3.4448},
+      {"arm": "2-step q25", "solved": 27, "total": 60, "par2_s": 3.62},
+      {"arm": "2-step q50", "solved": 25, "total": 60, "par2_s": 3.85},
+      {"arm": "2-step 100% (nob)", "solved": 24, "total": 60, "par2_s": 4.01}
+    ]
+  },
+  "np_census_and_veripb": {
+    "np_targets": [
+      {"target": "1A: Coloring Clique-Hall", "hard_families_traction": 4, "verdict": "SHIP", "note": "PAR-2 0.0695x (1c) / 0.1291x (8c)"},
+      {"target": "7: Subgraph Iso (Glasgow)", "hard_families_traction": 1, "verdict": "KILL", "note": "5/5 TOs crushed, but 1 SAT'03 family"},
+      {"target": "8: 0-1 ILP / LLL (CJLOSS)", "hard_families_traction": 1, "verdict": "KILL", "note": "1 SSP cracked (>29.7x); d=8.75 wall"},
+      {"target": "1B: Standalone DSATUR", "hard_families_traction": 0, "verdict": "KILL", "note": "1 pure hard instance (TO)"},
+      {"target": "2: Exact Cover (DLX)", "hard_families_traction": 0, "verdict": "KILL", "note": "0/20 hard solved (42.1M nodes)"},
+      {"target": "3: DAG / Hamiltonian", "hard_families_traction": 0, "verdict": "KILL", "note": "0/397 DAG/Circuit; 0/4 HCP"},
+      {"target": "4: Non-Thermo CSP", "hard_families_traction": 0, "verdict": "KILL", "note": "0/397 Table; 0 root GAC prunes"},
+      {"target": "5: Treewidth DP / ZDD", "hard_families_traction": 0, "verdict": "KILL", "note": "217/248 proved tw > 24"},
+      {"target": "6: Div/Rem & F_p Poly", "hard_families_traction": 0, "verdict": "KILL", "note": "1 divider family; 0 F_p families"}
+    ],
+    "veripb_red_speedups": [
+      {"proof": "k2fix_gr_rcs_w8 (raw)", "speedup": 11.65, "before_s": 5.417, "after_s": 0.465},
+      {"proof": "ramsey19 (raw red)", "speedup": 5.51, "before_s": 3.195, "after_s": 0.580},
+      {"proof": "ramsey19 (e2e -j 2)", "speedup": 3.66, "before_s": 4.001, "after_s": 1.094},
+      {"proof": "petrinet_s101 (scr red)", "speedup": 2.31, "before_s": null, "after_s": null},
+      {"proof": "vlsat2_44_545 (raw red)", "speedup": 2.29, "before_s": null, "after_s": null}
+    ],
+    "opb_opt_progression": {
+      "ruiz_pdhg_discovery": {"berthold_gap_before": 0.7364, "berthold_gap_after": 0.5746, "wcnf_before": 0.6685, "wcnf_after": 0.4604},
+      "oll_v1_confirmation_opt": {"before": 25, "after": 41},
+      "opt_v2_j2_confirmation": {"opt_before": 39, "opt_after": 44, "gap_before": 0.3568, "gap_after": 0.3415, "gap_ci": [-0.0274, -0.0057]},
+      "pb_oll_v2_j1_discovery": {"opt_before": 19, "opt_after": 23, "gap_before": 0.4698, "gap_after": 0.3941, "gap_ci": [-0.1350, -0.0248]},
+      "pb_oll_v2_j2_pooled": {"n": 122, "dopt": 2, "dgap": -0.0328, "dgap_ci": [-0.0563, -0.0124], "dgap_int": -0.0392, "dgap_int_ci": [-0.0712, -0.0100]}
+    }
+  }
+}

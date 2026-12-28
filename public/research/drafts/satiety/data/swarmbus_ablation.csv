@@ -1,0 +1,6 @@
+arm,description,cells,solved,unique_formulas,sat,unsat,rmst_s,par2_s,cpu_s,rss_p95_mib,rss_max_mib,cactus_1s,cactus_5s,cactus_15s,cactus_30s,cactus_60s
+A_raw1c,"1c raw CDCL (no Plane A, no bus)",1920,480,78,273,207,49.85,94.85,48.6,309,1165,,,,,
+B_1c_full,"1c production v13 (Plane A + specialists + CDCL)",1920,992,142,350,642,33.57,62.57,32.4,308,1166,,,,,
+C_8c_indep_pa,"8c serialized SAP1 Plane A + 8 diversified lanes, bus OFF",1920,1076,147,457,619,32.01,58.39,241.5,1086,2368,423,667,809,933,1076
+D_8c_bus_pa,"8c identical SAP1 Plane A + 8 diversified lanes, live SwarmBus ON",1920,1142,157,478,664,29.38,53.69,220.5,1211,2452,424,672,923,1053,1142
+E_8c_full,"8c production v13 (full swarm + specialists + SwarmBus)",1920,1288,176,528,760,24.54,44.29,183.0,1270,2707,522,842,1083,1213,1288

@@ -1,0 +1,18 @@
+category,name,evaluation_scope,key_metric,verdict,obstruction
+Continuous GPU,MemSAT v2/v3 (Digital MemComputing),dev_broad_v1 + Cohort H-CNF,0.708x sparse speedup vs >=5x gate; 0/10 .pp.cnf,KILL,Rigidity vanishing R(v) proportional to (1 - q1 v1) stalls satisfied variables off +/-1
+Continuous GPU,P1-RRR (Reflect-Reflect-Relax + polish),Cohort H-CNF (528 Discovery),0/528 Discovery repairs; 1/224 vs 7/224 discrete,KILL,Projection cliffs on EO/CSP domains (18,673 replayed obs)
+Continuous GPU,P1-MultiAxis-AL (D<=4 vertex ADMM),Cohort H-CNF,0 unexposed / 4 non-Debug families (<8 gate),KILL,0.52x expansion on QWH/XOR; insufficient compression
+Continuous GPU,P2-A (Overlapping-EQ QP),Cohort H-CNF + Eternity,0/111,872 GPU trades; 0 vs 74 random noise moves,KILL,Automorphism/symmetry saddle traps (cf. Karalias et al. NeurIPS 2026)
+Continuous GPU,P2-N4 (Active-Jacobian FISTA),Cohort H-CNF (95 Discovery),0/95 Discovery repairs; 1/8 vs 5/8 discrete,KILL,35.7%-56.8% sc==1 circuit incidence density breaks sparse-Jacobian scaling
+Continuous GPU,P2-Sinkhorn & Dual SDP (Cand 4B),Cohort H-CNF + 48 Discovery UNSAT,0/27 square slices; 0/48 UNSAT EO graphs >400v,KILL,3rd-axis QWH defect blowup (+26 min); small EO graphs fit CPU
+Continuous GPU,D1 (Decision cuPDLP Large-LP),Cohort PB-Native (44 large LPs),0/44 missed Farkas rays; 35/43 LP-feasible,KILL,Integrality gaps; CPU Ruiz-PDHG converges <0.75s on 38/44
+Continuous GPU,D2a/D2b/D2c (SpMM-CGLP / SmoothDiv / BDD-FISTA),Cohort PB-Native + BDDs,0/31 CGLP; 0 vs 9 ModCtrl; 1-11 vs Polyak,KILL,LP-feasible integrality wall; BDD DAGs <=65k nodes already fit CPU L2
+Discrete GPU,P2 (2-step low-U plateau CUDA kernel),1,974 runs (RTX 4060 Ti + GB10),none 29/60 > q25 27 > q50 25 > nob 24,KILL,16 KiB SMEM atomicCAS + 2-kernel launch cuts Ms/s by 40%-53%
+Discrete GPU,P1a/P1b/P3/P4/P5/P6 GPU frontiers,Cohort H-CNF & dev_broad_v1,0/159 65k-pack; 0/64 CDCL-island; 0/75 GPU-BVE,KILL,Deceptive min_U traps; low avoidable CEX/BVE supply; PA loses to raw at 3s
+Neural Lemmas,Deep-clause verification / ER / NeuroCore,dev96 & synthetic oracle upper-bound,Pass-1k 0.984x vs Fail-1k 0.254x,KILL,Verification Paradox: clauses verifiable in <=1k cf are easy for CDCL; hard lemmas fail fast verification
+Core CDCL,1p-a (sbva_bve) & 1p-c (shrink256),2,880 GCP cells (dev_broad_v1),sbva_bve 1.0017x/0.9886x; shrink256 1.0024x/1.0130x,KILL,Massive passive-metric shifts (79.5% ext-var elim; -12.7% len) gave 0 wall-clock gain
+Core CDCL,2c (fraig acyclic GateGraph peel),12 hard HWMCC/IBM targets,0/36 new solves despite 1.3k-30k FRAIG equivs,KILL,Equivalences recovered without shortening downstream CDCL refutation
+NP Lifting,Targets 1B/2/3/4/5/6 (DSATUR/DLX/DAG/CSP/TW/Fp),397 non-holdout CNFs (Stage-0),0/20 DLX; 0/397 DAG/Table; 217/248 tw>24,KILL,Zero or single-instance real-world supply across competition CNFs
+NP Lifting,Target 7 (Subgraph Isomorphism / Glasgow),397 CNFs + 96 scorecard,5/5 hard TOs crushed (16x-239x) on 1 family,KILL,Single-family supply wall (all 5 from SAT'03 SGI_30_*; 0/96 scorecard)
+NP Lifting,Target 8 (0-1 ILP / Adder-Trees / CJLOSS LLL),397 CNFs + 96 scorecard,Cracked 223-bit SSP in 1.01s (>29.7x); 0/146 rest,KILL,2 linear hard families distinct from bdd_farkas; d=8.75-11.11 lattice wall on 01-ilp
+MaxSAT Pruning,Kutzkov MaxACDC soft-only 1-flip PB,109 Discovery WCNF/OPB (61 open),0/109 binary bipolar; 0/2 Ramsey closed,KILL,Zero binary-only soft supply; lp_lb=0 identically at x=1/2 for arity>=3
