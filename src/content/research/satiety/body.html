@@ -212,8 +212,100 @@
 </tr>
 </tbody>
 </table>
-<p><em>(*On GB10 1c, <code>+8</code> of the <code>+10</code> <code>v13_gpu</code> vs. <code>v12_gpu</code> solves came from the ARM64 CPU <code>causal_inv</code> stack-spill fix: <code>v13_cpu 276</code> vs. <code>v12_cpu 268</code>. All <code>6,912</code> cells of the <code>v13</code> 4-track holdout and <code>2,304</code> cells of the <code>v11</code> holdout ran with <code>0</code> errors and <code>0</code> SAT/UNSAT contradictions; global observed holdout truth across all arms is <code>39 SAT / 49 UNSAT / 8 UNKNOWN</code>. Full aggregate tables are packaged in <a href="/research/drafts/satiety/data/holdout_aggregate.csv">holdout_aggregate.csv</a>.)</em></p>
-<p>Three methodological disclosures belong upfront alongside those headline numbers. First, the holdout comparisons above use a <strong>60-second</strong> per-run timeout (chosen to fit multi-seed, multi-track replication within practical compute budgets); longer 600–5,000-second Competition horizons could narrow or widen the gap depending on how much of the advantage comes from early structural refutations versus deep CDCL search (our earlier single-seed 600-second holdout check at <code>4c0c549b</code> showed <code>75/96</code> vs. Kissat’s <code>61/96</code>, PAR-2 <code>0.655×</code>). Second, while zero per-formula holdout inspection or tuning ever occurred, milestone aggregate scores (<code>v1..v13</code>) served as regression gates during development — which is why <code>v13</code> was re-tested on <strong>4 fresh disjoint nonzero seeds</strong> (<code>26122521–26122524</code>). Third, the <code>v11</code>/<code>v13</code> holdout binaries predate <code>coloring_hall</code> (<code>10231ab6</code>) and the December 27–28 soundness/router/RSS hardening commits (<code>3c0b0c30</code>–<code>0be0342b</code>). Finally, Kissat 4.0.5 was released on December 15, 2026 fixing a rare watched-literal GC soundness bug; every Kissat 4.0.4 SAT model in our archived panels passed independent original-CNF verification with zero failures, and our multi-solver fuzzer exercises both Kissat 4.0.5 and CaDiCaL 3.1.1 going forward.</p>
+<p><em>(*On GB10 1c, <code>+8</code> of the <code>+10</code> <code>v13_gpu</code> vs. <code>v12_gpu</code> solves came from the ARM64 CPU <code>causal_inv</code> stack-spill fix: <code>v13_cpu 276</code> vs. <code>v12_cpu 268</code>. All <code>6,912</code> cells of the <code>v13</code> 4-track holdout and <code>2,304</code> cells of the <code>v11</code> holdout ran with <code>0</code> errors and <code>0</code> SAT/UNSAT contradictions; global observed holdout truth across all arms is <code>39 SAT / 49 UNSAT / 8 UNKNOWN</code>.)</em></p>
+<figure>
+<img src="/research/drafts/satiety/figures/fig1b_multihorizon_holdout.svg" alt="Multi-horizon blind-holdout survival curves for Satiety v1.0 HEAD on 96 unseen SAT Competition 2022–2025 formulas (fresh full-isomorphism seed 26122811, local i7-14700K P-cores + RTX 4060 Ti, exact child-only RSS, 0 errors, 0 disagreements): (A) 1-core cutoffs from 10 to 600 s vs. Kissat 4.0.5 and CaDiCaL 3.1.1; (B) 8-core cutoffs from 10 to 180 s comparing Satiety –gpu-sls and CPU-only against Gimsatul 1.1.3." />
+<figcaption aria-hidden="true">Multi-horizon blind-holdout survival curves for Satiety v1.0 HEAD on 96 unseen SAT Competition 2022–2025 formulas (fresh full-isomorphism seed 26122811, local i7-14700K P-cores + RTX 4060 Ti, exact child-only RSS, 0 errors, 0 disagreements): (A) 1-core cutoffs from 10 to 600 s vs. Kissat 4.0.5 and CaDiCaL 3.1.1; (B) 8-core cutoffs from 10 to 180 s comparing Satiety –gpu-sls and CPU-only against Gimsatul 1.1.3.</figcaption>
+</figure>
+<p><strong>Table 1D — Final <code>v1.0 HEAD</code> Multi-Horizon Blind Holdout (<code>68b07231</code> / <code>0be0342b</code> / <code>d09f7ee1</code> MPL-2.0, <code>96</code> unseen formulas, fresh <code>full_iso</code> seed <code>26122811</code>, exact child-only RSS)</strong></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th>Cutoff &amp; Track</th>
+<th>Arm</th>
+<th style="text-align: right;">Solved</th>
+<th style="text-align: right;">SAT / UNSAT</th>
+<th style="text-align: right;">PAR-2</th>
+<th style="text-align: right;">Med. Wall</th>
+<th>Ratio vs. Ref [95% CI]</th>
+<th>Child RSS (med / p95 / max)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>1c @ 600 s</code></strong></td>
+<td><code>satiety v1.0 -j 1</code></td>
+<td style="text-align: right;"><strong>84 / 96</strong></td>
+<td style="text-align: right;">35 / 49</td>
+<td style="text-align: right;"><strong>187.65 s</strong></td>
+<td style="text-align: right;"><strong>7.93 s</strong></td>
+<td><strong><code>0.3934×</code></strong> <code>[0.251, 0.565]</code> vs. Kissat (<code>+23/-2</code>)</td>
+<td><code>73.6 / 326.2 / 469.9 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>1c @ 600 s</code></strong></td>
+<td><code>Kissat 4.0.5</code></td>
+<td style="text-align: right;">63 / 96</td>
+<td style="text-align: right;">32 / 31</td>
+<td style="text-align: right;">477.00 s</td>
+<td style="text-align: right;">149.64 s</td>
+<td><code>1.0000×</code> (vs. CaDiCaL <code>0.9134× [0.807, 1.029]</code>)</td>
+<td><strong><code>60.1 / 159.8 / 355.1 MiB</code></strong></td>
+</tr>
+<tr>
+<td><strong><code>1c @ 600 s</code></strong></td>
+<td><code>CaDiCaL 3.1.1</code></td>
+<td style="text-align: right;">58 / 96</td>
+<td style="text-align: right;">31 / 27</td>
+<td style="text-align: right;">522.20 s</td>
+<td style="text-align: right;">182.52 s</td>
+<td><code>satiety/CaDiCaL</code> <strong><code>0.3593×</code></strong> <code>[0.231, 0.503]</code> (<code>+26/-0</code>)</td>
+<td><code>67.7 / 297.5 / 1,260.1 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>8c @ 180 s</code></strong></td>
+<td><code>satiety v1.0 -j 8 --gpu-sls</code></td>
+<td style="text-align: right;"><strong>86 / 96</strong></td>
+<td style="text-align: right;">36 / 50</td>
+<td style="text-align: right;"><strong>47.18 s</strong></td>
+<td style="text-align: right;"><strong>1.70 s</strong></td>
+<td><strong><code>0.2723×</code></strong> <code>[0.160, 0.394]</code> vs. Gimsatul (<code>+32/-0</code>)</td>
+<td><code>238.8 / 1,119.7 / 2,327.5 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>8c @ 180 s</code></strong></td>
+<td><code>satiety v1.0 -j 8</code> (CPU)</td>
+<td style="text-align: right;"><strong>84 / 96</strong></td>
+<td style="text-align: right;">35 / 49</td>
+<td style="text-align: right;"><strong>51.84 s</strong></td>
+<td style="text-align: right;"><strong>1.87 s</strong></td>
+<td><strong><code>0.2992×</code></strong> <code>[0.177, 0.432]</code> vs. Gimsatul (<code>+31/-1</code>)</td>
+<td><code>249.9 / 1,183.9 / 2,394.8 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>8c @ 180 s</code></strong></td>
+<td><code>Gimsatul 1.1.3 -j 8</code></td>
+<td style="text-align: right;">54 / 96</td>
+<td style="text-align: right;">28 / 26</td>
+<td style="text-align: right;">173.29 s</td>
+<td style="text-align: right;">80.08 s</td>
+<td><code>1.0000×</code> (GPU vs. CPU <code>0.9102× [0.736, 1.057]</code>, <code>+2/-0</code>)</td>
+<td><code>224.2 / 902.7 / 5,896.0 MiB</code></td>
+</tr>
+</tbody>
+</table>
+<p>The multi-horizon cuts in Figure 1b widen monotonically with budget rather than shrinking after early preprocessing: on <code>1c</code>, <code>satiety/Kissat</code> drops from <code>0.631×</code> at <code>10 s</code> to <code>0.501×</code> at <code>60 s</code> to <strong><code>0.393×</code> at <code>600 s</code></strong> (<code>satiety @ 60 s</code> <code>69/96</code> already exceeds <code>Kissat 4.0.5 @ 600 s</code> <code>63/96</code> and <code>CaDiCaL 3.1.1 @ 600 s</code> <code>58/96</code>, and <code>satiety</code> shuts out CaDiCaL <strong><code>+26/-0</code></strong>). On <code>8c</code>, <code>satiety CPU @ 10 s</code> (<code>68/96</code>) already surpasses <code>Gimsatul 1.1.3 @ 180 s</code> (<code>54/96</code>), while <code>--gpu-sls</code> closes at <strong><code>86/96</code> (<code>+32/-0</code> shutout, <code>3.67×</code> lower PAR-2)</strong> with <code>2.5×</code> lower max child RSS (<code>2.33</code> vs. <code>5.90 GiB</code>). <em>(Full aggregate tables and horizon checkpoints are packaged in <a href="/research/drafts/satiety/data/holdout_aggregate.csv">holdout_aggregate.csv</a> and <a href="/research/drafts/satiety/data/holdout_v10_multihorizon.csv">holdout_v10_multihorizon.csv</a>.)</em></p>
+<p>Three methodological disclosures belong upfront alongside those headline numbers. First, the earlier multi-seed <code>v11</code>/<code>v13</code> holdouts (Tables 1A–1C) used a <code>60 s</code> budget and predated <code>coloring_hall</code> (<code>10231ab6</code>) plus the December 27–28 soundness, router, and child-only RSS hardening (<code>3c0b0c30</code>–<code>0be0342b</code>); <strong>Table 1D now closes that currency gap</strong> by benchmarking <code>v1.0 HEAD</code> (<code>68b07231</code>+<code>0be0342b</code>+<code>d09f7ee1</code>) directly against <strong>Kissat 4.0.5</strong>, <strong>CaDiCaL 3.1.1</strong>, and <strong>Gimsatul 1.1.3</strong> at <code>600 s</code> (<code>1c</code>) and <code>180 s</code> (<code>8c</code>) with exact child-only RSS, though on a single fresh nonzero seed (<code>26122811</code>) rather than multi-seed replication. Second, while zero per-formula holdout inspection or tuning ever occurred, milestone aggregate scores (<code>v1..v13</code>) served as regression gates during development — which is why both <code>v13</code> (<code>26122521–26122524</code>) and <code>v1.0 HEAD</code> (<code>26122811</code>) were evaluated on strictly fresh disjoint nonzero seeds. Third, Kissat 4.0.5 (December 15, 2026) fixed a rare watched-literal GC soundness bug; every Kissat 4.0.4 SAT model in our archived <code>v11</code> panel passed independent original-CNF verification with zero failures, and all new experiments (<code>Exp 1–5</code>) and fuzzing run Kissat 4.0.5 and CaDiCaL 3.1.1.</p>
 <section id="benchmark-cohorts-disjointness" class="level3">
 <h3>Benchmark Cohorts &amp; Disjointness</h3>
 <table>
@@ -302,6 +394,93 @@
 <h3>Plane B: Kissat/CaDiCaL-Style Pure-Rust CDCL Core &amp; Declarative Heterogeneous Lanes</h3>
 <p>Plane B’s CDCL engine (<code>src/cdcl/</code>) is a pure-Rust (<code>std</code>-only) port of the modern Kissat/CaDiCaL architecture<a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a>: flat clause arena (plus automatic RAM-pressure <code>SharedIrredSlab</code> inspired by Gimsatul<a href="#fn10" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>10</sup></a> strictly when private arenas would throttle thread count), inline binary watches with blocking literals and hugepage-friendly compaction (<code>src/cdcl/watch.rs</code>), tick-balanced Focused (VMTF/EMA) vs. Stable (EVSIDS/Reluctant/Target-Best-Walk rephase) alternation, 1-UIP learning with recursive minimization, All-UIP block shrinking, OTFS, 4-tier lazy vivification, 128-bit signature forward subsumption/SSR, root SCC/backbone/transitive reduction/Pass-4 sweep, in-search gate-aware BVE (isolated strictly to multi-core Lane 2), and embedded CDCL(T) propagators (<code>LiveGaussEngine</code><a href="#fn11" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>11</sup></a>, <code>LiveHallEngine</code><a href="#fn12" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>12</sup></a>, inline AMO, and <code>StrictHubFirst</code>). Note one exact implementation detail worth stating cleanly: <code>CdclSolver::analyze</code> performs standard 1-UIP non-chronological backjumping — Satiety does <em>not</em> implement chronological backtracking.</p>
 <p>On multi-core runs (<code>-j N</code>, <span class="math inline">\(N \ge 2\)</span>), a declarative lane planner (<code>src/swarm/lanes.rs</code>) composes each worker along four orthogonal axes — <code>PreTransform × MetaPlugins × BusPolicy × CdclConfig</code> — allocating Lanes 0–7+ across complementary roles (Focused VMTF + <code>LiveHall</code>, Pure-Stable SAT + <code>equiv_phase</code>, SBVA<a href="#fn13" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>13</sup></a> + sole <code>LiveBve</code> lane, iterative 0-aux-var <code>SOBR v2</code> symmetry breaking, motif-gated CPU SLS <code>PiHub</code> / <code>eo_swap</code> / <code>make</code>-burst / <code>CCAnr</code> / <code>hybrid-circuit</code> → CDCL handoff, time-boxed cutting-planes <code>PbSolver</code> + PDHG LP-Farkas → CDCL handoff, <code>LiveGauss</code> / <code>StrictHubFirst</code>, inline AMO, and auto-gated work-stealing Cube-and-Conquer<a href="#fn14" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>14</sup></a>). Concurrently, tail specialist slots run outer lifted engines (<code>PreparedLifter&lt;'a&gt;</code>: <code>anchored_miter</code>, <code>bilinear_gf2</code>, <code>fd_csp</code>, plus deferred-reservation <code>causal_inv</code> + <code>CD-SIMD</code> with cooperative donor-lane retirement <code>cd_donor_cancel</code>), releasing slots immediately back to planned CDCL lanes whenever a specialist declines or finishes.</p>
+</section>
+<section id="core-architectural-ladder-pure-cdcl-speed-parity-dev_broad_v1-240-formulas" class="level3">
+<h3>1-Core Architectural Ladder &amp; Pure-CDCL Speed Parity (<code>dev_broad_v1</code>, <code>240</code> formulas)</h3>
+<p>A common skeptical question about multi-paradigm solvers is whether structural engines merely mask a slow CDCL core. To answer that directly, we ran a controlled 1-core ladder across all <code>240</code> <code>dev_broad_v1</code> formulas (fresh <code>full_iso</code> seed <code>26122801</code>, <code>60 s</code>, pinned P-core, exact child-only RSS via wrapper; full table in <a href="/research/drafts/satiety/data/ladder_parity_1c.csv">ladder_parity_1c.csv</a>):</p>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>Arm (<code>1c</code>, <code>240</code> formulas, <code>60 s</code>)</th>
+<th style="text-align: right;">Solved</th>
+<th style="text-align: right;">SAT / UNSAT</th>
+<th style="text-align: right;">PAR-2</th>
+<th style="text-align: right;">Med. <code>cf/s</code></th>
+<th style="text-align: right;">Med. <code>Mprops/s</code></th>
+<th>Child RSS (med / p95 / max)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>CaDiCaL 3.1.1</code></strong></td>
+<td style="text-align: right;">67 / 240</td>
+<td style="text-align: right;">38 / 29</td>
+<td style="text-align: right;">91.20 s</td>
+<td style="text-align: right;"><code>22.6k</code></td>
+<td style="text-align: right;"><code>4.71</code></td>
+<td><code>52.2 / 221.6 / 538.0 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>A_raw1c</code> (pure Rust CDCL)</strong></td>
+<td style="text-align: right;"><strong>70 / 240</strong></td>
+<td style="text-align: right;">39 / 31</td>
+<td style="text-align: right;"><strong>89.88 s</strong></td>
+<td style="text-align: right;"><strong><code>31.3k</code></strong></td>
+<td style="text-align: right;"><strong><code>6.96</code></strong></td>
+<td><code>100.4 / 301.1 / 629.5 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>Kissat 4.0.5</code></strong></td>
+<td style="text-align: right;">74 / 240</td>
+<td style="text-align: right;">37 / 37</td>
+<td style="text-align: right;">88.74 s</td>
+<td style="text-align: right;"><code>27.5k</code></td>
+<td style="text-align: right;"><code>5.91</code></td>
+<td><strong><code>37.9 / 119.3 / 343.9 MiB</code></strong></td>
+</tr>
+<tr>
+<td><strong><code>A2_std_preproc</code></strong> (<code>+19</code> vs. <code>A</code>)</td>
+<td style="text-align: right;">89 / 240</td>
+<td style="text-align: right;">38 / 51</td>
+<td style="text-align: right;">80.98 s</td>
+<td style="text-align: right;"><code>31.1k</code></td>
+<td style="text-align: right;"><code>6.34</code></td>
+<td><code>89.0 / 302.1 / 743.6 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>A3_plane_a_full</code></strong> (<code>+30</code> vs. <code>A2</code>)</td>
+<td style="text-align: right;">119 / 240</td>
+<td style="text-align: right;">40 / 79</td>
+<td style="text-align: right;">65.79 s</td>
+<td style="text-align: right;"><code>28.9k</code></td>
+<td style="text-align: right;"><code>5.84</code></td>
+<td><code>73.7 / 302.8 / 744.1 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>B_1c_full</code></strong> (<code>+23</code> vs. <code>A3</code>)</td>
+<td style="text-align: right;"><strong>142 / 240</strong></td>
+<td style="text-align: right;">53 / 89</td>
+<td style="text-align: right;"><strong>53.94 s</strong></td>
+<td style="text-align: right;"><code>25.6k</code></td>
+<td style="text-align: right;"><code>6.12</code></td>
+<td><code>63.5 / 292.9 / 833.4 MiB</code></td>
+</tr>
+</tbody>
+</table>
+<p>The bottom-to-top decomposition is clean: Satiety’s stripped-down pure-Rust CDCL core (<code>A_raw1c</code>) <strong>beats CaDiCaL 3.1.1 (<code>70</code> vs. <code>67</code>) and trails Kissat 4.0.5 narrowly (<code>70</code> vs. <code>74</code>) while leading both in raw throughput (<code>31.3k cf/s</code>, <code>6.96 Mprops/s</code>)</strong>. Every layer above it contributes roughly equal incremental lift (<code>+19</code> from standard preprocessing, <code>+30</code> from Plane A’s structural refuters, <code>+23</code> from Plane B’s 1-core specialists, doubling total solves to <code>142/240</code>). The honest engineering trade-off is memory footprint: Kissat 4.0.5 remains <strong><code>2.6×</code> leaner at median RSS</strong> (<code>37.9</code> vs. <code>100.4 MiB</code>) and <code>2.5×</code> leaner at p95 than <code>A_raw1c</code>, though <code>B_1c_full</code> trims median RSS to <code>63.5 MiB</code> by resolving many formulas before heavy CDCL arena growth.</p>
+<figure>
+<img src="/research/drafts/satiety/figures/fig5_ladder_and_certified.svg" alt="Architectural ladder and end-to-end certified UNSAT on dev_broad_v1 (seed 26122801, 60 s): (A) 1-core progression from pure CDCL baselines (CaDiCaL 3.1.1, A_raw1c, Kissat 4.0.5) through standard preprocessing, full Plane A, and full 1c specialists (SAT/UNSAT bars with median Mprops/s and child RSS); (B) solved vs. externally verified UNSAT counts on all 79 OFFICIAL_UNSAT formulas (300 s checker cap) with median proof size and check time." />
+<figcaption aria-hidden="true">Architectural ladder and end-to-end certified UNSAT on dev_broad_v1 (seed 26122801, 60 s): (A) 1-core progression from pure CDCL baselines (CaDiCaL 3.1.1, A_raw1c, Kissat 4.0.5) through standard preprocessing, full Plane A, and full 1c specialists (SAT/UNSAT bars with median Mprops/s and child RSS); (B) solved vs. externally verified UNSAT counts on all 79 OFFICIAL_UNSAT formulas (300 s checker cap) with median proof size and check time.</figcaption>
+</figure>
 </section>
 <section id="per-subsystem-engine-attribution-ledger-dev_broad_v1-1920-cellsarm" class="level3">
 <h3>Per-Subsystem Engine Attribution Ledger (<code>dev_broad_v1</code>, <code>1,920</code> cells/arm)</h3>
@@ -549,8 +728,8 @@
 <p>On top of standard clause exchange<a href="#fn16" class="footnote-ref" id="fnref16" role="doc-noteref"><sup>16</sup></a>, Satiety adds three concrete architectural mechanisms:</p>
 <ol type="1">
 <li><strong>Typed <code>BusPolicy</code> &amp; Whole-Clause BVE Orphan Isolation:</strong> Mixing equisatisfiable transformations in a shared portfolio is a classic soundness minefield — if Plane A applies 1-literal RAT merging (<code>mono_merge</code>) or <span class="math inline">\(k\)</span>-XOR involution quotienting (<span class="math inline">\(S_{\text{RAT}}\)</span>) while Lane 3 adds symmetry-breaking predicates (<span class="math inline">\(S_{\text{SBP}}\)</span>), exporting across lanes can intersect two incompatible solution subsets (<span class="math inline">\(S_{\text{SBP}} \cap S_{\text{RAT}} = \emptyset\)</span>) and fabricate UNSAT. Satiety enforces a compile-time/runtime <code>BusPolicy::{ReadWrite, ImportOnly, Isolated}</code> boundary (<code>join_bus_policy</code> + <code>BusPolicy::bind_to_solver</code>): <code>SOBR v2</code> Lane 3 drops strictly to <code>Isolated</code> (<code>bus = None</code>) whenever <code>has_non_entailed_strengthening()</code> is true, and <code>ImportOnly</code> otherwise; Lane 2 (<code>SBVA</code> + <code>LiveBve</code>) restricts outbound exports to <code>0..orig_vars</code> outside <code>bve_eliminated</code> and drops inbound clauses touching any locally eliminated variable.</li>
-<li><strong>Live Backpressure-Safe CSR <code>SymmetryOrbitTable</code> on the Bus:</strong> Rather than expanding symmetric clauses inside each CDCL worker’s hot loop<a href="#fn17" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>17</sup></a>, <code>SwarmBus</code> attaches a verbatim-verified CSR <code>SymmetryOrbitTable</code> directly to the bus (guarded by a 4,096-entry backpressure-safe <code>orbit_dedup</code> ring), transparently amplifying shared units, binaries, and short clauses across verified automorphism orbits (<code>437,843</code> expansions in Arm <code>D</code> above).</li>
-<li><strong>Asymmetric CDCL<span class="math inline">\(\leftrightarrow\)</span>SLS Phase Seeding (<code>ccanr_nopub</code>) &amp; <code>DetEpochBus</code>:</strong> Unlike single-threaded CDCL+SLS deep cooperation<a href="#fn18" class="footnote-ref" id="fnref18" role="doc-noteref"><sup>18</sup></a>, a 432-cell GCP factorial revealed that broadcasting <code>CCAnr</code>/<code>eo_swap</code> phases <em>into</em> an asynchronous multi-core CDCL+<code>SOBR</code> swarm clobbered CDCL’s <code>target_phase</code> and regressed <code>1.302×</code>, whereas <strong>one-way read-only CDCL<span class="math inline">\(\to\)</span>SLS restart seeding</strong> flipped the contrast to <code>0.723×</code>. Separately, <code>--deterministic-bus</code> swaps in <code>DetEpochBus</code> — generalizing Delayed Clause Exchange<a href="#fn19" class="footnote-ref" id="fnref19" role="doc-noteref"><sup>19</sup></a> (note that MallobSat<a href="#fn20" class="footnote-ref" id="fnref20" role="doc-noteref"><sup>20</sup></a> is explicitly non-deterministic) across heterogeneous workers by sealing top-32 epoch slots in canonical lane order at fixed <code>4M</code>-tick boundaries (<code>DET_DEFAULT_LAG = 2</code>). Empirically, <code>DetEpochBus</code> delivers bit-identical <code>shared_clauses</code> across repeats at <strong><code>75%–82%</code> CPU utilization</strong> with a <strong><code>1.24×–1.5×</code> UNSAT barrier tax</strong>, while bypassing asynchronous specialists (<code>--gpu-sls</code>, <code>cnc</code>, <code>eo_swap</code>, <code>bilinear_gf2</code>, <code>fd_csp</code>, and multi-core <code>anchored_miter</code>).</li>
+<li><strong>Live Backpressure-Safe CSR <code>SymmetryOrbitTable</code> on the Bus:</strong> Rather than expanding symmetric clauses inside each CDCL worker’s hot loop<a href="#fn17" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>17</sup></a>, <code>SwarmBus</code> attaches a verbatim-verified CSR <code>SymmetryOrbitTable</code> directly to the bus (guarded by a 4,096-entry backpressure-safe <code>orbit_dedup</code> ring), transparently amplifying shared units, binaries, and short clauses across verified automorphism orbits (<code>437,843</code> expansions in Arm <code>D</code> above). In an <strong>isolated ON vs. OFF ablation</strong> across all <code>14</code> <code>orbits_expanded &gt; 0</code> <code>dev_broad_v1</code> formulas <span class="math inline">\(\times\)</span> <code>8</code> fresh seeds (<code>26122841–26122848</code>, <code>112</code> interleaved counterbalanced pairs/arm, <code>60 s</code>), enabling <code>SymmetryOrbitTable</code> lifted solves <code>107/112 -&gt; 108/112</code> (<code>60S/47U -&gt; 60S/48U</code>) and cut mean PAR-2 <strong><code>10.81 s -&gt; 9.19 s</code> (<code>0.8501×</code>, <code>-15.0%</code>, 10k formula-clustered bootstrap 95% CI <code>[0.652, 1.011]</code>, <span class="math inline">\(P(\text{ON} &lt; \text{OFF}) = 0.957\)</span>)</strong> — led by <code>sc2025_1e0d58c7</code> (<code>45.89 -&gt; 27.35 s</code>, <code>7/8 -&gt; 8/8</code>), <code>sc2025_21b17394</code> (<code>-26.5%</code>), and <code>sc2022_608941b9</code> (<code>-25.7%</code>), with mild <code>1.26–1.27×</code> jitter on <code>&lt;5 s</code> formulas.</li>
+<li><strong>Asymmetric CDCL<span class="math inline">\(\leftrightarrow\)</span>SLS Phase Seeding (<code>ccanr_nopub</code>) &amp; <code>DetEpochBus</code>:</strong> Unlike single-threaded CDCL+SLS deep cooperation<a href="#fn18" class="footnote-ref" id="fnref18" role="doc-noteref"><sup>18</sup></a>, a 432-cell GCP factorial revealed that broadcasting <code>CCAnr</code>/<code>eo_swap</code> phases <em>into</em> an asynchronous multi-core CDCL+<code>SOBR</code> swarm clobbered CDCL’s <code>target_phase</code> and regressed <code>1.302×</code>, whereas <strong>one-way read-only CDCL<span class="math inline">\(\to\)</span>SLS restart seeding</strong> flipped the contrast to <code>0.723×</code>. Separately, <code>--deterministic-bus</code> swaps in <code>DetEpochBus</code> — generalizing Delayed Clause Exchange<a href="#fn19" class="footnote-ref" id="fnref19" role="doc-noteref"><sup>19</sup></a> (note that MallobSat<a href="#fn20" class="footnote-ref" id="fnref20" role="doc-noteref"><sup>20</sup></a> is explicitly non-deterministic) across heterogeneous workers by sealing top-32 epoch slots in canonical lane order at fixed <code>4M</code>-tick boundaries (<code>DET_DEFAULT_LAG = 2</code>). On <code>40</code> stratified <code>dev_broad_v1</code> formulas (fresh seed <code>26122851</code>, <code>8c @ 60 s</code>), <code>async_bus</code> solved <strong><code>34/40</code></strong> (<code>16S/18U</code>, PAR-2 <code>23.63 s</code>, solved med. <code>2.39 s</code>) versus <strong><code>28/40</code> / <code>28/40</code></strong> for repeated <code>det_bus_r1</code> / <code>det_bus_r2</code> (<code>13S/15U</code>, PAR-2 <strong><code>41.59 s</code> / <code>41.62 s</code></strong>, <code>0.07%</code> repeat variance). Among <code>n = 16</code> shared solved runs (<code>&gt;= 0.5 s</code>) won by async <code>cdcl:*</code>, the <strong>pure CDCL barrier tax</strong> was median <strong><code>1.242×</code></strong> (geomean <strong><code>1.350×</code></strong>); of the <code>6</code> async-only solves, <code>4</code> came from bypassed asynchronous specialists (<code>2 causal:simd-invert</code>, <code>1 sls:eo-swap</code>, <code>1 fd-csp:mac-lcg</code>) and <code>2</code> from the barrier tax. Repeatability (<code>r1</code> vs. <code>r2</code>) achieved <strong><code>40/40</code></strong> exact status, <strong><code>28/28</code></strong> exact <code>shared_units</code>, <strong><code>27/28</code></strong> exact <code>winner_lane</code>, and <strong><code>25/28</code></strong> bit-identical <code>shared_clauses</code> (the remaining <code>3</code> drifted <code>&lt;0.9%</code> in <code>shared_clauses</code> due to wall-clock-gated preprocessing / terminal-epoch races).</li>
 </ol>
 </section>
 </section>
@@ -585,6 +764,54 @@
 <li><strong>Multi-core RTX 4060 Ti <code>8c</code> (4-seed <code>v13</code> replication, <code>384</code> cells/arm):</strong> <code>v13_gpu</code> beat matched <code>v13_cpu</code> <strong><code>323 -&gt; 329/384 (+6, +10/-4)</code></strong>, ALL PAR-2 <strong><code>0.9224× [0.832, 0.992]</code></strong> (<code>LOFO = 0.9483×</code>, <span class="math inline">\(p = 0.0465\)</span>), <strong>SAT <code>132 -&gt; 138 (+6, +8/-2)</code> PAR-2 <code>0.8069× [0.608, 0.955]</code> (<code>-19.3%</code>, <span class="math inline">\(p = 0.0246\)</span>)</strong>, UNSAT flat (<code>191 -&gt; 191</code>, <code>1.0191×</code>), with lower p95 RSS (<code>1,182 -&gt; 1,149 MiB</code>) — replicating the earlier 2-seed <code>v11</code> win (<code>161 -&gt; 165/192</code>, SAT PAR-2 <code>0.6449×</code>, <code>-35.5%</code>).</li>
 <li><strong>Single-core pinned ARM64 GB10 <code>1c</code> (4-seed <code>v13</code>, core 5 Cortex-X925):</strong> Combining <code>BlockingSync</code>, 29 audited <code>OPT-A</code> micro-optimizations, and fixing an ARM64-only LLVM stack-spill bug in <code>causal_inv</code> (caught purely via aggregate lane-delta monitoring without peeking at a single holdout formula!) lifted <code>v13_gpu</code> from <code>v11_gpu</code>’s <code>253/384</code> to <strong><code>278/384</code> (<code>+25</code>, PAR-2 <code>0.8210× [0.708, 0.923]</code>, UNSAT <code>+23/-0</code> <code>0.6325×</code>)</strong> and beat <code>v12_gpu</code> <strong><code>268 -&gt; 278 (+10/-0</code>, <code>0.9212× [0.833, 0.989]</code>, 1-sided Holm <span class="math inline">\(p = 0.0286\)</span>)</strong>. Even after <code>BlockingSync</code>, an honest single-core trade-off remains: on strictly 1 pinned core, <code>v13_gpu</code> vs. <code>v13_cpu</code> gains SAT <code>+6/-0</code> (<code>0.8868× [0.734, 0.989]</code>) while retaining a residual <code>+12.4%</code> single-core UNSAT overhead (<code>168 -&gt; 164</code>, down from <code>v11</code>’s <code>+47.5%</code> <code>-20</code> cliff; net <code>276 -&gt; 278</code>, <code>0.9810×</code>). Thus <code>--gpu-sls</code> is an unequivocal win whenever spare host cores exist (<code>-j 8</code>) and near-breakeven on a single pinned core.</li>
 </ul>
+<p><strong>Controlling for CPU SLS Time Budgets (<code>39</code> hard <code>OFFICIAL_SAT</code> <code>dev_broad_v1</code> formulas <span class="math inline">\(\times\)</span> <code>2</code> fresh seeds <code>26122861–26122862</code> = <code>78</code> pairs/arm):</strong> One fair objection to comparing <code>--gpu-sls</code> against stock <code>-j 8</code> CPU Satiety is that stock Lane-4 CPU SLS is time-capped rather than allowed to run the full <code>60 s</code> budget. Running an explicit three-arm control on all <code>39</code> hard <code>OFFICIAL_SAT</code> <code>dev_broad_v1</code> formulas (median <code>&gt; 5 s</code> or timeout) separates budget capping from GPU parallelism:</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th>Arm (<code>8c</code>, <code>78</code> pairs, <code>60 s</code>)</th>
+<th style="text-align: right;">Solved (<code>20 s</code> / <code>60 s</code>)</th>
+<th style="text-align: right;">PAR-2</th>
+<th style="text-align: right;">Med. Wall</th>
+<th style="text-align: right;">Direct SLS Wins</th>
+<th>Ratio vs. Stock [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>cpu_stock_8c</code></strong></td>
+<td style="text-align: right;">41 / 51 of 78</td>
+<td style="text-align: right;">48.50 s</td>
+<td style="text-align: right;">17.10 s</td>
+<td style="text-align: right;"><code>6</code> CPU SLS</td>
+<td><code>1.0000×</code></td>
+</tr>
+<tr>
+<td><strong><code>cpu_sls_uncap_8c</code></strong></td>
+<td style="text-align: right;">43 / 55 of 78 (<code>+4</code>)</td>
+<td style="text-align: right;">43.92 s</td>
+<td style="text-align: right;">11.36 s</td>
+<td style="text-align: right;"><code>7</code> CPU SLS</td>
+<td><code>0.9057×</code> <code>[0.774, 1.032]</code> (<span class="math inline">\(P=0.928\)</span>)</td>
+</tr>
+<tr>
+<td><strong><code>gpu_sls_8c</code></strong> (RTX 4060 Ti)</td>
+<td style="text-align: right;"><strong>50 / 58 of 78</strong> (<code>+7</code> / <code>+3</code>)</td>
+<td style="text-align: right;"><strong>38.40 s</strong></td>
+<td style="text-align: right;"><strong>10.09 s</strong></td>
+<td style="text-align: right;"><strong><code>6</code> <code>gpu-sidecar</code></strong> + <code>5</code> CPU</td>
+<td><strong><code>0.7918×</code></strong> <code>[0.625, 0.957]</code> (<span class="math inline">\(P=0.993\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p>Uncapping CPU SLS recovers <strong><code>~45%</code></strong> of the PAR-2 gap (<code>48.50 -&gt; 43.92 s</code>), while GPU walker parallelism adds another <strong><code>-12.6%</code> PAR-2 reduction</strong> over uncapped CPU (<code>0.8742× [0.734, 1.006]</code>, <span class="math inline">\(P = 0.969\)</span>; <code>+7</code> solves at <code>20 s</code>) <strong>without stealing a CPU core</strong> from CDCL search.</p>
 </section>
 <section id="the-p2-simt-lesson-why-cpu-winning-operators-can-lose-on-gpus" class="level3">
 <h3>The <code>P2</code> SIMT Lesson: Why CPU-Winning Operators Can Lose on GPUs</h3>
@@ -602,6 +829,11 @@
 <li><strong>Known antecedents (not novel):</strong> Acyclic gate extraction from flat CNF<a href="#fn36" class="footnote-ref" id="fnref36" role="doc-noteref"><sup>36</sup></a>, cryptographic SAT backdoors<a href="#fn37" class="footnote-ref" id="fnref37" role="doc-noteref"><sup>37</sup></a>, bit-parallel AVX2/AVX-512 exhaustive circuit simulation (bitslicing dates to Biham<a href="#fn38" class="footnote-ref" id="fnref38" role="doc-noteref"><sup>38</sup></a>, and Ramprasath’s December 2026 tutorial <code>sim_simd</code><a href="#fn39" class="footnote-ref" id="fnref39" role="doc-noteref"><sup>39</sup></a> explicitly develops AVX2/AVX-512 exhaustive miter evaluation), lazy clause generation and user propagators<a href="#fn40" class="footnote-ref" id="fnref40" role="doc-noteref"><sup>40</sup></a>, and Cube-and-Conquer<a href="#fn41" class="footnote-ref" id="fnref41" role="doc-noteref"><sup>41</sup></a>. Moreover, <strong>Järvisalo and Junttila</strong><a href="#fn42" class="footnote-ref" id="fnref42" role="doc-noteref"><sup>42</sup></a> proved that input-restricted CDCL is theoretically incomparable to unrestricted CDCL — which is <em>precisely why</em> Satiety strictly gates <code>CD-SIMD</code> to medium-width peeled circuits (<code>25..=96</code> primary inputs with scattered low-support check cones) rather than replacing unrestricted CDCL. Empirically, on <strong><code>&gt;100</code>-PI peeled circuits</strong> (<code>ssAES</code>, <code>brent_69</code>, <code>summle</code>, <code>SAT_dat.k80</code>, <code>sv-comp19</code>), pure PI-space <code>CD-SIMD</code> hit a hard <strong><code>0/16</code> solve wall</strong>, confirming Järvisalo &amp; Junttila’s theoretical bound when internal Tseitin wire variables are withheld from learned clauses.</li>
 <li><strong>Engineering combinations (<code>causal_inv.rs</code>, Class B+):</strong> Non-cascading high-degree rail substitution + work-capped stalled-sink peeling with Kahn-snapshot fallback (preserving 100% of residual clauses verbatim for sound UNSAT); unsigned 2-round 1-WL + hop-proximity boundary orientation protecting one end of a reversible/Feistel circuit; exact disjoint-PI component decomposition + greedy min-incremental-support scheduling (auto-discovering 2-adic LSB<span class="math inline">\(\to\)</span>MSB lifting); 256-lane iterative <code>dfs_simd</code> with <code>pack2</code> lane doubling and backward-liveness <code>live_out_regs</code> snapshotting/blending; and a Two-Stage Small-Cone <code>FlatProgram</code> prefilter (<code>W2048</code> AVX2 <span class="math inline">\(\to\)</span> <code>W256</code> verify).</li>
 <li><strong>Apparently original combination (<code>CD-SIMD</code>, <code>causal_cd.rs</code>, Class C):</strong> No surveyed prior solver combines: (i) <strong>native PI-space CDCL using exact <span class="math inline">\(2^k\)</span>-lane (<span class="math inline">\(k \le 8\)</span>, AVX2 <code>W256</code>) shared-cone SIMD multi-check clusters directly as a conflict-and-implication propagator</strong>, (ii) <strong>exact greedy check-subset shrinking</strong> over surviving lane bitmasks to synthesize minimal-support PI conflict and forcing clauses (skipping all internal gate variables during propagation and learning), (iii) L1d-compacted 512-slot cone caching + 12-PI SIMD leaf bursts, (iv) 0-warmup hybrid free-portfolio + degree-split interleaved assumption-cube stealing sharing only global PI-nogoods, and (v) bounded-memory VeriPB 2.0 certification via <code>emit_case_split_rup_del</code>.</li>
+</ul>
+<p><strong>Isolated <code>causal_inv</code> Ablation &amp; Honest <code>cd_simd</code> Scheduling Hazard (<code>dev_broad_v1</code>):</strong> To isolate <code>causal_inv</code>’s causal impact outside the full swarm, we ablated it on all <code>15</code> <code>causal</code>-winning <code>dev_broad_v1</code> formulas (telemetry mode split: <code>8 flat</code>, <code>4 compact</code>, <code>3 triangular</code>) across <code>8</code> fresh seeds on <code>1c</code> (<code>26122831–26122838</code>, <code>120</code> cells/arm) and <code>4</code> fresh seeds on <code>8c</code> (<code>60</code> cells/arm), plus a separate <code>8</code>-seed sweep over all <code>4</code> real <code>mode=cd_simd</code> competition formulas in <code>dev_broad_v1</code>:</p>
+<ul>
+<li><strong>Core <code>flat</code>/<code>compact</code>/<code>triangular</code> wins (<code>15</code> formulas):</strong> On <code>1c</code>, <code>satiety</code> (<code>cd_full_1c</code>) solved <strong><code>112/120</code></strong> (<code>80S/32U</code>, PAR-2 <strong><code>11.93 s</code></strong>) vs. <code>no_causal_1c</code> <strong><code>34/120</code></strong> (<code>34S/0U</code>, <strong><code>88.93 s</code></strong>, <strong><code>7.45×</code> slower</strong>) and <code>Kissat 4.0.5</code> <strong><code>36/120</code></strong> (<code>36S/0U</code>, <strong><code>87.70 s</code></strong>, <strong><code>7.35×</code> slower</strong>). On <code>8c</code>, <code>satiety</code> reached <strong><code>60/60</code></strong> (<code>40S/20U</code>, <strong><code>4.16 s</code></strong>) vs. <code>no_causal_8c</code> <strong><code>24/60</code></strong> (<code>24S/0U</code>, <strong><code>75.90 s</code></strong>, <strong><code>18.25×</code> slower</strong>). Disabling shrinking (<code>cd_noshrink</code>) matched <code>cd_full</code> on these <code>15</code> formulas (<code>112/120</code>, <code>11.92 s</code> 1c; <code>60/60</code>, <code>4.17 s</code> 8c).</li>
+<li><strong>Honest <code>cd_simd</code> scheduling hazard (<code>4</code> formulas <span class="math inline">\(\times\)</span> <code>8</code> seeds):</strong> Two of the four <code>cd_simd</code> formulas (<code>sc2022_567964f0</code> and <code>sc2025_de8c42d5</code>) are now solved in <code>0.031–0.036 s</code> by <code>cascade:algebraic-miter</code>, and <code>sc2021_f293dc11</code> finished on CDCL lanes (<code>8.89 s</code> vs. <code>6.24 s</code> with <code>no_causal_8c</code>). On <strong><code>sc2025_0c9bcbc8</code></strong>, however, <code>cd_simd</code> claimed <code>4</code> cores for its full <code>20 s</code> early budget (<code>outcome=skipped</code>) before yielding to <code>cdcl:live-gauss</code> — turning a <strong><code>0.653 s</code> median</strong> (<code>0.606 s</code> mean) solve under <code>no_causal_8c</code> into <strong><code>20.69 s</code> median</strong> (<code>20.76 s</code> mean; aggregate <code>8c</code> PAR-2 <code>7.43 s</code> vs. <code>1.73 s</code>; <code>cd_noshrink_8c</code> <code>7.47 s</code>). Thus <code>causal_inv</code>’s headline competition speedup comes overwhelmingly from <code>flat</code>/<code>compact</code>/<code>triangular</code>, while <code>cd_simd</code> remains niche and carries an early-thread scheduling hazard when it skips.</li>
 </ul>
 </section>
 <section id="literature-attribution-ledger-across-all-major-subsystems" class="level3">
@@ -715,6 +947,104 @@
 <li><strong>Indexed <code>red</code>-checker speedup (<code>2.3×–11.7×</code>):</strong> Profiling showed <code>31%–80%+</code> avoidable work in <code>red</code> substitution checks. Adding dense base/derived <code>VarOccIndex</code>, <code>O(|touched|)</code> generation-stamp deduplication, and <code>del id</code>-invalidated <code>BaseImageCache</code> / <code>FullWitnessCache</code> accelerated verification <strong><code>11.65×</code></strong> on <code>k2fix_gr_rcs_w8</code> (<code>5.417 s -&gt; 0.465 s</code>), <strong><code>5.51×</code></strong> on <code>ramsey19</code> (<code>3.195 s -&gt; 0.580 s</code>; <code>3.66×</code> end-to-end <code>-j 2 --veripb</code>), <strong><code>2.31×</code></strong> on scrambled <code>petrinet_s101</code>, and <strong><code>2.29×</code></strong> on <code>vlsat2_44_545</code> (Figure 4B).</li>
 <li><strong>Upstream VeriPB 3.0.2 cross-checking:</strong> External replay against upstream VeriPB 3.0.2 caught 3 real interop edge cases on archived OPB proofs (<code>14/17</code> initially accepted as emitted: non-canonical OPB variable spellings, partial <code>solx</code> objective evaluation, and emitting <code>conclusion UNSAT</code> instead of <code>conclusion BOUNDS INF : &lt;id&gt; INF</code> on infeasible optimization instances). Fixing all three brought replay to <strong><code>17/17</code></strong> (<code>81.0%</code> of 5 s Discovery OPB solves certified; <strong><code>37/37</code></strong> real-proof tampers rejected) and <strong><code>44/44</code></strong> raw + 3× scrambled <code>coloring_hall</code> proofs verified by upstream VeriPB 3.0.2.</li>
 </ul>
+<p><strong>End-to-End Certified UNSAT Benchmark (<code>79</code> <code>OFFICIAL_UNSAT</code> <code>dev_broad_v1</code> formulas, seed <code>26122801</code>, <code>60 s</code> solve + <code>300 s</code> external checker; Figure 5B, <a href="/research/drafts/satiety/data/certified_unsat.csv">certified_unsat.csv</a>):</strong></p>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th>Track &amp; Arm</th>
+<th>Format / Checker</th>
+<th style="text-align: right;">Solved</th>
+<th style="text-align: right;">Verified</th>
+<th style="text-align: right;">Proof Size (med / max)</th>
+<th style="text-align: right;">Check Time (med / max)</th>
+<th style="text-align: right;">PAR-2</th>
+<th>Child RSS (med / p95 / max)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1c</code> <code>CaDiCaL 3.1.1</code></td>
+<td>LRAT / <code>lrat-check</code></td>
+<td style="text-align: right;">22 / 79</td>
+<td style="text-align: right;">22 / 22</td>
+<td style="text-align: right;"><code>211.9 / 1,137.2 MiB</code></td>
+<td style="text-align: right;"><code>2.03 / 10.46 s</code></td>
+<td style="text-align: right;">91.71 s</td>
+<td><code>38.5 / 236.9 / 426.2 MiB</code></td>
+</tr>
+<tr>
+<td><code>1c</code> <code>Kissat 4.0.5</code></td>
+<td>DRAT / <code>drat-trim</code></td>
+<td style="text-align: right;">24 / 79</td>
+<td style="text-align: right;">24 / 24</td>
+<td style="text-align: right;"><code>43.7 / 220.0 MiB</code></td>
+<td style="text-align: right;"><code>23.53 / 261.90 s</code></td>
+<td style="text-align: right;">89.16 s</td>
+<td><code>37.5 / 128.1 / 201.9 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>1c</code> <code>satiety --veripb</code></strong></td>
+<td>VeriPB 2.0 / <code>3.0.2</code> + builtin</td>
+<td style="text-align: right;"><strong>44 / 79</strong></td>
+<td style="text-align: right;"><strong>44 / 44</strong></td>
+<td style="text-align: right;"><strong><code>1.36 / 118.2 MiB</code></strong></td>
+<td style="text-align: right;"><strong><code>0.134 / 34.55 s</code></strong></td>
+<td style="text-align: right;"><strong>54.15 s</strong></td>
+<td><code>91.0 / 553.7 / 3,076.7 MiB</code></td>
+</tr>
+<tr>
+<td><code>1c</code> <code>satiety</code> default</td>
+<td>None (reference)</td>
+<td style="text-align: right;">60 / 79</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">33.34 s</td>
+<td><code>37.1 / 216.4 / 369.4 MiB</code></td>
+</tr>
+<tr>
+<td><code>8c</code> <code>Gimsatul 1.1.3 -j 8</code></td>
+<td>DRAT / <code>drat-trim</code></td>
+<td style="text-align: right;">30 / 79</td>
+<td style="text-align: right;">21 / 30 (<code>9 TO</code>)</td>
+<td style="text-align: right;"><code>123.3 / 5,069.6 MiB</code></td>
+<td style="text-align: right;"><code>34.22 / 288.30 s</code></td>
+<td style="text-align: right;">79.96 s</td>
+<td><code>146.6 / 728.9 / 1,535.4 MiB</code></td>
+</tr>
+<tr>
+<td><strong><code>8c</code> <code>satiety -j 8 --veripb</code></strong></td>
+<td>VeriPB 2.0 / <code>3.0.2</code> + builtin</td>
+<td style="text-align: right;"><strong>44 / 79</strong></td>
+<td style="text-align: right;"><strong>44 / 44</strong></td>
+<td style="text-align: right;"><strong><code>1.43 / 118.2 MiB</code></strong></td>
+<td style="text-align: right;"><strong><code>0.096 / 19.31 s</code></strong></td>
+<td style="text-align: right;"><strong>54.09 s</strong></td>
+<td><code>406.7 / 1,882.1 / 3,669.8 MiB</code></td>
+</tr>
+<tr>
+<td><code>8c</code> <code>satiety -j 8</code> default</td>
+<td>None (reference)</td>
+<td style="text-align: right;">70 / 79</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">20.32 s</td>
+<td><code>122.9 / 1,098.9 / 1,251.5 MiB</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>(For reference, uncertified <code>Gimsatul 1.1.3 -j 8</code> solved <code>28/79</code>, PAR-2 <code>81.63 s</code>.)</em> On end-to-end verified UNSATs, <code>satiety --veripb</code> beats Kissat, CaDiCaL, and Gimsatul by <strong><code>1.83×–2.10×</code></strong> with <strong><code>32×–156×</code> smaller median proofs</strong> and <strong><code>15×–356×</code> faster median checking</strong> (whereas Gimsatul DRAT timed out <code>drat-trim</code> on <code>9/30</code> proofs and peaked at <code>5.07 GiB</code> on disk). The honest downside is equally clear: <code>--veripb</code> gives up <strong><code>-16</code> solves on <code>1c</code></strong> (<code>60 -&gt; 44</code>) and <strong><code>-26</code> solves on <code>8c</code></strong> (<code>70 -&gt; 44</code>, where disabling <code>SwarmBus</code> leaves <code>-j 8 --veripb</code> flat against <code>-j 1 --veripb</code>), and retains higher proof-logging peak RSS (<code>3.08–3.67 GiB</code> max).</p>
 </section>
 <section id="full-codebase-soundness-convergence-multi-solver-fuzzing" class="level3">
 <h3>Full-Codebase Soundness Convergence &amp; Multi-Solver Fuzzing</h3>
@@ -738,12 +1068,13 @@
 </section>
 <section id="reproducibility-limitations-and-open-directions" class="level2">
 <h2>Reproducibility, Limitations, and Open Directions</h2>
-<p>All source code (<code>satiety</code>, MIT-licensed, zero external Rust crate dependencies), the optional CUDA sidecar (<code>gpu-sls/</code>), the benchmark harness (<code>sat-bench/</code>), per-plane algorithm specifications (<code>docs/algorithms/</code>), and pure-SVG diagrams (<code>docs/diagrams/</code>) are public at <a href="https://github.com/lucaswiman/satiety">github.com/lucaswiman/satiety</a>. The summarized benchmark tables and figure-generation script (<code>make_figures.py</code>) are bundled directly in the downloads below.</p>
+<p>All source code (<code>satiety</code>, MPL-2.0-licensed as of <code>d09f7ee1</code>, zero external Rust crate dependencies), the optional CUDA sidecar (<code>gpu-sls/</code>), the benchmark harness (<code>sat-bench/</code>), per-plane algorithm specifications (<code>docs/algorithms/</code>), and pure-SVG diagrams (<code>docs/diagrams/</code>) are public at <a href="https://github.com/lucaswiman/satiety">github.com/lucaswiman/satiety</a>. The summarized benchmark tables and figure-generation script (<code>make_figures.py</code>) are bundled directly in the downloads below.</p>
 <section id="honest-limitations" class="level3">
 <h3>Honest Limitations</h3>
 <ul>
-<li><strong>Timeout horizon:</strong> Our multi-seed blind holdouts ran at <code>60 s</code> per cell (to afford <code>6,912</code> cells across four hardware tracks). Longer 600–5,000 s competition runs are an important next check, alongside updating external baselines from Kissat 4.0.4 to Kissat 4.0.5 and CaDiCaL 3.1.1.</li>
-<li><strong>Proof logging boundaries:</strong> <code>--proof</code> (DRAT) covers single-lane raw CDCL only. <code>--veripb</code> retains all 12 structural provers plus <code>anchored_miter</code>/<code>fraig</code>/<code>pb</code>/<code>dominance</code>/<code>sobr</code>, Stage-1 <code>.opb</code> bounds, and <code>-j N</code> disk-staged portfolio races, but explicitly <strong>bypasses</strong> Plane A’s 6-round fixpoint cascade (<code>BIG</code>/probing/HBR, BCE, <code>GateGraph</code>, congruence, sweeping, subsumption/SSR/BVE, <code>SBVA</code>), <code>SwarmBus</code>/<code>DetEpochBus</code>/<code>SymmetryOrbitTable</code>, online CDCL theories (<code>LiveGauss</code>, <code>LiveHall</code>, inline AMO) &amp; Pass 4, <code>CnC</code>, <code>PbSolver</code> XOR/BDD imports, <code>&gt;17</code>-PI flat <code>causal_inv</code>, SIMD <code>order_miter</code>, and WCNF optimization, while keeping Stage-17 CDCL clause deletions as no-ops (failing closed rather than emitting unchecked proofs).</li>
+<li><strong>Single-seed long-horizon holdout:</strong> Table 1D closes the baseline-currency and timeout-horizon gap against Kissat 4.0.5 (<code>600 s</code>), CaDiCaL 3.1.1 (<code>600 s</code>), and Gimsatul 1.1.3 (<code>180 s</code>) on <code>v1.0 HEAD</code>, but on <code>1</code> fresh nonzero seed (<code>26122811</code>). Multi-seed <code>600–5,000 s</code> replication across additional hosts remains open.</li>
+<li><strong>Proof logging boundaries and coverage gap:</strong> <code>--proof</code> (DRAT) covers single-lane raw CDCL only. <code>--veripb</code> retains all 12 structural provers plus <code>anchored_miter</code>/<code>fraig</code>/<code>pb</code>/<code>dominance</code>/<code>sobr</code>, Stage-1 <code>.opb</code> bounds, and <code>-j N</code> disk-staged portfolio races, but explicitly <strong>bypasses</strong> Plane A’s 6-round fixpoint cascade (<code>BIG</code>/probing/HBR, BCE, <code>GateGraph</code>, congruence, sweeping, subsumption/SSR/BVE, <code>SBVA</code>), <code>SwarmBus</code>/<code>DetEpochBus</code>/<code>SymmetryOrbitTable</code>, online CDCL theories (<code>LiveGauss</code>, <code>LiveHall</code>, inline AMO) &amp; Pass 4, <code>CnC</code>, <code>PbSolver</code> XOR/BDD imports, <code>&gt;17</code>-PI flat <code>causal_inv</code>, SIMD <code>order_miter</code>, and WCNF optimization, while keeping Stage-17 CDCL clause deletions as no-ops (failing closed rather than emitting unchecked proofs). As measured above, this costs <strong><code>-16</code> solves on <code>1c</code> and <code>-26</code> solves on <code>8c</code></strong> on <code>OFFICIAL_UNSAT</code> (with <code>3.08–3.67 GiB</code> max RSS under proof logging).</li>
+<li><strong><code>cd_simd</code> early-budget hazard &amp; <code>DetEpochBus</code> tax:</strong> When <code>cd_simd</code> claims <code>4</code> cores for its <code>20 s</code> early budget and skips (as on <code>sc2025_0c9bcbc8</code>), it delays fallback lanes by <code>~20 s</code> (<code>20.69 s</code> vs. <code>0.653 s</code>). Separately, <code>--deterministic-bus</code> incurs a <code>1.24×–1.35×</code> pure-CDCL barrier tax and excludes asynchronous specialists (<code>4/6</code> async-only losses on <code>dev_broad_v1</code>).</li>
 <li><strong>Single-core <code>--gpu-sls</code> UNSAT overhead:</strong> While <code>BlockingSync</code> cured the <code>1.87×–2.07×</code> busy-spin cliff, pinning both CPU search and GPU streaming/IPC onto a single physical core still incurs a <code>+12.4%</code> UNSAT PAR-2 overhead on GB10 (<code>v13_gpu</code> vs. <code>v13_cpu</code>). Use <code>--gpu-sls</code> when spare host cores are available (<code>-j 4</code> / <code>-j 8</code>) or on SAT-heavy workloads.</li>
 <li><strong>OPB optimization holdout hygiene:</strong> As noted above, <code>Opt v2</code> and <code>PB-OLL v2</code> reused our OPB Confirmation split during <code>v1 -&gt; v2</code> iteration; certifying those optimization gains out-of-sample requires a fresh untouched PB Competition split.</li>
 </ul>
@@ -751,9 +1082,10 @@
 <section id="open-directions" class="level3">
 <h3>Open Directions</h3>
 <ol type="1">
-<li><strong>600-second multi-seed confirmation against Kissat 4.0.5, CaDiCaL 3.1.1, and Gimsatul 1.1.3</strong> on the blind holdout to measure how structural refutation + <code>SwarmBus</code> + <code>--gpu-sls</code> scale at full competition timeouts.</li>
+<li><strong>Closing the <code>--veripb</code> <code>-16 / -26</code> coverage gap</strong> by emitting certified VeriPB 2.0 proofs for Plane A’s fixpoint cascade (especially <code>BVE</code>, <code>BIG</code>/SCC, and <code>GF(2)</code>/cardinality cuts) and enabling clause-sharing certification across multi-core lanes so <code>-j 8 --veripb</code> scales past <code>-j 1 --veripb</code> (<code>44/79</code>).</li>
+<li><strong>Tightening <code>cd_simd</code> early-reservation gating</strong> (e.g., capping early non-producing probes or running behind deferred reservation unless high-confidence cone structure is present) and running <strong>multi-seed <code>600–5,000 s</code> blind-holdout replications</strong>.</li>
 <li><strong>Offline RTX 4060 Ti evaluation of <code>CAssata</code><a href="#fn54" class="footnote-ref" id="fnref54" role="doc-noteref"><sup>54</sup></a> (planned January 2027 code/weights release):</strong> Testing whether trained neural cellular automata crack <code>&gt;= 3</code> industrial SAT timeouts across <code>&gt;= 2</code> families without per-instance retraining relative to <code>satiety -j 8 --gpu-sls</code>.</li>
-<li><strong>Extending certified VeriPB 2.0 optimization</strong> from Stage-1 <code>.opb</code> bounds to full WCNF optimization and multi-core certified portfolio runs.</li>
+<li><strong>Extending certified VeriPB 2.0 optimization</strong> from Stage-1 <code>.opb</code> bounds to full WCNF optimization.</li>
 </ol>
 </section>
 </section>

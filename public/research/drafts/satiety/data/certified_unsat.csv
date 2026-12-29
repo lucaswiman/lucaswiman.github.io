@@ -1,0 +1,9 @@
+threads,arm,proof_format,checker,n,solved,verified,check_timeout,check_failed,par2_s,solved_med_s,proof_mb_med,proof_mb_p95,proof_mb_max,check_s_med,check_s_max,rss_med_mb,rss_p95_mb,rss_max_mb
+1,cadical_311_lrat,LRAT,lrat-check,79,22,22,0,0,91.7115,15.7211,211.937,574.037,1137.182,2.028,10.456,38.5,236.9,426.2
+1,kissat_405_drat,DRAT,drat-trim,79,24,24,0,0,89.1649,12.6071,43.674,191.81,220.002,23.533,261.901,37.5,128.1,201.9
+1,satiety_1c_veripb,VeriPB 2.0,VeriPB 3.0.2 + builtin,79,44,44,0,0,54.1492,0.1488,1.356,37.586,118.237,0.134,34.553,91.0,553.7,3076.7
+1,satiety_1c_noproof,none,none,79,60,,,,33.3413,0.0809,,,,,,37.1,216.4,369.4
+8,gimsatul_8c_drat,DRAT,drat-trim,79,30,21,9,0,79.9613,7.8588,123.343,1267.441,5069.595,34.224,288.303,146.6,728.9,1535.4
+8,gimsatul_8c_noproof,none,none,79,28,,,,81.6313,7.0287,,,,,,149.0,714.9,1426.5
+8,satiety_8c_veripb,VeriPB 2.0,VeriPB 3.0.2 + builtin,79,44,44,0,0,54.0928,0.1436,1.433,37.586,118.237,0.096,19.31,406.7,1882.1,3669.8
+8,satiety_8c_noproof,none,none,79,70,,,,20.3191,0.1024,,,,,,122.9,1098.9,1251.5
