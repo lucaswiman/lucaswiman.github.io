@@ -1,22 +1,25 @@
 {
   "provenance": {
     "repository": "https://github.com/lucaswiman/satiety",
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "v11_commit": "159061eb",
     "v12_commit": "420ed349",
     "v13_commit": "9c93b6fc",
-    "post_v13_commits_not_in_holdout": "v11/v13 60 s holdout runs predate coloring_hall (10231ab6) and Dec 27-28 hardening; exp5_holdout_v10_multihorizon benchmarks HEAD (v1.0) directly at 600 s (1c) and 180 s (8c) with exact child-only RSS.",
-    "holdout_policy": "Strictly aggregate-only on read-only 96-formula SAT Competition 2022-2025 holdout (kissat_holdout_v1); zero per-formula inspection. Milestone aggregates (v1..v13) served as regression gates; v13 re-tested on 4 fresh disjoint nonzero seeds.",
-    "v10_head_commits": "68b07231 (pre-public cleanup) -> 0be0342b (child-only RUSAGE_CHILDREN RSS) -> d09f7ee1 (MPL-2.0)",
-    "license": "MPL-2.0"
+    "post_v13_commits_not_in_holdout": "The earlier 60 s evaluations predate coloring_hall (10231ab6) and the December 27-28 fixes. Experiment 5 includes these changes.",
+    "holdout_policy": "We reviewed aggregate scores repeatedly for development. New seeds scramble the same 96 formulas. No individual evaluation results are included.",
+    "v10_head_commits": "Reference build d09f7ee1 (MPL-2.0). The Rust and CUDA sources match 68b07231 and 0be0342b. Some development comparisons used a temporary experimental build.",
+    "license": "MPL-2.0",
+    "availability": "Private as of 2026-12-29. Cargo version 0.1.0. The v10 label in experiment 5 is a filename convention.",
+    "units": "PAR-2 and wall times in seconds. RSS and proof sizes in MiB, including fields ending in _mb. Earlier evaluations include input staging and the runner in the RSS measurement. Experiments 1-5 time the solver separately and use its peak RSS.",
+    "inference": "Ratios compare mean PAR-2 at a common budget. Intervals resample paired formulas with all their seeds together. p_lt1 is the fraction of bootstrap draws with a ratio below 1. It is a descriptive bootstrap statistic."
   },
   "holdout_v11_external": {
     "budget_s": 60,
     "seeds": 2,
-    "seeds_desc": "seed 0 (canonical) + seed 1 (full hyperoctahedral scramble)",
+    "seeds_desc": "Seed 0 in the original ordering and seed 1 scrambled",
     "cells_per_arm": 192,
     "hardware": "GCP Xeon Spot (n2-standard-16)",
-    "rss_note": "1c external_max_rss_kb in v11 took max(RUSAGE_CHILDREN, RUSAGE_SELF) and hit the Python runner's ~528-529 MiB CNF-staging floor (fixed to child-only RUSAGE_CHILDREN in commit 0be0342b). On 8c, peak RSS (1629 vs 1866 MiB, -12.7%) exceeds the floor and reflects genuine child memory.",
+    "rss_note": "The harness took the maximum of child and runner RSS. Staging alone reached about 528-529 MiB. We omit comparisons of solver memory from these tests.",
     "arms": [
       {
         "group": "1-core CPU",
@@ -58,9 +61,9 @@
         "par2_ratio": 0.3884,
         "ci_lo": 0.282,
         "ci_hi": 0.496,
-        "peak_rss_mib": 1629,
         "excl_win": 70,
-        "excl_loss": 0
+        "excl_loss": 0,
+        "rss_including_runner_mib": 1629
       },
       {
         "group": "8-core CPU",
@@ -72,9 +75,9 @@
         "par2_ratio": 1.0,
         "ci_lo": 1.0,
         "ci_hi": 1.0,
-        "peak_rss_mib": 1866,
         "excl_win": 0,
-        "excl_loss": 70
+        "excl_loss": 70,
+        "rss_including_runner_mib": 1866
       }
     ],
     "seed_split": {
@@ -149,8 +152,64 @@
         0.943
       ],
       "unsat_ratio": 0.933,
-      "rss_delta_pct": -8.4
-    }
+      "unsat_ci": [
+        0.754,
+        1.091
+      ]
+    },
+    "rtx_1c_gpu_vs_cpu": {
+      "cells_per_arm": 192,
+      "cpu_solved": 137,
+      "cpu_sat": 56,
+      "cpu_unsat": 81,
+      "cpu_par2": 39.14,
+      "gpu_solved": 135,
+      "gpu_sat": 58,
+      "gpu_unsat": 77,
+      "gpu_par2": 41.39,
+      "all_ratio": 1.0577,
+      "all_ci": [
+        0.957,
+        1.173
+      ],
+      "sat_ratio": 0.8444,
+      "sat_ci": [
+        0.452,
+        1.459
+      ],
+      "unsat_ratio": 2.1633,
+      "unsat_ci": [
+        1.431,
+        3.879
+      ]
+    },
+    "gb10_1c_gpu_vs_cpu": {
+      "cells_per_arm": 192,
+      "cpu_solved": 124,
+      "cpu_sat": 49,
+      "cpu_unsat": 75,
+      "cpu_par2": 48.2,
+      "gpu_solved": 120,
+      "gpu_sat": 51,
+      "gpu_unsat": 69,
+      "gpu_par2": 51.41,
+      "all_ratio": 1.0665,
+      "all_ci": [
+        0.967,
+        1.175
+      ],
+      "sat_ratio": 0.9124,
+      "sat_ci": [
+        0.553,
+        1.368
+      ],
+      "unsat_ratio": 1.9252,
+      "unsat_ci": [
+        1.364,
+        3.032
+      ]
+    },
+    "strata_note": "Observed SAT and UNSAT groups use answers from any configuration within the given track. Unanswered formulas appear in the overall score."
   },
   "holdout_v13_4track": {
     "budget_s": 60,
@@ -182,8 +241,8 @@
         "v13_sat": 132,
         "v13_unsat": 191,
         "v13_par2": 24.89,
-        "v13_rmst": null,
-        "v13_vs_v12_par2_ratio": 1.0097
+        "v13_rmst": 15.35,
+        "v13_vs_v12_par2_ratio": 1.0094
       },
       {
         "track": "GCP Xeon 8c CPU",
@@ -197,8 +256,7 @@
         "v13_par2": 30.64,
         "v13_rmst": 18.29,
         "v13_vs_v12_par2_ratio": 1.0,
-        "v13_vs_v12_rmst_ratio": 0.967,
-        "v13_vs_v12_p95_rss_delta_mib": -50
+        "v13_vs_v12_rmst_ratio": 0.967
       },
       {
         "track": "GB10 ARM64 1c GPU",
@@ -226,7 +284,7 @@
         "v13_sat": 108,
         "v13_unsat": 168,
         "v13_par2": 39.54,
-        "v13_rmst": null,
+        "v13_rmst": 22.67,
         "v13_vs_v12_par2_ratio": 0.9353
       },
       {
@@ -259,6 +317,13 @@
         "stratum": "SAT"
       },
       {
+        "label": "RTX 4060 Ti 8c (v11, 2 seeds) \u2014 UNSAT",
+        "ratio": 0.933,
+        "ci_lo": 0.754,
+        "ci_hi": 1.091,
+        "stratum": "UNSAT"
+      },
+      {
         "label": "RTX 4060 Ti 8c (v13, 4 seeds) \u2014 ALL",
         "ratio": 0.9224,
         "ci_lo": 0.832,
@@ -275,10 +340,9 @@
       {
         "label": "RTX 4060 Ti 8c (v13, 4 seeds) \u2014 UNSAT",
         "ratio": 1.0191,
-        "ci_lo": 0.93,
-        "ci_hi": 1.11,
-        "stratum": "UNSAT",
-        "ci_note": "flat (+2/-2, 191 vs 191)"
+        "ci_lo": 0.921,
+        "ci_hi": 1.151,
+        "stratum": "UNSAT"
       },
       {
         "label": "GB10 ARM64 1c (v13, 4 seeds) \u2014 ALL",
@@ -301,7 +365,15 @@
         "ci_hi": 1.498,
         "stratum": "UNSAT"
       }
-    ]
+    ],
+    "strata_note": "The four-seed analysis pooled answers across machines and versions to classify 39 SAT, 49 UNSAT and 8 unknown formulas. The two-seed v11 results use their own classifications.",
+    "inference": "Paired sign-flip tests for changes from v12 to v13. Holm adjustment across four primary comparisons. The two CPU controls for GPU assistance were secondary.",
+    "unique_v13_formulas_solved": {
+      "rtx_8c_cpu": 86,
+      "rtx_8c_gpu": 85,
+      "gb10_1c_cpu": 75,
+      "gb10_1c_gpu": 75
+    }
   },
   "swarmbus_ablation": {
     "corpus": "dev_broad_v1",
@@ -415,9 +487,11 @@
     ],
     "arm_order_split": {
       "C_first_pairs": 1539,
-      "D_first_pairs": 381
+      "D_first_pairs": 381,
+      "C_first_ratio": 0.9174,
+      "D_first_ratio": 0.9282
     },
-    "boundary_cell_note": "1 pair charged 59.979 s vs 60.066 s runner wall time: +66 / 0.9196x (charged) vs +65 / 0.9201x (runner).",
+    "boundary_cell_note": "One C result reached SAT at 59.979 s charged, 60.066 s on the runner clock. We keep the runner timeout (+66 solves for D, ratio 0.9196). Counting it as solved gives +65 and 0.9201.",
     "cactus_survival": {
       "times_s": [
         0.05,
@@ -614,7 +688,7 @@
         "ci_lo": 0.9195,
         "ci_hi": 1.0158,
         "net": "+5 (+27/-22)",
-        "lofo": null,
+        "lofo": 0.98,
         "logo": null
       },
       {
@@ -623,7 +697,7 @@
         "ci_lo": 0.8738,
         "ci_hi": 0.9681,
         "net": "+33 (+45/-12)",
-        "lofo": null,
+        "lofo": 0.9385,
         "logo": null
       },
       {
@@ -635,7 +709,37 @@
         "lofo": null,
         "logo": null
       }
-    ]
+    ],
+    "d_vs_c_pairs": {
+      "both": 1042,
+      "d_only": 100,
+      "c_only": 34,
+      "neither": 744,
+      "d_only_formulas": 12,
+      "c_only_formulas": 2,
+      "prep_solved": 411,
+      "search_pairs": 1509,
+      "family_cluster_ci": [
+        0.8804,
+        0.9532
+      ]
+    },
+    "e_vs_d_pairs": {
+      "both": 1095,
+      "e_only": 193,
+      "d_only": 47,
+      "neither": 585,
+      "inverter_first_among_e_only": 76
+    },
+    "d_counters": {
+      "shared_units": 222136,
+      "shared_clauses": 141188498,
+      "imports": 763901341,
+      "orbit_expansions": 437843,
+      "expansion_runs": 87,
+      "expansion_formulas": 14,
+      "timeout_runs_without_counters": 778
+    }
   },
   "gpu_systems_and_p2": {
     "blocking_sync": {
@@ -650,86 +754,123 @@
     },
     "p2_queue_ablation": [
       {
-        "arm": "Stock (none)",
+        "arm": "none",
         "solved": 29,
         "total": 60,
         "par2_s": 3.4448
       },
       {
-        "arm": "2-step q25",
+        "arm": "2step_nob_q25",
         "solved": 27,
         "total": 60,
-        "par2_s": 3.62
+        "par2_s": 3.6225
       },
       {
-        "arm": "2-step q50",
+        "arm": "2step_q25",
+        "solved": 27,
+        "total": 60,
+        "par2_s": 3.6268
+      },
+      {
+        "arm": "2step_q50",
         "solved": 25,
         "total": 60,
-        "par2_s": 3.85
+        "par2_s": 3.751
       },
       {
-        "arm": "2-step 100% (nob)",
+        "arm": "2step_nob",
         "solved": 24,
         "total": 60,
-        "par2_s": 4.01
+        "par2_s": 3.8568
       }
-    ]
+    ],
+    "p2_diagnostic": "RTX 4060 Ti. 20 selected formulas x 3 seeds (7601-7603) with a 3 s CCAnr budget. These variants differ in queue and move settings. Scoring uses the GPU program total_s with the 3 s cutoff, excluding launcher time.",
+    "p2_auto": {
+      "formulas": 93,
+      "seeds": [
+        7501,
+        7502,
+        7503
+      ],
+      "budget_s": 3,
+      "arm_order": [
+        "none",
+        "exp1",
+        "2step"
+      ],
+      "rtx_4060_ti": {
+        "solved": [
+          27,
+          23,
+          27
+        ],
+        "par2_s": [
+          5.471,
+          5.5464,
+          5.4803
+        ],
+        "two_step_over_none": 1.0017,
+        "ci95": [
+          0.9948,
+          1.0091
+        ]
+      },
+      "gb10": {
+        "solved": [
+          26,
+          22,
+          25
+        ],
+        "par2_s": [
+          5.5118,
+          5.5865,
+          5.5337
+        ],
+        "two_step_over_none": 1.004,
+        "ci95": [
+          0.9998,
+          1.0113
+        ]
+      }
+    }
   },
   "np_census_and_veripb": {
     "np_targets": [
       {
-        "target": "1A: Coloring Clique-Hall",
-        "hard_families_traction": 4,
-        "verdict": "SHIP",
-        "note": "PAR-2 0.0695x (1c) / 0.1291x (8c)"
+        "target": "1A. List coloring and Hall sets",
+        "observation": "Implemented. Compare the 240-formula screen and the selected eight formulas separately."
       },
       {
-        "target": "7: Subgraph Iso (Glasgow)",
-        "hard_families_traction": 1,
-        "verdict": "KILL",
-        "note": "5/5 TOs crushed, but 1 SAT'03 family"
+        "target": "1B. DSATUR",
+        "observation": "One hard candidate for standalone coloring timed out."
       },
       {
-        "target": "8: 0-1 ILP / LLL (CJLOSS)",
-        "hard_families_traction": 1,
-        "verdict": "KILL",
-        "note": "1 SSP cracked (>29.7x); d=8.75 wall"
+        "target": "2. Exact cover",
+        "observation": "Dancing links solved none of the 20 hard candidates."
       },
       {
-        "target": "1B: Standalone DSATUR",
-        "hard_families_traction": 0,
-        "verdict": "KILL",
-        "note": "1 pure hard instance (TO)"
+        "target": "3. Acyclic graphs and Hamiltonian cycles",
+        "observation": "No matching DAG instances in the 397-formula screen. No solves in four Hamiltonian cycle tests."
       },
       {
-        "target": "2: Exact Cover (DLX)",
-        "hard_families_traction": 0,
-        "verdict": "KILL",
-        "note": "0/20 hard solved (42.1M nodes)"
+        "target": "4. Table constraints",
+        "observation": "No recognized tables in the 397-formula screen."
       },
       {
-        "target": "3: DAG / Hamiltonian",
-        "hard_families_traction": 0,
-        "verdict": "KILL",
-        "note": "0/397 DAG/Circuit; 0/4 HCP"
+        "target": "5. Treewidth",
+        "observation": "217 of 248 candidates had a lower bound above 24. One low-width example was solved."
       },
       {
-        "target": "4: Non-Thermo CSP",
-        "hard_families_traction": 0,
-        "verdict": "KILL",
-        "note": "0/397 Table; 0 root GAC prunes"
+        "target": "6. Arithmetic",
+        "observation": "One division family recognized."
       },
       {
-        "target": "5: Treewidth DP / ZDD",
-        "hard_families_traction": 0,
-        "verdict": "KILL",
-        "note": "217/248 proved tw > 24"
+        "target": "7. Subgraph isomorphism",
+        "observation": "All five successes were from a single family."
       },
       {
-        "target": "6: Div/Rem & F_p Poly",
-        "hard_families_traction": 0,
-        "verdict": "KILL",
-        "note": "1 divider family; 0 F_p families"
+        "target": "8. Integer programming",
+        "observation": "We did not integrate a dedicated solver."
       }
     ],
     "veripb_red_speedups": [
@@ -746,22 +887,16 @@
         "after_s": 0.58
       },
       {
-        "proof": "ramsey19 (e2e -j 2)",
-        "speedup": 3.66,
-        "before_s": 4.001,
-        "after_s": 1.094
-      },
-      {
         "proof": "petrinet_s101 (scr red)",
         "speedup": 2.31,
-        "before_s": null,
-        "after_s": null
+        "before_s": 5.705,
+        "after_s": 2.474
       },
       {
         "proof": "vlsat2_44_545 (raw red)",
         "speedup": 2.29,
-        "before_s": null,
-        "after_s": null
+        "before_s": 4.163,
+        "after_s": 1.814
       }
     ],
     "opb_opt_progression": {
@@ -783,7 +918,8 @@
         "gap_ci": [
           -0.0274,
           -0.0057
-        ]
+        ],
+        "note": "This earlier gap summary includes two parser errors as missing bounds. The later PB-OLL comparisons below exclude those errors."
       },
       "pb_oll_v2_j1_discovery": {
         "opt_before": 19,
@@ -808,7 +944,129 @@
           -0.0712,
           -0.01
         ]
+      },
+      "design": "The 106-file optimization panel has 64 OPB and 42 WCNF inputs, including two parser errors. Later comparisons reused both sets. PB-OLL v2 uses 61 OPBs per set after excluding three infeasible inputs from Discovery and one infeasible input and two parser errors from Confirmation.",
+      "pb_oll_v2_j1_confirmation": {
+        "opt_before": 20,
+        "opt_after": 19,
+        "gap_before": 0.4499,
+        "gap_after": 0.4341,
+        "gap_ci": [
+          -0.0382,
+          0.0014
+        ]
+      },
+      "pb_oll_v2_j2_discovery": {
+        "opt_before": 22,
+        "opt_after": 24,
+        "gap_before": 0.4378,
+        "gap_after": 0.3865,
+        "gap_ci": [
+          -0.0927,
+          -0.0162
+        ]
+      },
+      "pb_oll_v2_j2_confirmation": {
+        "opt_before": 21,
+        "opt_after": 21,
+        "gap_before": 0.4391,
+        "gap_after": 0.4248,
+        "gap_ci": [
+          -0.0348,
+          0.0016
+        ]
       }
+    },
+    "coloring_hall": {
+      "budget_s": 60,
+      "screen_seed": 26122601,
+      "selected_seed_range": "26122611-26122620",
+      "comparisons": [
+        {
+          "panel": "All 240",
+          "cores": 1,
+          "n": 240,
+          "solved_before": 125,
+          "solved_after": 127,
+          "par2_before_s": 61.4745,
+          "par2_after_s": 60.6027,
+          "gained": 2,
+          "lost": 0
+        },
+        {
+          "panel": "All 240",
+          "cores": 8,
+          "n": 240,
+          "solved_before": 161,
+          "solved_after": 160,
+          "par2_before_s": 44.0971,
+          "par2_after_s": 43.8052,
+          "gained": 4,
+          "lost": 5
+        },
+        {
+          "panel": "Selected 8",
+          "cores": 1,
+          "n": 80,
+          "solved_before": 61,
+          "solved_after": 79,
+          "par2_before_s": 28.9727,
+          "par2_after_s": 2.0128,
+          "gained": 18,
+          "lost": 0
+        },
+        {
+          "panel": "Selected 8",
+          "cores": 8,
+          "n": 80,
+          "solved_before": 70,
+          "solved_after": 79,
+          "par2_before_s": 15.6819,
+          "par2_after_s": 2.0239,
+          "gained": 9,
+          "lost": 0
+        }
+      ],
+      "selected_ratio_ci95": {
+        "1": [
+          0.014,
+          0.4746
+        ],
+        "8": [
+          0.1171,
+          0.8332
+        ]
+      },
+      "distinct_formulas_with_extra_solves": {
+        "1": 2,
+        "8": 1
+      },
+      "separate_worker_80_test": {
+        "n_per_configuration": 10,
+        "solved_before": 0,
+        "solved_after": 10,
+        "cores": [
+          1,
+          8
+        ],
+        "mean_1c_s": 0.61565,
+        "mean_8c_s": 0.63717
+      }
+    },
+    "ramsey19_full_solve_j2": {
+      "proof": "ramsey19 (e2e -j 2)",
+      "speedup": 3.66,
+      "before_s": 4.001,
+      "after_s": 1.094
+    },
+    "veripb_red_note": "Only the redundancy-check phase of the built-in checker. On k2fix the full two-worker solve with verification still timed out at 30 s.",
+    "opb_interop": {
+      "solved_5s": 21,
+      "complete_proofs": 17,
+      "builtin_before": 17,
+      "external_before": 14,
+      "incorrect_infeasibility_footer": 3,
+      "accepted_by_both_after_fix": 17
     }
   },
   "cohorts": [
@@ -816,43 +1074,43 @@
       "name": "kissat_holdout_v1",
       "size": "96 CNFs",
       "source": "SAT Comp 2022-2025",
-      "role": "Blind holdout (read-only, aggregate-only)",
-      "disjointness": "SHA-256 & isohash-disjoint from dev"
+      "role": "Evaluation using aggregate results during development",
+      "disjointness": "Excluded from dev_broad_v1 by file identifiers and hashes. Similar encodings can remain."
     },
     {
       "name": "dev_broad_v1",
       "size": "240 CNFs (165 groups)",
       "source": "SAT Comp 2020-2025",
-      "role": "Stratified dev & SwarmBus ablation",
-      "disjointness": "Primary dev cohort; disjoint from holdout"
+      "role": "Development and ablations",
+      "disjointness": "Excludes both 96-formula sets by file identifiers and compressed-file hashes."
     },
     {
       "name": "kissat_scorecard_v1",
       "size": "96 CNFs",
       "source": "SAT Comp dev set",
-      "role": "Fast dev regression scorecard",
-      "disjointness": "Disjoint from holdout"
+      "role": "Earlier development set",
+      "disjointness": "Excluded from dev_broad_v1."
     },
     {
       "name": "hard_217",
       "size": "217 CNFs",
       "source": "Hard 8c/30s timeouts",
-      "role": "NP-lifting & dead-end screening",
-      "disjointness": "397 deduplicated union with dev_broad_v1"
+      "role": "Structural recognition screen",
+      "disjointness": "60 formulas in common with dev_broad_v1. The union has 397 formulas."
     },
     {
       "name": "Cohort H-CNF",
       "size": "211 CNFs",
-      "source": "Unique-isohash timeouts + GBD truth",
-      "role": "Continuous/discrete GPU Phase-0 gates",
-      "disjointness": "Non-holdout; deterministic Discovery/Confirm"
+      "source": "Deduplicated timeouts",
+      "role": "GPU screening",
+      "disjointness": "Development set divided into Discovery and Confirmation."
     },
     {
       "name": "Cohort PB-Native",
       "size": "128 .opb + 96 .wcnf (93 families)",
       "source": "Native PB / MaxSAT benchmarks",
-      "role": "OPB/WCNF opt, Ruiz-PDHG & PB-SOBR",
-      "disjointness": "Separate native format corpus"
+      "role": "OPB and WCNF experiments",
+      "disjointness": "Separate native inputs. Some optimization experiments reused the Confirmation split."
     }
   ],
   "engine_ledger_dev_broad_v1": {
@@ -863,117 +1121,325 @@
     ],
     "rows": [
       {
-        "engine": "cascade:hall-pigeonhole",
-        "b_1c": "155U",
-        "e_8c": "155U",
-        "med_s": 0.11
-      },
-      {
-        "engine": "causal:simd-invert",
-        "b_1c": "104 (80S/24U)",
-        "e_8c": "105 (69S/36U)",
-        "med_s": 2.83
-      },
-      {
         "engine": "cascade:algebraic-miter",
-        "b_1c": "56U",
-        "e_8c": "56U",
-        "med_s": 0.18
-      },
-      {
-        "engine": "sls:eo-swap",
-        "b_1c": "41S",
-        "e_8c": "51S",
-        "med_s": 1.41
+        "B_sat": 0,
+        "B_unsat": 56,
+        "B_med_s": 0.1718,
+        "E_sat": 0,
+        "E_unsat": 56,
+        "E_med_s": 0.1775
       },
       {
         "engine": "cascade:bdd-farkas",
-        "b_1c": "48U",
-        "e_8c": "48U",
-        "med_s": 1.52
-      },
-      {
-        "engine": "miter:anchored-staged",
-        "b_1c": "32U",
-        "e_8c": "40U",
-        "med_s": 3.1
-      },
-      {
-        "engine": "cascade:gf2-rref",
-        "b_1c": "32U",
-        "e_8c": "32U",
-        "med_s": 0.09
-      },
-      {
-        "engine": "pb:cutting-planes",
-        "b_1c": "50",
-        "e_8c": "20",
-        "med_s": 0.43
-      },
-      {
-        "engine": "fd-csp:mac-lcg",
-        "b_1c": "16U",
-        "e_8c": "16U",
-        "med_s": 4.88
-      },
-      {
-        "engine": "cascade:code-distance",
-        "b_1c": "16U",
-        "e_8c": "16U",
-        "med_s": 0.11
-      },
-      {
-        "engine": "cascade:order-miter",
-        "b_1c": "16U",
-        "e_8c": "16U",
-        "med_s": 1.14
-      },
-      {
-        "engine": "cascade:fraig",
-        "b_1c": "0",
-        "e_8c": "15U",
-        "med_s": 0.47
-      },
-      {
-        "engine": "sobr:unsat + symmetry-sbp",
-        "b_1c": "0",
-        "e_8c": "25 (8U + 1S/16U)",
-        "med_s": null
-      },
-      {
-        "engine": "sls:hybrid/ccanr/pihub/make",
-        "b_1c": "23S",
-        "e_8c": "61S",
-        "med_s": null
-      },
-      {
-        "engine": "cdcl:live-gauss",
-        "b_1c": "0",
-        "e_8c": "28S",
-        "med_s": null
+        "B_sat": 0,
+        "B_unsat": 48,
+        "B_med_s": 0.9893,
+        "E_sat": 0,
+        "E_unsat": 48,
+        "E_med_s": 1.0302
       },
       {
         "engine": "cascade:bv-hall",
-        "b_1c": "8U",
-        "e_8c": "8U",
-        "med_s": 0.13
+        "B_sat": 0,
+        "B_unsat": 8,
+        "B_med_s": 0.1337,
+        "E_sat": 0,
+        "E_unsat": 8,
+        "E_med_s": 0.1331
+      },
+      {
+        "engine": "cascade:code-distance",
+        "B_sat": 0,
+        "B_unsat": 16,
+        "B_med_s": 0.1086,
+        "E_sat": 0,
+        "E_unsat": 16,
+        "E_med_s": 0.109
+      },
+      {
+        "engine": "cascade:fixpoint",
+        "B_sat": 2,
+        "B_unsat": 32,
+        "B_med_s": 0.2095,
+        "E_sat": 2,
+        "E_unsat": 17,
+        "E_med_s": 0.4886
+      },
+      {
+        "engine": "cascade:fraig",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 0,
+        "E_unsat": 15,
+        "E_med_s": 0.4709
+      },
+      {
+        "engine": "cascade:gf2-rref",
+        "B_sat": 0,
+        "B_unsat": 32,
+        "B_med_s": 0.0853,
+        "E_sat": 0,
+        "E_unsat": 32,
+        "E_med_s": 0.0849
+      },
+      {
+        "engine": "cascade:hall-pigeonhole",
+        "B_sat": 0,
+        "B_unsat": 155,
+        "B_med_s": 0.1114,
+        "E_sat": 0,
+        "E_unsat": 155,
+        "E_med_s": 0.1075
+      },
+      {
+        "engine": "cascade:local-conflict",
+        "B_sat": 0,
+        "B_unsat": 16,
+        "B_med_s": 0.1605,
+        "E_sat": 0,
+        "E_unsat": 0,
+        "E_med_s": null
+      },
+      {
+        "engine": "cascade:order-miter",
+        "B_sat": 0,
+        "B_unsat": 16,
+        "B_med_s": 0.6412,
+        "E_sat": 0,
+        "E_unsat": 16,
+        "E_med_s": 0.6383
+      },
+      {
+        "engine": "causal:simd-invert",
+        "B_sat": 80,
+        "B_unsat": 24,
+        "B_med_s": 4.9471,
+        "E_sat": 69,
+        "E_unsat": 36,
+        "E_med_s": 2.8294
+      },
+      {
+        "engine": "cdcl:diverse",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 74,
+        "E_unsat": 59,
+        "E_med_s": 9.2893
+      },
+      {
+        "engine": "cdcl:focused-vmtf",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 24,
+        "E_unsat": 51,
+        "E_med_s": 5.8234
+      },
+      {
+        "engine": "cdcl:live-gauss",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 28,
+        "E_unsat": 0,
+        "E_med_s": 2.924
+      },
+      {
+        "engine": "cdcl:live-gf2",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 10,
+        "E_unsat": 3,
+        "E_med_s": 12.7579
+      },
+      {
+        "engine": "cdcl:post-pb",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 3,
+        "E_unsat": 19,
+        "E_med_s": 8.9121
+      },
+      {
+        "engine": "cdcl:raw-scout",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 17,
+        "E_unsat": 56,
+        "E_med_s": 0.4829
+      },
+      {
+        "engine": "cdcl:realloc-focused",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 13,
+        "E_unsat": 13,
+        "E_med_s": 17.8662
+      },
+      {
+        "engine": "cdcl:realloc-stable",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 27,
+        "E_unsat": 17,
+        "E_med_s": 9.3599
+      },
+      {
+        "engine": "cdcl:sbva-extres",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 27,
+        "E_unsat": 13,
+        "E_med_s": 15.2797
+      },
+      {
+        "engine": "cdcl:single",
+        "B_sat": 202,
+        "B_unsat": 143,
+        "B_med_s": 19.523,
+        "E_sat": 0,
+        "E_unsat": 0,
+        "E_med_s": null
+      },
+      {
+        "engine": "cdcl:stable-sat",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 85,
+        "E_unsat": 13,
+        "E_med_s": 9.415
+      },
+      {
+        "engine": "cdcl:symmetry-sbp",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 1,
+        "E_unsat": 16,
+        "E_med_s": 3.5385
+      },
+      {
+        "engine": "cdcl:target-focused",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 36,
+        "E_unsat": 13,
+        "E_med_s": 13.3877
       },
       {
         "engine": "cnc:work-steal",
-        "b_1c": "0",
-        "e_8c": "4U",
-        "med_s": null
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 0,
+        "E_unsat": 4,
+        "E_med_s": 17.3014
       },
       {
-        "engine": "core CDCL lanes",
-        "b_1c": "345",
-        "e_8c": "597",
-        "med_s": null
+        "engine": "fd-csp:mac-lcg",
+        "B_sat": 0,
+        "B_unsat": 16,
+        "B_med_s": 5.6115,
+        "E_sat": 0,
+        "E_unsat": 16,
+        "E_med_s": 4.8631
+      },
+      {
+        "engine": "miter:anchored-staged",
+        "B_sat": 0,
+        "B_unsat": 32,
+        "B_med_s": 2.9353,
+        "E_sat": 0,
+        "E_unsat": 40,
+        "E_med_s": 3.0806
+      },
+      {
+        "engine": "pb:cutting-planes",
+        "B_sat": 2,
+        "B_unsat": 48,
+        "B_med_s": 0.4727,
+        "E_sat": 0,
+        "E_unsat": 20,
+        "E_med_s": 0.4336
+      },
+      {
+        "engine": "sls:1c-probe",
+        "B_sat": 15,
+        "B_unsat": 0,
+        "B_med_s": 0.1471,
+        "E_sat": 0,
+        "E_unsat": 0,
+        "E_med_s": null
+      },
+      {
+        "engine": "sls:ccanr-burst",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 12,
+        "E_unsat": 0,
+        "E_med_s": 11.2093
+      },
+      {
+        "engine": "sls:eo-swap",
+        "B_sat": 41,
+        "B_unsat": 0,
+        "B_med_s": 1.0981,
+        "E_sat": 51,
+        "E_unsat": 0,
+        "E_med_s": 1.4047
+      },
+      {
+        "engine": "sls:hybrid-circuit",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 33,
+        "E_unsat": 0,
+        "E_med_s": 0.5995
+      },
+      {
+        "engine": "sls:make-burst",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 7,
+        "E_unsat": 0,
+        "E_med_s": 0.596
+      },
+      {
+        "engine": "sls:pihub-eo",
+        "B_sat": 8,
+        "B_unsat": 0,
+        "B_med_s": 4.5975,
+        "E_sat": 9,
+        "E_unsat": 0,
+        "E_med_s": 4.7719
+      },
+      {
+        "engine": "sobr:unsat",
+        "B_sat": 0,
+        "B_unsat": 0,
+        "B_med_s": null,
+        "E_sat": 0,
+        "E_unsat": 8,
+        "E_med_s": 0.1215
       }
-    ]
+    ],
+    "note": "Each solved run contributes to one recorded winner. Times are medians of charged wall time over wins in that configuration. Winner counts do not measure additional solves."
   },
   "exp1a_causal_inv": {
-    "description": "Isolated causal_inv ablation on 15 causal-winning dev_broad_v1 formulas (8 fresh seeds 1c, 4 fresh seeds 8c) + all 4 real cd_simd formulas (8 seeds)",
+    "description": "Whole-inverter ablation on 15 development formulas selected for wins in B or E. Eight seeds (26122831-38) on one core and the first four on eight cores. The first seed doubled as the mode probe. Four separate historical cd_simd triggers used all eight seeds. Telemetry was enabled for the inverter-on configurations.",
     "t15_modes": {
       "flat": 8,
       "compact": 4,
@@ -1681,7 +2147,7 @@
     }
   },
   "exp1b_orbits": {
-    "description": "Isolated SymmetryOrbitTable ON vs OFF on 14 orbits_expanded > 0 dev_broad_v1 formulas x 8 fresh seeds (26122841-26122848, 112 interleaved counterbalanced pairs)",
+    "description": "Symmetry expansion on and off in 112 pairs (14 development formulas selected for prior expansions, eight scrambles 26122841-48, 60 s).",
     "arms": {
       "orbits_off_8c": {
         "n": 112,
@@ -1793,34 +2259,10 @@
       0.652,
       1.011
     ],
-    "p_on_lt_off": 0.957,
-    "highlights": [
-      {
-        "formula": "sc2025_1e0d58c7",
-        "solved": "7/8 -> 8/8",
-        "par2_s": "45.89 -> 27.35",
-        "ratio": 0.596
-      },
-      {
-        "formula": "sc2025_21b17394",
-        "solved": "8/8 -> 8/8",
-        "par2_s": "9.79 -> 7.19",
-        "ratio": 0.735
-      },
-      {
-        "formula": "sc2022_608941b9",
-        "solved": "8/8 -> 8/8",
-        "par2_s": "9.45 -> 7.02",
-        "ratio": 0.743
-      },
-      {
-        "formula": "mild_noise_lt5s",
-        "note": "3 formulas <5 s showed 1.26x-1.27x noise"
-      }
-    ]
+    "bootstrap_fraction_below_one": 0.957
   },
   "exp2a_det_bus": {
-    "description": "DetEpochBus repeatability and wall-clock barrier tax on 40 stratified dev_broad_v1 formulas (seed 26122851, 8c, 60 s)",
+    "description": "Repeatability of two runs in batched mode and comparison with the asynchronous solver on 40 development formulas (seed 26122851, eight cores, 60 s). Available specialists also change.",
     "arms": {
       "async_bus": {
         "n": 40,
@@ -1969,22 +2411,22 @@
         "exact_shared_units_match_among_solved": 28
       }
     },
-    "pure_cdcl_barrier_tax": {
-      "n_shared_cdcl_ge_0p5s": 16,
-      "median_ratio": 1.242,
-      "geomean_ratio": 1.35
-    },
     "async_only_breakdown": {
       "total": 6,
       "causal_simd_invert": 2,
       "sls_eo_swap": 1,
       "fd_csp_mac_lcg": 1,
-      "cdcl_barrier_tax": 2
+      "cdcl_winner": 2
     },
-    "shared_clauses_drift_note": "3/28 solved pairs drifted <0.9% (0.52%, 0.64%, 0.85%) due to wall-clock-gated preprocessing / terminal-epoch race"
+    "shared_clauses_drift_note": "The two repeats differed in shared clause count on 3 of 28 solves. They did not record clause identities.",
+    "selected_cdcl_wins_in_both_modes": {
+      "n_shared_cdcl_ge_0p5s": 16,
+      "median_ratio": 1.242,
+      "geomean_ratio": 1.35
+    }
   },
   "exp2b_gpu_sls_vs_uncap": {
-    "description": "Uncapped 60 s Lane-4 CPU SLS vs --gpu-sls (RTX 4060 Ti) on 39 hard OFFICIAL_SAT dev_broad_v1 formulas (med > 5 s or TO) x 2 fresh seeds (26122861-26122862, 78 pairs/arm)",
+    "description": "Default CPU, uncapped CPU local search and default CPU with GPU assistance. 39 development formulas labeled SAT selected for long runs or timeouts, seeds 26122861-62, fixed configuration order, eight cores, RTX 4060 Ti and 60 s.",
     "arms": {
       "cpu_sls_uncap_8c": {
         "n": 78,
@@ -2151,7 +2593,8 @@
           1.032
         ],
         "p_lt1": 0.928,
-        "gap_recovered_pct": 45.3
+        "first_only": 6,
+        "second_only": 2
       },
       "gpu_sls_vs_stock": {
         "ratio": 0.7918,
@@ -2159,7 +2602,9 @@
           0.625,
           0.957
         ],
-        "p_lt1": 0.993
+        "p_lt1": 0.993,
+        "first_only": 9,
+        "second_only": 2
       },
       "gpu_sls_vs_cpu_sls_uncap": {
         "ratio": 0.8742,
@@ -2167,17 +2612,22 @@
           0.734,
           1.006
         ],
-        "p_lt1": 0.969
+        "p_lt1": 0.969,
+        "first_only": 5,
+        "second_only": 2
       }
     },
     "direct_sls_wins": {
       "cpu_stock_8c": 6,
       "cpu_sls_uncap_8c": 7,
-      "gpu_sls_8c": "6 gpu-sidecar + 5 cpu sls"
+      "gpu_sls_8c": {
+        "gpu": 6,
+        "cpu": 5
+      }
     }
   },
   "exp3_ladder_1c": {
-    "description": "1c architectural ladder and pure-CDCL speed parity on all 240 dev_broad_v1 formulas (seed 26122801, 60 s, exact child-only RSS)",
+    "description": "Six one-core configurations on 240 development formulas. Seed 26122801, 60 s. Counters per second use solved runs taking at least 0.1 s with the relevant positive counter.",
     "arms": {
       "A2_std_preproc": {
         "n": 240,
@@ -2193,7 +2643,7 @@
         "rss_p95_mb": 302.1,
         "rss_max_mb": 743.6,
         "horizons": {
-          "0": {
+          "0.25": {
             "solved": 23,
             "sat": 1,
             "unsat": 22,
@@ -2231,7 +2681,9 @@
           }
         },
         "cf_per_s_med": 31058.2,
-        "props_per_s_med_M": 6.339
+        "props_per_s_med_M": 6.339,
+        "n_cf_rate": 67,
+        "n_prop_rate": 67
       },
       "A3_plane_a_full": {
         "n": 240,
@@ -2247,7 +2699,7 @@
         "rss_p95_mb": 302.8,
         "rss_max_mb": 744.1,
         "horizons": {
-          "0": {
+          "0.25": {
             "solved": 51,
             "sat": 0,
             "unsat": 51,
@@ -2285,7 +2737,9 @@
           }
         },
         "cf_per_s_med": 28886.1,
-        "props_per_s_med_M": 5.836
+        "props_per_s_med_M": 5.836,
+        "n_cf_rate": 66,
+        "n_prop_rate": 66
       },
       "A_raw1c": {
         "n": 240,
@@ -2301,7 +2755,7 @@
         "rss_p95_mb": 301.1,
         "rss_max_mb": 629.5,
         "horizons": {
-          "0": {
+          "0.25": {
             "solved": 10,
             "sat": 3,
             "unsat": 7,
@@ -2339,7 +2793,9 @@
           }
         },
         "cf_per_s_med": 31284.3,
-        "props_per_s_med_M": 6.955
+        "props_per_s_med_M": 6.955,
+        "n_cf_rate": 63,
+        "n_prop_rate": 63
       },
       "B_1c_full": {
         "n": 240,
@@ -2355,7 +2811,7 @@
         "rss_p95_mb": 292.9,
         "rss_max_mb": 833.4,
         "horizons": {
-          "0": {
+          "0.25": {
             "solved": 61,
             "sat": 8,
             "unsat": 53,
@@ -2393,7 +2849,9 @@
           }
         },
         "cf_per_s_med": 25592.1,
-        "props_per_s_med_M": 6.12
+        "props_per_s_med_M": 6.12,
+        "n_cf_rate": 57,
+        "n_prop_rate": 57
       },
       "CaDiCaL_311": {
         "n": 240,
@@ -2409,7 +2867,7 @@
         "rss_p95_mb": 221.6,
         "rss_max_mb": 538.0,
         "horizons": {
-          "0": {
+          "0.25": {
             "solved": 6,
             "sat": 0,
             "unsat": 6,
@@ -2447,7 +2905,9 @@
           }
         },
         "cf_per_s_med": 22604.4,
-        "props_per_s_med_M": 4.714
+        "props_per_s_med_M": 4.714,
+        "n_cf_rate": 63,
+        "n_prop_rate": 63
       },
       "Kissat_405": {
         "n": 240,
@@ -2463,7 +2923,7 @@
         "rss_p95_mb": 119.3,
         "rss_max_mb": 343.9,
         "horizons": {
-          "0": {
+          "0.25": {
             "solved": 7,
             "sat": 0,
             "unsat": 7,
@@ -2501,12 +2961,96 @@
           }
         },
         "cf_per_s_med": 27472.6,
-        "props_per_s_med_M": 5.911
+        "props_per_s_med_M": 5.911,
+        "n_cf_rate": 67,
+        "n_prop_rate": 69
       }
-    }
+    },
+    "matched_rates": {
+      "n": 46,
+      "note": "Medians on runs meeting the rate criteria for both counters on all three solvers.",
+      "A_raw1c": {
+        "cf_per_s": 32605.0,
+        "million_props_per_s": 8.0755,
+        "wall_s": 10.5445
+      },
+      "Kissat_405": {
+        "cf_per_s": 25001.3,
+        "million_props_per_s": 6.932,
+        "wall_s": 9.7894
+      },
+      "CaDiCaL_311": {
+        "cf_per_s": 22974.4,
+        "million_props_per_s": 4.6299,
+        "wall_s": 12.1708
+      }
+    },
+    "bootstrap": "Paired percentile intervals. 20,000 resamples of 240 formulas with replacement, NumPy default_rng seed 261229.",
+    "paired_comparisons": [
+      {
+        "first": "A_raw1c",
+        "second": "Kissat_405",
+        "first_only": 11,
+        "second_only": 15,
+        "both": 59,
+        "ratio": 1.0128,
+        "ci95": [
+          0.9714,
+          1.0566
+        ]
+      },
+      {
+        "first": "A_raw1c",
+        "second": "CaDiCaL_311",
+        "first_only": 11,
+        "second_only": 8,
+        "both": 59,
+        "ratio": 0.9856,
+        "ci95": [
+          0.951,
+          1.0204
+        ]
+      },
+      {
+        "first": "A2_std_preproc",
+        "second": "A_raw1c",
+        "first_only": 26,
+        "second_only": 7,
+        "both": 63,
+        "ratio": 0.901,
+        "ci95": [
+          0.8472,
+          0.9536
+        ]
+      },
+      {
+        "first": "A3_plane_a_full",
+        "second": "A2_std_preproc",
+        "first_only": 32,
+        "second_only": 2,
+        "both": 87,
+        "ratio": 0.8124,
+        "ci95": [
+          0.7501,
+          0.8715
+        ]
+      },
+      {
+        "first": "B_1c_full",
+        "second": "A3_plane_a_full",
+        "first_only": 25,
+        "second_only": 2,
+        "both": 117,
+        "ratio": 0.8199,
+        "ci95": [
+          0.7531,
+          0.8849
+        ]
+      }
+    ]
   },
   "exp4_certified_unsat": {
-    "description": "End-to-end certified UNSAT on all 79 OFFICIAL_UNSAT dev_broad_v1 formulas (seed 26122801, 60 s solve + 300 s external checker)",
+    "description": "79 development formulas labeled UNSAT. Seed 26122801. PAR-2 includes solving and proof writing at 60 s. Checking has a separate 300 s budget. Proof sizes include all emitted proofs, external checking times only verified proofs. Satiety proofs were replayed by the built-in checker first.",
     "arms_1c": {
       "cadical_311_lrat": {
         "n": 79,
@@ -2938,10 +3482,67 @@
           }
         }
       }
-    }
+    },
+    "proof_vs_default": {
+      "only_proof_1c": 1,
+      "only_default_1c": 17,
+      "both_1c": 43,
+      "only_proof_8c": 0,
+      "only_default_8c": 26,
+      "both_8c": 44,
+      "verified_in_both_satiety_proof_runs": 44
+    },
+    "matched_note": "Each pair of medians is [Satiety, other solver] on formulas verified by both. Times are external checker wall times. Solver times and built-in checks are excluded.",
+    "matched_verified": [
+      {
+        "cores": 1,
+        "other": "kissat_405_drat",
+        "n": 16,
+        "median_file_mib": [
+          1.5522,
+          3.5119
+        ],
+        "median_check_s": [
+          0.7989,
+          2.7417
+        ],
+        "satiety_smaller": 11,
+        "satiety_checked_sooner": 14
+      },
+      {
+        "cores": 1,
+        "other": "cadical_311_lrat",
+        "n": 14,
+        "median_file_mib": [
+          1.3437,
+          31.1929
+        ],
+        "median_check_s": [
+          0.7989,
+          0.325
+        ],
+        "satiety_smaller": 12,
+        "satiety_checked_sooner": 7
+      },
+      {
+        "cores": 8,
+        "other": "gimsatul_8c_drat",
+        "n": 14,
+        "median_file_mib": [
+          1.4327,
+          10.8136
+        ],
+        "median_check_s": [
+          0.6267,
+          9.5638
+        ],
+        "satiety_smaller": 13,
+        "satiety_checked_sooner": 11
+      }
+    ]
   },
   "exp5_holdout_v10_multihorizon": {
-    "description": "Final v1.0 HEAD multi-horizon blind holdout (96 unseen formulas, fresh nonzero full_iso seed 26122811, strictly aggregate-only, exact child-only RSS, local i7-14700K P-cores + RTX 4060 Ti)",
+    "description": "One new scramble (26122811) of the same 96 evaluation formulas. One core for 600 s or eight for 180 s on an i7-14700K with an optional RTX 4060 Ti. Earlier cutoffs summarize these same runs. Intervals use 10,000 paired bootstrap samples.",
     "exp5a_1c_600s": {
       "cadical_311_1c": {
         "n": 96,

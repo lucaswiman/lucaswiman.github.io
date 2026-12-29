@@ -1,7 +1,7 @@
 {
   "slug": "satiety",
-  "title": "Satiety: Coupled Structural Refutation, Cooperative Sharing, and Discrete GPU Local Search in a Pure-Rust SAT Solver",
-  "subtitle": "Architecture, multi-horizon blind holdouts, causal SwarmBus and specialist ablations, certified UNSAT benchmarks, and principled dead ends",
+  "title": "Structural reasoning, clause sharing, and GPU local search in Satiety",
+  "subtitle": "What each contributes to a Rust SAT solver",
   "date": "2026-12-29",
   "updated": null,
   "authors": [
@@ -10,8 +10,8 @@
     "GPT Astra",
     "Lucas Wiman"
   ],
-  "abstract": "We present Satiety, a zero-dependency (std-only), MPL-2.0 pure-Rust SAT solver built around\ntwo coupled architectural planes: a structural fixpoint and pre-BCP refutation plane (Plane A)\nfeeding a heterogeneous multi-paradigm parallel swarm (Plane B) coordinated over a typed,\norbit-expanding sharing bus (SwarmBus / DetEpochBus), backed by a 17-slot VeriPB 2.0 proof\ncascade, native AIGER/OPB/WCNF frontends, and an optional asynchronous warp-cooperative CUDA\ndiscrete local-search sidecar (--gpu-sls). On a strictly blind, aggregate-only 96-formula\nSAT Competition 2022--2025 holdout (fresh full-isomorphism seed 26122811, exact child-only RSS),\nSatiety v1.0 HEAD solves 84/96 at 600 s on 1 core vs. Kissat 4.0.5 (63/96, PAR-2 0.393x, +23/-2)\nand CaDiCaL 3.1.1 (58/96, 0.359x, +26/-0), and 86/96 at 180 s on 8 cores with --gpu-sls vs.\nGimsatul 1.1.3 (54/96, 0.272x, +32/-0) and CPU-only Satiety (84/96, 0.910x). On dev_broad_v1,\nraw 1-core CDCL reaches speed parity with C baselines (70/240, 6.96 Mprops/s vs. CaDiCaL 67 and\nKissat 74), isolated ablations quantify SwarmBus (-8.04% PAR-2 over 9,600 cells),\nSymmetryOrbitTable (0.850x on 14 orbit-active formulas), causal_inv (7.45x 1c / 18.25x 8c on\n15 triggered formulas, plus an honest cd_simd scheduling hazard), and uncapped CPU SLS vs.\n--gpu-sls (0.874x PAR-2). In end-to-end certified UNSAT on 79 OFFICIAL_UNSAT formulas,\n--veripb verifies 44/44 vs. Kissat DRAT (24/24), CaDiCaL LRAT (22/22), and Gimsatul DRAT\n(21/30, 9 checker timeouts), with 32x--156x smaller proofs and 15x--356x faster checking.\nFinally, we contrast why discrete warp-cooperative GPU SLS succeeded while 11 continuous\nrelaxation tracks failed Phase-0 kill gates (0/11), catalog literature attribution, and\ndocument the principled dead ends we closed cleanly rather than shipping.",
-  "description": "Architecture, multi-horizon blind-holdout benchmarks, causal SwarmBus and specialist ablations, certified UNSAT benchmarks, continuous-vs-discrete GPU boundaries, and negative results for Satiety, a pure-Rust multi-paradigm SAT solver.",
+  "abstract": "Satiety looks for structure in Boolean formulas before and during search. With a 60-second\nlimit per formula, its one-core solver answered 70 of 240 development problems using\nclause learning alone and 142 with preprocessing and specialized algorithms. In a separate\neight-core experiment, sharing learned clauses reduced mean penalized runtime (PAR-2)\nby 8.04% with preprocessing held fixed. On 96 SAT Competition formulas, Satiety solved\n84 on one core at 600 seconds, compared with 63 for Kissat and 58 for CaDiCaL. On eight\ncores at 180 seconds it solved 84 on the CPU and 86 with GPU assistance, compared with\n54 for Gimsatul. These comparisons used one new scrambling seed on formulas whose\naggregate scores informed development. In a separate test, Satiety produced independently\nverified proofs for 44 of 79 unsatisfiable formulas on both one and eight cores.",
+  "description": "Benchmarks of structural reasoning, parallel clause sharing, optional GPU local search, and proof generation in the Satiety SAT solver.",
   "tags": [
     "sat",
     "cdcl",
@@ -29,49 +29,45 @@
   "assets": [
     {
       "path": "data/summary_benchmarks.json",
-      "label": "Complete aggregate benchmark and ablation summary (JSON)",
-      "bytes": 82619
+      "label": "Benchmark summaries, paired comparisons, and figure data (JSON)",
+      "bytes": 98244
     },
     {
       "path": "data/holdout_aggregate.csv",
-      "label": "Aggregate-only blind holdout scorecards (v11, v13, and v1.0 HEAD, CSV)",
-      "bytes": 3874
+      "label": "Aggregate results on the 96-formula evaluation set (CSV)",
+      "bytes": 4118
     },
     {
       "path": "data/holdout_v10_multihorizon.csv",
-      "label": "Aggregate-only v1.0 HEAD multi-horizon blind holdout curves (CSV)",
-      "bytes": 2697
+      "label": "Solve counts and PAR-2 at each cutoff (CSV)",
+      "bytes": 2312
     },
     {
       "path": "data/ladder_parity_1c.csv",
-      "label": "1-core architectural ladder and pure-CDCL parity on dev_broad_v1 (CSV)",
-      "bytes": 636
+      "label": "One-core configurations on 240 development formulas (CSV)",
+      "bytes": 687
     },
     {
       "path": "data/certified_unsat.csv",
-      "label": "End-to-end certified UNSAT comparison on 79 OFFICIAL_UNSAT formulas (CSV)",
+      "label": "Proof production and external checks on 79 UNSAT formulas (CSV)",
       "bytes": 1066
     },
     {
       "path": "data/swarmbus_ablation.csv",
-      "label": "5-arm SwarmBus causal ablation summary (9,600 GCP cells, CSV)",
+      "label": "Five configurations in the SwarmBus experiment (CSV)",
       "bytes": 826
     },
     {
       "path": "data/negative_results.csv",
-      "label": "Structured catalog of closed directions and empirical kill boundaries (CSV)",
-      "bytes": 3477
+      "label": "Experiments we did not adopt and their limitations (CSV)",
+      "bytes": 4109
     }
   ],
   "links": [
     {
-      "label": "Source Code (satiety)",
-      "url": "https://github.com/lucaswiman/satiety"
-    },
-    {
-      "label": "Companion Benchmarking Report",
+      "label": "Companion benchmarking report",
       "url": "/research/chaotic-sat-benchmarking/"
     }
   ],
-  "built_from": "01593d083c9fb1600db5bf5aa9f4d8cadd74322f"
+  "built_from": "e03bf215bf13c1a413a52d511bc58e55d5704c5b"
 }
