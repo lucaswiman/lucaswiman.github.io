@@ -6,13 +6,13 @@ holdout_v11_8c,GCP Xeon Spot,0 (original) and 1 (scrambled),192,Gimsatul 1.1.3 -
 holdout_v11_gpu8c,RTX 4060 Ti 8 P-cores,0 (original) and 1 (scrambled),192,satiety v11 -j 8 --gpu-sls,165,70,95,22.04,0.8873,0.777,0.984,5 gains and 1 loss,satiety v11 -j 8 CPU,60
 holdout_v11_gpu8c,RTX 4060 Ti 8 P-cores,0 (original) and 1 (scrambled),192,satiety v11 -j 8 CPU,161,67,94,24.84,1.0000,1.000,1.000,Reference,satiety v11 -j 8 CPU,60
 holdout_v11_gpu1c,RTX 4060 Ti 1 P-core,0 (original) and 1 (scrambled),192,satiety v11 -j 1 --gpu-sls,135,58,77,41.39,1.0577,0.957,1.173,Same CPU allocation in both configurations,satiety v11 -j 1 CPU,60
-holdout_v11_gpu1c,RTX 4060 Ti 1 P-core,0 (original) and 1 (scrambled),192,satiety v11 -j 1 CPU,137,56,81,39.14,1,1,1,Same CPU allocation in both configurations,satiety v11 -j 1 CPU,60
+holdout_v11_gpu1c,RTX 4060 Ti 1 P-core,0 (original) and 1 (scrambled),192,satiety v11 -j 1 CPU,137,56,81,39.14,1.0000,1.000,1.000,Same CPU allocation in both configurations,satiety v11 -j 1 CPU,60
 holdout_v11_gb10_1c,GB10 ARM64 1 core,0 (original) and 1 (scrambled),192,satiety v11 -j 1 --gpu-sls,120,51,69,51.41,1.0665,0.967,1.175,Same CPU allocation in both configurations,satiety v11 -j 1 CPU,60
-holdout_v11_gb10_1c,GB10 ARM64 1 core,0 (original) and 1 (scrambled),192,satiety v11 -j 1 CPU,124,49,75,48.2,1,1,1,Same CPU allocation in both configurations,satiety v11 -j 1 CPU,60
+holdout_v11_gb10_1c,GB10 ARM64 1 core,0 (original) and 1 (scrambled),192,satiety v11 -j 1 CPU,124,49,75,48.20,1.0000,1.000,1.000,Same CPU allocation in both configurations,satiety v11 -j 1 CPU,60
 holdout_v13_rtx8c,RTX 4060 Ti 8 P-cores,26122521-26122524,384,satiety v13 -j 8 --gpu-sls,329,138,191,22.95,0.9224,0.832,0.992,10 gains and 4 losses. Solved 85 distinct formulas.,satiety v13 -j 8 CPU,60
 holdout_v13_rtx8c,RTX 4060 Ti 8 P-cores,26122521-26122524,384,satiety v13 -j 8 CPU,323,132,191,24.89,1.0000,1.000,1.000,Reference. Solved 86 distinct formulas.,satiety v13 -j 8 CPU,60
-holdout_v13_gb10_1c,GB10 ARM64 core 5 (1c),26122521-26122524,384,satiety v13 -j 1 --gpu-sls,278,114,164,38.79,0.981,0.891,1.078,6 gains and 4 losses. Relative to v12 with GPU the ratio was 0.9212 (0.833 to 0.989).,satiety v13 -j 1 CPU,60
-holdout_v13_gb10_1c,GB10 ARM64 core 5 (1c),26122521-26122524,384,satiety v13 -j 1 CPU,276,108,168,39.54,1,1,1,Reference. Relative to v12 on CPU the ratio was 0.9353 (0.853 to 0.995).,satiety v13 -j 1 CPU,60
+holdout_v13_gb10_1c,GB10 ARM64 core 5 (1c),26122521-26122524,384,satiety v13 -j 1 --gpu-sls,278,114,164,38.79,0.9810,0.891,1.078,6 gains and 4 losses. Relative to v12 with GPU the ratio was 0.9212 (0.833 to 0.989).,satiety v13 -j 1 CPU,60
+holdout_v13_gb10_1c,GB10 ARM64 core 5 (1c),26122521-26122524,384,satiety v13 -j 1 CPU,276,108,168,39.54,1.0000,1.000,1.000,Reference. Relative to v12 on CPU the ratio was 0.9353 (0.853 to 0.995).,satiety v13 -j 1 CPU,60
 holdout_v13_gcp8c,GCP Xeon Spot 8c,26122521-26122524,384,satiety v13 -j 8 CPU,305,126,179,30.64,1.0000,0.893,1.091,v12 solved 309 of 384 with PAR-2 of 30.64 s,satiety v12 -j 8 CPU,60
 holdout_v13_gcp1c,GCP Xeon Spot 1c,26122521-26122524,384,satiety v13 -j 1 CPU,245,93,152,48.68,0.9575,0.887,1.006,v12 solved 238 of 384 with PAR-2 of 50.84 s,satiety v12 -j 1 CPU,60
 holdout_v10_1c_600s,i7-14700K P-cores,26122811,96,Satiety d09f7ee1 -j 1,84,35,49,187.65,0.3934,0.251,0.565,23 gains and 2 losses. Relative to CaDiCaL the ratio was 0.3593 (0.231 to 0.503).,Kissat 4.0.5,600

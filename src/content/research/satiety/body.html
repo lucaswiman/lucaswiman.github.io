@@ -39,14 +39,14 @@
 <p>The runner enforced <strong>600 seconds on one core</strong> and <strong>180 seconds on eight</strong>, with each solver’s internal limit set five seconds higher. Wall time includes process launch and solver I/O. It excludes preparing the input and checking the output afterward.</p>
 <table>
 <colgroup>
-<col style="width: 12%" />
-<col style="width: 9%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
-<col style="width: 12%" />
+<col style="width: 8%" />
+<col style="width: 26%" />
+<col style="width: 10%" />
+<col style="width: 6%" />
+<col style="width: 7%" />
+<col style="width: 10%" />
+<col style="width: 15%" />
+<col style="width: 14%" />
 </colgroup>
 <thead>
 <tr>
@@ -126,11 +126,11 @@
 <p>The wall-time median includes timeouts at the cutoff. RSS measures peak resident memory per run, excluding GPU memory. The runner checked each SAT assignment against the scrambled formula and, after undoing the scramble, against the original. All reported SAT assignments passed. We observed no conflicting answers. We tested UNSAT certificates <a href="#proofs">separately</a>.</p>
 <table>
 <colgroup>
+<col style="width: 34%" />
 <col style="width: 15%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
+<col style="width: 16%" />
+<col style="width: 20%" />
+<col style="width: 14%" />
 </colgroup>
 <thead>
 <tr>
@@ -189,13 +189,13 @@
 </section>
 <section id="what-changed-across-earlier-builds" class="level3">
 <h3>What changed across earlier builds?</h3>
-<p>We also ran 60-second tests on the same 96 formulas. The labels v11, v12, and v13 refer to development snapshots (<code>159061eb</code>, <code>420ed349</code>, and <code>9c93b6fc</code>). These runs predate the coloring test and subsequent correctness fixes. Their wall times include input staging, so we keep them separate from the December 28–29 measurements.</p>
+<p>We also ran 60-second tests on the same 96 formulas. The labels v11, v12, and v13 refer to development snapshots (<code>159061eb</code>, <code>420ed349</code>, and <code>9c93b6fc</code>). These runs predate the coloring test and subsequent correctness fixes. Their wall times include input staging, so we keep them separate from the December 28–29 measurements. The <a href="/research/drafts/satiety/data/holdout_aggregate.csv">evaluation summary table</a> collects the aggregate results across these builds and the December 28–29 runs.</p>
 <figure>
 <img src="/research/drafts/satiety/figures/fig1_holdout_overview.svg" alt="Earlier 60-second experiments. The left panel compares v11 with external solvers on Google Cloud Xeon CPUs using the original ordering and one scramble. The right panel compares three builds on four other scrambles, with CPU-only and GPU-assisted configurations shown separately." />
 <figcaption aria-hidden="true">Earlier 60-second experiments. The left panel compares v11 with external solvers on Google Cloud Xeon CPUs using the original ordering and one scramble. The right panel compares three builds on four other scrambles, with CPU-only and GPU-assisted configurations shown separately.</figcaption>
 </figure>
 <p>On the Xeon, v11 solved 127 of 192 runs on one core against 60 for Kissat 4.0.4, and 155 on eight cores against 85 for Gimsatul. The one-core difference was similar in the original ordering (65 versus 31) and after scrambling (62 versus 29). The <a href="https://github.com/arminbiere/kissat/releases/tag/rel-4.0.5">Kissat 4.0.5 release notes</a> document a rare bug in the previous version that could produce a false SAT answer. The SAT models in this experiment passed validation. We omit early memory comparisons because the harness included the Python runner’s peak RSS.</p>
-<p>In the four-seed comparison (<code>26122521</code> through <code>26122524</code>), the largest change was on the ARM-based NVIDIA GB10. With GPU search, v12 solved 268 of 384 runs and v13 solved 278. The CPU-only count also rose, from 268 to 276. Those two differences cannot apportion the extra solves between CPU fixes and GPU changes. For v13 versus v12 with GPU assistance on the GB10, a paired sign-flip test on PAR-2 gave a two-sided <span class="math inline">\(p\)</span>-value of 0.015. It rose to 0.060 after Holm adjustment across the four primary comparisons. We use the <a href="#gpu">within-build comparisons</a> to assess GPU assistance.</p>
+<p>In the four-seed comparison (<code>26122521</code> through <code>26122524</code>), the largest change was on the ARM-based NVIDIA GB10. With GPU search, v12 solved 268 of 384 runs and v13 solved 278. The CPU-only count also rose, from 268 to 276. Those two differences cannot apportion the extra solves between CPU fixes and GPU changes. For v13 versus v12 with GPU assistance on the GB10, a paired sign-flip test on PAR-2 gave a two-sided <span class="math inline">\(p\)</span>-value of 0.015. It rose to 0.060 after Holm adjustment across the four primary comparisons (RTX 8c GPU, Xeon 8c CPU, GB10 1c GPU, and Xeon 1c CPU). We use the <a href="#gpu">within-build comparisons</a> to assess GPU assistance.</p>
 </section>
 </section>
 <section id="how-satiety-solves-a-formula" class="level2">
@@ -233,12 +233,12 @@
 <p>We ran six one-core configurations on the 240 development formulas, with 60 seconds per formula and seed <code>26122801</code>. The first three Satiety configurations use an experimental build. A2 and A3 are the runner’s labels for two levels of preprocessing. The fourth configuration uses the default build. Kissat and CaDiCaL ran with their own preprocessing.</p>
 <table>
 <colgroup>
-<col style="width: 13%" />
-<col style="width: 17%" />
-<col style="width: 17%" />
-<col style="width: 17%" />
-<col style="width: 17%" />
-<col style="width: 17%" />
+<col style="width: 44%" />
+<col style="width: 12%" />
+<col style="width: 7%" />
+<col style="width: 8%" />
+<col style="width: 11%" />
+<col style="width: 16%" />
 </colgroup>
 <thead>
 <tr>
@@ -303,25 +303,25 @@
 </table>
 <p>Most of the extra answers were UNSAT. Full preprocessing raised the UNSAT count from 31 to 79. The final step added 13 SAT and 10 UNSAT answers on net. At each step we also lost some solves. From A to A2 the new configuration gained 26 and lost 7. The next two steps gained 32 and lost 2, then gained 25 and lost 2. These differences depend on the order in which we enabled features.</p>
 <p>The CDCL core alone scored close to both external solvers on this set. Its PAR-2 ratio was 1.013 against Kissat (95% interval 0.971–1.057) and 0.986 against CaDiCaL (0.951–1.020). We used only one seed and set no margin for equivalence, so we cannot conclude the solvers are equally fast. Satiety’s core also used about 2.6 times Kissat’s median memory.</p>
-<p>The <a href="/research/drafts/satiety/data/ladder_parity_1c.csv">run summaries</a> give median conflicts and propagations per second. Each rate uses that solver’s successful runs taking at least 0.1 seconds with a positive counter. On the 46 formulas that qualify for both counters on all three solvers, Satiety, Kissat, and CaDiCaL reported medians of 8.08, 6.93, and 4.63 million propagations per second. Their median wall times were 10.54, 9.79, and 12.17 seconds. Solvers can count propagations differently and take different numbers of them to finish.</p>
+<p>The <a href="/research/drafts/satiety/data/ladder_parity_1c.csv">run summaries</a> give unmatched per-solver median conflicts and propagations per second. Each rate uses that solver’s successful runs taking at least 0.1 seconds with a positive counter. On the 46 formulas that qualify for both counters on all three solvers (reported in the <a href="/research/drafts/satiety/data/summary_benchmarks.json">benchmark summaries</a>), Satiety, Kissat, and CaDiCaL reported medians of 8.08, 6.93, and 4.63 million propagations per second. Their median wall times were 10.54, 9.79, and 12.17 seconds. Solvers can count propagations differently and take different numbers of them to finish.</p>
 <figure>
-<img src="/research/drafts/satiety/figures/fig5_ladder_and_certified.svg" alt="At left, one-core solve counts on the development set. At right, UNSAT answers and independently verified proofs on the 79 formulas labeled UNSAT (discussed in the proof section below). Requiring proofs changes the algorithms available to Satiety." />
-<figcaption aria-hidden="true">At left, one-core solve counts on the development set. At right, UNSAT answers and independently verified proofs on the 79 formulas labeled UNSAT (discussed in the proof section below). Requiring proofs changes the algorithms available to Satiety.</figcaption>
+<img src="/research/drafts/satiety/figures/fig5_ladder_and_certified.svg" alt="At left, one-core solve counts on the development set. At right, UNSAT proofs and external-checker timeouts on the 79 formulas labeled UNSAT (discussed in the proof section below). Requiring proofs changes the algorithms available to Satiety." />
+<figcaption aria-hidden="true">At left, one-core solve counts on the development set. At right, UNSAT proofs and external-checker timeouts on the 79 formulas labeled UNSAT (discussed in the proof section below). Requiring proofs changes the algorithms available to Satiety.</figcaption>
 </figure>
 </section>
 <section id="sharing" class="level2">
 <h2>What does sharing buy us?</h2>
 <p>Eight workers trying different search strategies can outperform one worker even if they never communicate. To measure what communication adds, we gave two eight-worker portfolios the same starting state and changed whether they could share deductions.</p>
 <p>We ran five configurations of v13 on Google Cloud Xeon instances (<code>n2-standard-16</code>). Each configuration got 60 seconds on each of 240 development formulas under eight scrambles (<code>26122501</code> through <code>26122508</code>). That makes 9,600 runs overall and <strong>1,920 pairs</strong> for the sharing comparison. This experiment used an earlier build, a different host and different seeds from the one-core comparison above.</p>
-<table>
+<table style="width:100%;">
 <colgroup>
-<col style="width: 11%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
+<col style="width: 33%" />
+<col style="width: 10%" />
+<col style="width: 19%" />
+<col style="width: 6%" />
+<col style="width: 7%" />
+<col style="width: 9%" />
+<col style="width: 13%" />
 </colgroup>
 <thead>
 <tr>
@@ -392,13 +392,13 @@
 </figure>
 <table>
 <colgroup>
+<col style="width: 30%" />
 <col style="width: 11%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
+<col style="width: 8%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 12%" />
+<col style="width: 17%" />
 </colgroup>
 <thead>
 <tr>
@@ -444,7 +444,7 @@
 <p>The largest relative reduction was on formulas already labeled UNSAT. On labeled SAT formulas the interval includes a small slowdown. The other 93 formulas account for half the net gain in solves. These groups use the competition labels, whereas the SAT and UNSAT columns in the preceding table count the answers the solvers actually returned.</p>
 <p>Three checks help put the result in context.</p>
 <ul>
-<li><strong>Problem families.</strong> The highest D/C ratio after dropping any one formula was 0.9265. Dropping any one of the 165 groups gave at most 0.929. Resampling whole groups gave a 95% interval of 0.880–0.953.</li>
+<li><strong>Problem families.</strong> The highest D/C ratio after dropping any one formula was 0.927. Dropping any one of the 165 groups gave at most 0.929. Resampling whole groups gave a 95% interval of 0.880–0.953.</li>
 <li><strong>Run order.</strong> The ratio was 0.917 when C ran first (1,539 pairs) and 0.928 when D ran first (381 pairs). Both favor sharing. The imbalance leaves room for order effects.</li>
 <li><strong>Timeout accounting.</strong> One C run reported SAT at 59.979 seconds of charged time but took 60.066 seconds by the outer runner’s clock. The runner recorded a timeout, which we kept. Counting it as solved would reduce the net gain from 66 to 65 and change the ratio from 0.9196 to 0.9201.</li>
 </ul>
@@ -452,7 +452,7 @@
 <img src="/research/drafts/satiety/figures/fig2b_cactus_survival.svg" alt="Cumulative answers across all 1,920 runs per configuration. The right panel counts UNSAT answers regardless of the official label. With sharing, the lead in UNSAT answers grew from 6 at five seconds to 109 at twenty seconds and fell to 45 by the deadline." />
 <figcaption aria-hidden="true">Cumulative answers across all 1,920 runs per configuration. The right panel counts UNSAT answers regardless of the official label. With sharing, the lead in UNSAT answers grew from 6 at five seconds to 109 at twenty seconds and fell to 45 by the deadline.</figcaption>
 </figure>
-<p>The <a href="/research/drafts/satiety/data/swarmbus_ablation.csv">timing data</a> show when the portfolios diverged. They cannot tell us whether workers found shorter proofs, avoided duplicate work, or simply followed different search paths. These runs did not log proofs.</p>
+<p>The <a href="/research/drafts/satiety/data/swarmbus_ablation.csv">checkpoint summaries</a> (1, 5, 15, 30, and 60 s totals) and <a href="/research/drafts/satiety/data/summary_benchmarks.json">benchmark JSON</a> (including the 20 s checkpoint and UNSAT survival breakdown) show when the portfolios diverged. They cannot tell us whether workers found shorter proofs, avoided duplicate work, or simply followed different search paths. These runs did not log proofs.</p>
 </section>
 <section id="what-can-workers-safely-exchange" class="level3">
 <h3>What can workers safely exchange?</h3>
@@ -466,8 +466,13 @@
 <section id="which-workers-finished-first" class="level3">
 <h3>Which workers finished first?</h3>
 <p>The full eight-core solver E solved 193 runs that D missed and lost 47, for a net gain of 146. E also changes scheduling and preprocessing, so we cannot divide that gain among the specialists by counting who finished first. For example, the circuit inverter returned the answer on 76 of those 193 runs. A different worker might have solved some of them if we had disabled the inverter.</p>
-<p>Here we group each successful run by its single recorded winner. The <a href="/research/drafts/satiety/data/summary_benchmarks.json">full breakdown</a> includes separate times and SAT/UNSAT counts for each label.</p>
-<table>
+<p>Here we group each successful run by its single recorded winner. The <a href="/research/drafts/satiety/data/summary_benchmarks.json">full breakdown</a> includes separate times and SAT/UNSAT counts for each label; the CDCL total includes <code>cdcl:symmetry-sbp</code> (17 wins in E).</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 63%" />
+<col style="width: 17%" />
+<col style="width: 19%" />
+</colgroup>
 <thead>
 <tr>
 <th>Winning worker or stage</th>
@@ -535,9 +540,9 @@
 <section id="finding-a-shortage-of-colors" class="level3">
 <h3>Finding a shortage of colors</h3>
 <p>The scheduling example illustrates why we test on a broad sample as well as on inputs that trigger a recognizer. We screened 397 formulas for several kinds of structure, including exact cover, graph coloring, and subgraph isomorphism. The set was the union of 217 earlier timeouts and the 240 development formulas, with 60 in common. All five promising subgraph isomorphism examples came from one family. We chose to integrate the coloring test and measure its effect on the whole development set.</p>
-<p>We compared builds with and without <code>coloring_hall</code> on Google Cloud Xeon instances at 60 seconds per run. With one seed (<code>26122601</code>), enabling the test raised the one-core count from 125 to 127 of 240 and lowered mean PAR-2 from 61.47 to 60.60 seconds. On eight cores the test gained four solves and lost five, taking the count from 161 to 160. PAR-2 fell slightly, from 44.10 to 43.81 seconds.</p>
+<p>We compared builds with and without <code>coloring_hall</code> on Google Cloud Xeon instances at 60 seconds per run (plotted in the left panel, “Coloring test,” of the verification figure in the <a href="#proofs">proof section</a> below). With one seed (<code>26122601</code>), enabling the test raised the one-core count from 125 to 127 of 240 and lowered mean PAR-2 from 61.47 to 60.60 seconds. On eight cores the test gained four solves and lost five, taking the count from 161 to 160. PAR-2 fell slightly, from 44.10 to 43.81 seconds.</p>
 <p>We then selected eight formulas on which the test triggered and tried ten more scrambles of each (<code>26122611</code> through <code>26122620</code>). On one core the count rose from 61 to 79 of 80, and on eight cores from 70 to 79. All the extra solves came from two formulas on one core and one formula on eight.</p>
-<p>The opening example came from the earlier timeouts, outside the development set. On the same ten seeds, the solver missed it every time without the test and solved it every time with the test, on both one and eight cores. The full eight-core run averaged 0.64 seconds including input staging. That is still just one scheduling problem.</p>
+<p>The opening example came from the earlier timeouts, outside the development set. On the same ten seeds, the solver missed it every time without the test and solved it every time with the test, on both one and eight cores. The full eight-core run averaged 0.64 seconds on the GCP Xeon host (including input staging and full solver startup), which accounts for the difference from the 31 ms local prototype mentioned at the start. That is still just one scheduling problem.</p>
 </section>
 <section id="inverting-a-circuit" class="level3">
 <h3>Inverting a circuit</h3>
@@ -557,20 +562,20 @@
 <h3>Running local search on the GPU</h3>
 <p>With <code>--gpu-sls</code> the CPU starts a separate CUDA program for eligible formulas (at most 65,534 variables, two million clauses and 100 million literal occurrences). A group of 32 GPU threads, a warp, cooperates on one search. When a variable changes, the threads divide up its list of clause occurrences. Independent warps try different assignments. The CPU checks any solution against the input formula.<a href="#fn12" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>12</sup></a></p>
 <p>The program first looks for disjoint groups in which exactly one literal must be true. If enough of the formula has this structure, a move switches one choice off and another on within the same group. This preserves the exactly-one constraint. Otherwise, the program starts with a short ProbSAT search, then switches to CCAnr.<a href="#fn13" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>13</sup></a></p>
-<p>An early version spent nearly a whole CPU core waiting for the GPU. In a three-second test, changing the CUDA synchronization policy to let the waiting thread sleep cut its CPU time from about 2.96 seconds to 0.01–0.06 seconds. Preparing the input and managing the extra process still cost CPU time.</p>
+<p>An early version spent nearly a whole CPU core waiting for the GPU. In a three-second test, changing the CUDA synchronization policy to let the waiting thread sleep cut its user CPU time from 2.95–2.97 seconds to 0.02–0.06 seconds (total CPU still includes CUDA initialization). Preparing the input and managing the extra process still cost CPU time.</p>
 </section>
 <section id="comparing-the-same-build-on-the-same-machine" class="level3">
 <h3>Comparing the same build on the same machine</h3>
 <p>These are the earlier 60-second experiments on the 96 evaluation formulas. Each row compares runs with the same CPU allocation, with and without the GPU. For v11 we used seeds 0 and 1. For v13 we used <code>26122521</code> through <code>26122524</code>.</p>
 <table>
 <colgroup>
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 15%" />
-<col style="width: 15%" />
-<col style="width: 15%" />
-<col style="width: 15%" />
-<col style="width: 15%" />
+<col style="width: 10%" />
+<col style="width: 25%" />
+<col style="width: 10%" />
+<col style="width: 12%" />
+<col style="width: 10%" />
+<col style="width: 12%" />
+<col style="width: 17%" />
 </colgroup>
 <thead>
 <tr>
@@ -639,8 +644,8 @@
 <p>We tried three configurations on 39 hard development formulas labeled SAT, with two scrambles each (<code>26122861</code> and <code>26122862</code>), eight CPU cores and 60 seconds. The default CPU solver solved 51 of 78 runs (PAR-2 of 48.50 seconds). Removing the CPU local search time cap brought that to 55 (43.92 seconds). Adding a GPU to the default solver brought it to 58 (38.40 seconds). The GPU itself returned six of those answers.</p>
 <p>Against the default, the GPU-assisted solver’s PAR-2 ratio was 0.792 (0.625–0.957). Against the CPU solver with more time for local search it was 0.874 (0.734–1.006). We ran the configurations in a fixed order. The second comparison leaves open how much the GPU adds over a longer CPU search.</p>
 <figure>
-<img src="/research/drafts/satiety/figures/fig3_gpu_discrete_vs_continuous.svg" alt="At left, the effect of GPU assistance at 60 seconds, including results on formulas classified by observed answers. At right, a separate three-second experiment on 20 formulas with three seeds each. Allowing the GPU to try two moves at once did not improve the solve count." />
-<figcaption aria-hidden="true">At left, the effect of GPU assistance at 60 seconds, including results on formulas classified by observed answers. At right, a separate three-second experiment on 20 formulas with three seeds each. Allowing the GPU to try two moves at once did not improve the solve count.</figcaption>
+<img src="/research/drafts/satiety/figures/fig3_gpu_discrete_vs_continuous.svg" alt="At left, the effect of GPU assistance at 60 seconds, including results on formulas classified by observed answers. At right, a separate three-second experiment on 20 formulas with three seeds each. Five queue and clause-scan variants for two-step CCAnr moves did not beat the original." />
+<figcaption aria-hidden="true">At left, the effect of GPU assistance at 60 seconds, including results on formulas classified by observed answers. At right, a separate three-second experiment on 20 formulas with three seeds each. Five queue and clause-scan variants for two-step CCAnr moves did not beat the original.</figcaption>
 </figure>
 </section>
 <section id="ideas-we-dropped" class="level3">
@@ -652,7 +657,7 @@
 </section>
 <section id="how-much-does-the-input-format-matter" class="level2">
 <h2>How much does the input format matter?</h2>
-<p>A solver can recognize the same constraint in one encoding and miss it in another. Here are three synthetic examples, measured on one core with a ten-second cutoff.<a href="#fn17" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>17</sup></a></p>
+<p>A solver can recognize the same constraint in one encoding and miss it in another. Here are three synthetic examples, measured on one core with a ten-second cutoff (outer process wall times, including launch and I/O).<a href="#fn17" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>17</sup></a></p>
 <ul>
 <li>On <code>mult_miter_12x12</code>, a circuit equivalence test, the solver took 4.8 ms with full gate definitions. Keeping only one implication for 87 of 2,061 gates led to a timeout.</li>
 <li>On <code>weighted_sched_unsat</code>, the solver took 2.9 ms with a binary decision diagram encoding. The sequential counter, totalizer and adder encodings all timed out.</li>
@@ -667,11 +672,11 @@
 <p>We then tested a version that can reason directly about pseudo-Boolean constraints while finding cores. We measured how far apart the final bounds were, using <span class="math inline">\(\min(1,(U-L)/\max(1,|U|,|L|))\)</span> and assigning 1 if a bound was missing. Of 128 OPB inputs, we excluded four infeasible cases and two parser errors common to both builds.</p>
 <table>
 <colgroup>
-<col style="width: 15%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
+<col style="width: 18%" />
+<col style="width: 9%" />
+<col style="width: 29%" />
+<col style="width: 17%" />
+<col style="width: 24%" />
 </colgroup>
 <thead>
 <tr>
@@ -718,12 +723,12 @@
 <p>We used all 79 development formulas labeled UNSAT, scrambled with seed <code>26122801</code>. We allowed <strong>60 seconds to solve and write the proof</strong>, then <strong>300 seconds for a single-core external checker</strong>. The solver PAR-2 column excludes external checking. For Satiety, the harness ran the built-in checker first, which could warm the file cache for VeriPB. A checker timeout leaves the proof unverified.</p>
 <table>
 <colgroup>
-<col style="width: 18%" />
+<col style="width: 7%" />
+<col style="width: 21%" />
+<col style="width: 31%" />
 <col style="width: 13%" />
-<col style="width: 13%" />
-<col style="width: 18%" />
-<col style="width: 18%" />
-<col style="width: 18%" />
+<col style="width: 11%" />
+<col style="width: 14%" />
 </colgroup>
 <thead>
 <tr>
@@ -803,18 +808,18 @@
 </tbody>
 </table>
 <p>The two Satiety proof configurations verified the same 44 formulas (summarized in the right panel of the development-set figure above). The built-in checker also accepted every proof. Nine of Gimsatul’s 30 proofs reached the checker deadline. Every check that finished accepted the proof.</p>
-<p>On one core, Satiety solved 43 formulas in both modes, 17 only in default mode and one only in VeriPB mode. On eight cores the default solver answered all 44 plus another 26. Since the modes also use different algorithms, the difference includes more than the cost of writing a proof. Peak solver memory increased as well. The largest observed values with VeriPB were 3,077 MiB on one core and 3,670 MiB on eight, compared with 369 and 1,252 MiB in default mode.</p>
+<p>On one core, Satiety solved 43 formulas in both modes, 17 only in default mode and one only in VeriPB mode. On eight cores the default solver answered all 44 plus another 26. Since the modes also use different algorithms, the difference includes more than the cost of writing a proof. Peak solver memory increased as well. Median RSS with VeriPB was 91.0 MiB on one core and 406.7 MiB on eight, compared with 37.1 and 122.9 MiB in default mode; the largest observed values were 3,077 and 3,670 MiB, compared with 369 and 1,252 MiB.</p>
 </section>
 <section id="are-the-proofs-smaller-or-faster-to-check" class="level3">
 <h3>Are the proofs smaller or faster to check?</h3>
 <p>The <a href="/research/drafts/satiety/data/certified_unsat.csv">per-solver summaries</a> cover different problems. For a direct comparison, we restricted each row below to formulas on which <strong>both proofs passed</strong>. Each pair of medians gives Satiety first. The last column counts individual formulas on which the external checker for Satiety finished sooner.</p>
 <table>
 <colgroup>
-<col style="width: 15%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
+<col style="width: 29%" />
+<col style="width: 12%" />
+<col style="width: 18%" />
+<col style="width: 20%" />
+<col style="width: 18%" />
 </colgroup>
 <thead>
 <tr>
@@ -860,18 +865,18 @@
 <h3>What independent checking caught</h3>
 <p>In a separate OPB test, Satiety solved 21 problems in the five-second budget and produced complete certificates for 17. Satiety’s checker accepted all 17, but VeriPB 3.0.2 accepted only 14. <strong>All three discrepancies had the same cause.</strong> For infeasible optimization problems we had used the conclusion for a plain feasibility problem. Changing only that final line made all three proofs pass. Both checkers subsequently accepted all 17 certificates, including the three regenerated proofs.</p>
 <p>Separate tests on small constructed inputs exposed more serious issues. Satiety conflated distinct variable names such as <code>x1</code> and <code>x01</code>, which could change the optimum. The checker could also accept an incorrect optimum after a partial assignment omitted an objective variable. We fixed these cases and added regression tests.</p>
-<p>Across three fuzzing campaigns we exercised 4,200 CNF cases, 1,846 native-format checks, 336 standalone GPU checks and 30 negative proof controls. We observed no incorrect Satiety answer in those tests. We did see 14 incomplete witnesses from CaDiCaL 3.1.0. Those assignments failed validation. The failures alone do not show that the SAT answers were wrong. The problem is listed as fixed in <a href="https://github.com/arminbiere/cadical/releases/tag/rel-3.1.1">CaDiCaL 3.1.1</a>, the version used in the December 28–29 comparisons.</p>
+<p>Across three fuzzing campaigns we exercised 4,200 CNF cases, 1,846 native-format checks, 336 standalone GPU checks and 15 negative proof controls run twice (30 checks). We observed no incorrect Satiety answer in those tests. We did see 14 incomplete witnesses from CaDiCaL 3.1.0. Those assignments failed validation. The failures alone do not show that the SAT answers were wrong. The problem is listed as fixed in <a href="https://github.com/arminbiere/cadical/releases/tag/rel-3.1.1">CaDiCaL 3.1.1</a>, the version used in the December 28–29 comparisons.</p>
 </section>
 </section>
 <section id="other-ideas-we-tested" class="level2">
 <h2>Other ideas we tested</h2>
 <p><strong>Can we predict useful clauses?</strong> We tested an idealized predictor by taking 50 clauses from a later proof for each of 18 UNSAT formulas. A separate search could verify 322 of the 900 clauses within 1,000 conflicts each. We injected up to 20 clauses per formula early in search, assuming we could obtain them for free. Using clauses that passed the check gave a geometric mean wall-time ratio of 0.984 relative to ordinary search. Using clauses that exceeded the verification budget gave 0.254. Those runs also received more clauses on average (16.7 versus 11.2). A practical system would have to find and justify useful clauses soon enough to help.</p>
-<p><strong>Do better internal statistics predict faster solves?</strong> We tested two changes, one to protect auxiliary variables from elimination and one to shorten learned clauses. Across 2,880 runs on the development set, the first gave PAR-2 ratios of 1.002 on one core and 0.989 on eight. The second gave 1.002 and 1.013. All four intervals included 1. These measures of progress inside CDCL were poor guides to elapsed time in the two tests.</p>
+<p><strong>Do better internal statistics predict faster solves?</strong> We tested two changes, one to protect auxiliary variables from elimination and one to shorten learned clauses. Across 2,880 runs on the development set (two changes and a shared baseline, 1,920 paired runs per comparison), the first gave PAR-2 ratios of 1.002 on one core and 0.989 on eight. The second gave 1.002 and 1.013. All four intervals included 1. These measures of progress inside CDCL were poor guides to elapsed time in the two tests.</p>
 <p><strong>When does a pruning rule apply?</strong> We tried a restricted version of MaxACDC’s one-flip pruning rule.<a href="#fn20" class="footnote-ref" id="fnref20" role="doc-noteref"><sup>20</sup></a> Of 109 optimization inputs, none had a variable occurring in both polarities exclusively in soft clauses of length two. This limited the scope for our implementation. The <a href="/research/drafts/satiety/data/negative_results.csv">summary of negative results</a> lists the tests and their limits.</p>
 </section>
 <section id="reproducibility-and-next-steps" class="level2">
 <h2>Reproducibility and next steps</h2>
-<p>The <a href="/research/drafts/satiety/data/summary_benchmarks.json">benchmark summaries</a>, CSV tables and figure script accompany this report. The December 28–29 experiment log identifies <code>d09f7ee1</code> as the reference build. Its Rust and CUDA sources match <code>68b07231</code>. The v11–v13 labels above and <code>v10</code> in some filenames identify experiments. At <code>d09f7ee1</code> the Cargo package version was 0.1.0 and the code was licensed under MPL-2.0.</p>
+<p>The <a href="/research/drafts/satiety/data/summary_benchmarks.json">benchmark summaries</a>, CSV tables and figure script accompany this report. The December 28–29 experiment log identifies <code>d09f7ee1</code> as the reference build. Its Rust and CUDA sources match <code>68b07231</code>. In the December 28–29 filenames, <code>v10</code> refers to the <code>1.0</code> candidate (<code>d09f7ee1</code>), which is <strong>newer</strong> than the earlier <code>v11–v13</code> development snapshots (<code>159061eb</code>–<code>9c93b6fc</code>). At <code>d09f7ee1</code> the Cargo package version was 0.1.0 and the code was licensed under MPL-2.0.</p>
 <p>We used 4,000 bootstrap samples for the two-seed v11 comparisons, 20,000 for the four-seed comparisons and SwarmBus, and 10,000 for the long runs, symmetry and CPU local search comparisons. We computed the one-core CDCL intervals from the archived runs using 20,000 draws. The intervals are pointwise. We mention adjustments for multiple comparisons where we made them.</p>
 <p>As of December 29, 2026, the Satiety repository is private. The report source archive contains the material for rebuilding the figures. It omits the solver, benchmark harness and individual runs. Some feature comparisons used a temporary build whose patches are also absent. Readers can check the aggregate comparisons here but cannot rerun the entire study from the archive.</p>
 <p>Our next test would interleave configurations on several scrambles of new problem families, with longer CPU local search as a baseline for the GPU. Two changes to Satiety are worth testing first. One would return circuit workers to CDCL sooner. The other would log proofs for more of the preprocessing and clause sharing that helped on UNSAT formulas.</p>
@@ -889,7 +894,7 @@ Anders, Markus, Sofia Brenner, and Gaurav Rattan. 2024. <span>“Satsuma: Struct
 Anders, Markus, Cayden R. Codel, and Marijn J. H. Heule. 2026a. <span>“Orbitopal Fixing in <span>SAT</span>.”</span> In <em>Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2026)</em>. <a href="https://doi.org/10.48550/arXiv.2601.16855">https://doi.org/10.48550/arXiv.2601.16855</a>.
 </div>
 <div id="ref-anders2026sobr" class="csl-entry" role="listitem">
-Anders, Markus, Cayden Codel, and Marijn J. H. Heule. 2026b. <span>“Simplify, Order, Break, Repeat.”</span> In <em>29th International Conference on Theory and Applications of Satisfiability Testing (SAT 2026)</em>, 377:4:1–19. LIPIcs. <a href="https://doi.org/10.4230/LIPIcs.SAT.2026.4">https://doi.org/10.4230/LIPIcs.SAT.2026.4</a>.
+———. 2026b. <span>“Simplify, Order, Break, Repeat.”</span> In <em>29th International Conference on Theory and Applications of Satisfiability Testing (SAT 2026)</em>, 377:4:1–19. LIPIcs. <a href="https://doi.org/10.4230/LIPIcs.SAT.2026.4">https://doi.org/10.4230/LIPIcs.SAT.2026.4</a>.
 </div>
 <div id="ref-applegate2021pdlp" class="csl-entry" role="listitem">
 Applegate, David, Mateo Díaz, Oliver Hinder, Haihao Lu, Miles Lubin, Brendan O’Donoghue, and Warren Schudy. 2021. <span>“Practical Large-Scale Linear Programming Using Primal-Dual Hybrid Gradient.”</span> In <em>Advances in Neural Information Processing Systems (NeurIPS 2021)</em>. <a href="https://proceedings.neurips.cc/paper_files/paper/2021/hash/a8fbbd3b11424ce032ba813493d95ad7-Abstract.html">https://proceedings.neurips.cc/paper_files/paper/2021/hash/a8fbbd3b11424ce032ba813493d95ad7-Abstract.html</a>.
@@ -913,7 +918,7 @@ Biere, Armin, Tobias Faller, Katalin Fazekas, Mathias Fleury, Nils Froleyks, and
 Biere, Armin, Katalin Fazekas, Mathias Fleury, and Nils Froleyks. 2024. <span>“Clausal Congruence Closure.”</span> In <em>27th International Conference on Theory and Applications of Satisfiability Testing (SAT 2024)</em>, 305:6:1–25. LIPIcs. <a href="https://doi.org/10.4230/LIPIcs.SAT.2024.6">https://doi.org/10.4230/LIPIcs.SAT.2024.6</a>.
 </div>
 <div id="ref-biere2020kissat" class="csl-entry" role="listitem">
-Biere, Armin, Katalin Fazekas, Mathias Fleury, and Maximilian Heisinger. 2020. <span>“<span>CaDiCaL</span>, <span>Kissat</span>, <span>Paracooba</span>, <span>Plingeling</span> and <span>Treengeling</span> Entering the <span>SAT</span> Competition 2020.”</span> In <em>Proceedings of SAT Competition 2020 – Solver and Benchmark Descriptions</em>, B-2020-1:50–53. Department of Computer Science Report Series b. University of Helsinki. <a href="https://kfazekas.github.io/papers/BiereFazekasFleuryHeisinger-SAT-Competition-2020-solvers.pdf">https://kfazekas.github.io/papers/BiereFazekasFleuryHeisinger-SAT-Competition-2020-solvers.pdf</a>.
+Biere, Armin, Katalin Fazekas, Mathias Fleury, and Maximilian Heisinger. 2020. <span>“<span>CaDiCaL</span>, <span>Kissat</span>, <span>Paracooba</span>, <span>Plingeling</span> and <span>Treengeling</span> Entering the <span>SAT</span> Competition 2020.”</span> In <em>Proceedings of SAT Competition 2020 – Solver and Benchmark Descriptions</em>, B-2020-1:50–53. <span class="nocase">Department of Computer Science Report Series B</span>. University of Helsinki. <a href="https://kfazekas.github.io/papers/BiereFazekasFleuryHeisinger-SAT-Competition-2020-solvers.pdf">https://kfazekas.github.io/papers/BiereFazekasFleuryHeisinger-SAT-Competition-2020-solvers.pdf</a>.
 </div>
 <div id="ref-biere2015scoring" class="csl-entry" role="listitem">
 Biere, Armin, and Andreas Fröhlich. 2015. <span>“Evaluating <span>CDCL</span> Variable Scoring Schemes.”</span> In <em>Theory and Applications of Satisfiability Testing – SAT 2015</em>, 9340:405–22. LNCS. <a href="https://doi.org/10.1007/978-3-319-24318-4_29">https://doi.org/10.1007/978-3-319-24318-4_29</a>.

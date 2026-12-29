@@ -10,7 +10,7 @@
     "GPT Astra",
     "Lucas Wiman"
   ],
-  "abstract": "Satiety looks for structure in Boolean formulas before and during search. With a 60-second\nlimit per formula, its one-core solver answered 70 of 240 development problems using\nclause learning alone and 142 with preprocessing and specialized algorithms. In a separate\neight-core experiment, sharing learned clauses reduced mean penalized runtime (PAR-2)\nby 8.04% with preprocessing held fixed. On 96 SAT Competition formulas, Satiety solved\n84 on one core at 600 seconds, compared with 63 for Kissat and 58 for CaDiCaL. On eight\ncores at 180 seconds it solved 84 on the CPU and 86 with GPU assistance, compared with\n54 for Gimsatul. These comparisons used one new scrambling seed on formulas whose\naggregate scores informed development. In a separate test, Satiety produced independently\nverified proofs for 44 of 79 unsatisfiable formulas on both one and eight cores.",
+  "abstract": "Satiety looks for structure in Boolean formulas before and during search. With a 60-second\nlimit per formula, its one-core solver answered 70 of 240 development problems using\nclause learning alone and 142 with preprocessing and specialized algorithms. In a separate\neight-core experiment, sharing learned clauses reduced mean penalized runtime (PAR-2)\nby 8.04% with preprocessing held fixed. On 96 SAT Competition formulas, Satiety solved\n84 on one core at 600 seconds, compared with 63 for Kissat and 58 for CaDiCaL. On eight\ncores at 180 seconds it solved 84 on the CPU and 86 with GPU assistance, compared with\n54 for Gimsatul. These comparisons used one new scrambling seed on formulas whose\naggregate scores informed development. In a separate test, Satiety produced independently\nverified proofs for 44 of 79 development formulas labeled unsatisfiable on both one and eight cores.",
   "description": "Benchmarks of structural reasoning, parallel clause sharing, optional GPU local search, and proof generation in the Satiety SAT solver.",
   "tags": [
     "sat",
@@ -35,7 +35,7 @@
     {
       "path": "data/holdout_aggregate.csv",
       "label": "Aggregate results on the 96-formula evaluation set (CSV)",
-      "bytes": 4118
+      "bytes": 4159
     },
     {
       "path": "data/holdout_v10_multihorizon.csv",
@@ -50,7 +50,7 @@
     {
       "path": "data/certified_unsat.csv",
       "label": "Proof production and external checks on 79 UNSAT formulas (CSV)",
-      "bytes": 1066
+      "bytes": 1057
     },
     {
       "path": "data/swarmbus_ablation.csv",
@@ -69,5 +69,5 @@
       "url": "/research/chaotic-sat-benchmarking/"
     }
   ],
-  "built_from": "e03bf215bf13c1a413a52d511bc58e55d5704c5b"
+  "built_from": "24296733c869936e289182963b973eae47b79464"
 }

@@ -58,7 +58,7 @@
 <rect x="1078.0" y="113.5" width="47" height="16.5" rx="8.2" fill="#ffe4e6" stroke="#f43f5e" stroke-width="0.9"/>
 <text x="1101.5" y="124.9" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="9.0" font-weight="700" fill="#be123c">BYPASS</text>
 <text x="939" y="125.5" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.0" font-weight="700" fill="#881337">Direct search</text>
-<text x="939" y="140.8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.2" fill="#9f1239">&gt;2M vars, &gt;8M clauses or tight RAM</text>
+<text x="939" y="140.8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.4" fill="#9f1239">&gt;2M vars, &gt;8M clauses or tight RAM</text>
 <text x="939" y="154.8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.2" fill="#9f1239">Bypass preprocessing</text>
 <path d="M 204.0 137.0 L 228.0 137.0" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-dark)"/>
 <path d="M 312.0 106.0 L 312.0 81.0 Q 312.0 75.0 318.0 75.0 L 582.0 75.0 Q 588.0 75.0 588.0 81.0 L 588.0 106.0" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-violet)"/>
