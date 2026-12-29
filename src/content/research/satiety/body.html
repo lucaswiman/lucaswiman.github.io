@@ -19,51 +19,48 @@
 <p><a href="https://github.com/lucaswiman/satiety"><strong>Satiety</strong></a> explores a different point in the design space: a <strong>zero-dependency (<code>std</code>-only), pure-Rust SAT solver</strong> organized around two coupled architectural planes:</p>
 <ol type="1">
 <li><strong>Plane A — Structural Fixpoint Fabric &amp; Pre-BCP Refutation Engines:</strong> Eight parallel pre-BCP structural refuters (WordDag linear identities, algebraic arithmetic miters, minimum code distance, planar vertex-disjoint <span class="math inline">\(\mathbb{Z}_2\)</span>-chains, word-order miters, bitvector AllDifferent clique-Hall, coloring/list-coloring clique-Hall, and verbatim-verified BDD/Sinz/Totalizer convex-hull Farkas) plus pre-BVE LUT-4 FRAIG running concurrently with a six-round iterative fixpoint cascade (BIG/SCC/FLP/HBR, speculative BCE, gate recovery, congruence closure + RAT monotone merging, component-cached GF(2) RREF, <span class="math inline">\(k\)</span>-XOR involution quotienting, Hall/<span class="math inline">\(k\)</span>-cardinality/EO mod-<span class="math inline">\(d\)</span>, 256-bit sweeping, and gate-aware BVE with unbounded cascading pure-literal elimination).</li>
-<li><strong>Plane B — Heterogeneous Multi-Paradigm Parallel Swarm:</strong> A Kissat-grade pure-Rust CDCL core with embedded CDCL(T) theories (<code>LiveGauss</code>, <code>LiveHall</code>, inline AMO) racing alongside bounded, self-verified non-CDCL specialists — a causal circuit inverter with native PI-space <code>CD-SIMD</code>, persistent topological <code>anchored_miter</code>, quadratic/bilinear GF(2) CDCL, exact finite-domain thermometer binary-CSP (<code>fd_csp</code>), iterative 0-aux-var <code>SOBR v2</code> symmetry breaking, cutting-planes PB with trail-conditioned PDHG LP-Farkas, CPU SLS engines (<code>eo_swap</code>, <code>CCAnr</code>, <code>ProbSAT</code>, <code>PiHub</code>), work-stealing Cube-and-Conquer, and an optional asynchronous warp-cooperative CUDA discrete SLS sidecar (<code>--gpu-sls</code>) — coordinated over a typed, symmetry-orbit-expanding sharing bus (<code>SwarmBus</code> and deterministic <code>DetEpochBus</code>).</li>
+<li><strong>Plane B — Heterogeneous Multi-Paradigm Parallel Swarm:</strong> A Kissat/CaDiCaL-style pure-Rust CDCL core with embedded CDCL(T) theories (<code>LiveGauss</code>, <code>LiveHall</code>, inline AMO) racing alongside bounded, self-verified non-CDCL specialists — a causal circuit inverter with native PI-space <code>CD-SIMD</code>, persistent topological <code>anchored_miter</code>, quadratic/bilinear GF(2) CDCL, exact finite-domain thermometer binary-CSP (<code>fd_csp</code>), iterative 0-aux-var <code>SOBR v2</code> symmetry breaking, cutting-planes PB with trail-conditioned PDHG LP-Farkas, CPU SLS engines (<code>eo_swap</code>, <code>CCAnr</code>, <code>ProbSAT</code>, <code>PiHub</code>), work-stealing Cube-and-Conquer, and an optional asynchronous warp-cooperative CUDA discrete SLS sidecar (<code>--gpu-sls</code>) — coordinated over a typed, symmetry-orbit-expanding sharing bus (<code>SwarmBus</code> and deterministic <code>DetEpochBus</code>).</li>
 </ol>
 <p>Alongside the raw DIMACS CNF core, Satiety provides native zero-dependency frontends for AIGER (<code>.aag</code>/<code>.aig</code>), Pseudo-Boolean (<code>.opb</code>), and weighted MaxSAT (<code>.wcnf</code>) optimization, plus a fail-closed 17-slot VeriPB 2.0 proof cascade with a built-in pure-Rust verifier cross-checked against upstream VeriPB 3.0.2.</p>
 <p>Everything reported here was developed under the anti-variance experimental discipline established in our <a href="/research/chaotic-sat-benchmarking/">companion benchmarking report</a>: physical P-core pinning, full hyperoctahedral DIMACS isomorphisms (<code>logical_dimacs_full_iso_v1</code>, combining variable renumbering, polarity flipping, and clause/literal shuffling so parser-invariant solvers like CaDiCaL cannot hide behind identical conflict trees), formula-cluster bootstrap intervals with leave-one-family-out (<code>LOFO</code>) / leave-one-group-out (<code>LOGO</code>) stability checks, two-stage sample-split evaluation for gated specialists, and a strictly read-only, aggregate-only 96-formula blind holdout drawn from SAT Competitions 2022–2025 (<code>kissat_holdout_v1</code>).</p>
 <figure>
-<img src="/research/drafts/satiety/figures/fig1_holdout_overview.svg" alt="Blind-holdout performance overview: (A) contemporaneous external baselines on 96 unseen SAT Competition 2022–2025 formulas (2 full-iso seeds = 192 cells/arm, 60 s, GCP Xeon); (B) four-track v11 -&gt; v12 -&gt; v13 progression across 4 fresh disjoint seeds (384 cells/arm, 6,912 cells total, 0 errors)." />
-<figcaption aria-hidden="true">Blind-holdout performance overview: (A) contemporaneous external baselines on 96 unseen SAT Competition 2022–2025 formulas (2 full-iso seeds = 192 cells/arm, 60 s, GCP Xeon); (B) four-track v11 -&gt; v12 -&gt; v13 progression across 4 fresh disjoint seeds (384 cells/arm, 6,912 cells total, 0 errors).</figcaption>
+<img src="/research/drafts/satiety/figures/fig1_holdout_overview.svg" alt="Blind-holdout performance overview: (A) contemporaneous external baselines on 96 unseen SAT Competition 2022–2025 formulas (seed 0 canonical + seed 1 full hyperoctahedral scramble = 192 cells/arm, 60 s, GCP Xeon); (B) four-track v11 -&gt; v12 -&gt; v13 progression across 4 fresh disjoint seeds (384 cells/arm, 6,912 cells total, 0 errors)." />
+<figcaption aria-hidden="true">Blind-holdout performance overview: (A) contemporaneous external baselines on 96 unseen SAT Competition 2022–2025 formulas (seed 0 canonical + seed 1 full hyperoctahedral scramble = 192 cells/arm, 60 s, GCP Xeon); (B) four-track v11 -&gt; v12 -&gt; v13 progression across 4 fresh disjoint seeds (384 cells/arm, 6,912 cells total, 0 errors).</figcaption>
 </figure>
-<table>
+<p><strong>Table 1A — External Baselines (<code>v11</code>, <code>159061eb</code>, GCP Xeon Spot, 60 s, <code>seed 0</code> canonical + <code>seed 1</code> full-iso = <code>192</code> cells/arm)</strong></p>
+<table style="width:100%;">
 <colgroup>
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
 </colgroup>
 <thead>
 <tr>
-<th>Blind Holdout Panel (<code>kissat_holdout_v1</code>, 60 s, aggregate-only)</th>
-<th>Hardware &amp; Seeds</th>
+<th>Track</th>
 <th>Arm</th>
 <th style="text-align: right;">Solved</th>
 <th style="text-align: right;">SAT / UNSAT</th>
 <th style="text-align: right;">PAR-2</th>
-<th>Ratio vs. Matched Baseline [95% CI]</th>
+<th>Ratio vs. Matched Ref [95% CI]</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>External 1-core (<code>v11</code>, <code>159061eb</code>)</strong></td>
-<td>GCP Xeon Spot, 2 seeds (<code>192c</code>)</td>
-<td><code>satiety -j 1</code></td>
+<td><strong>1-core</strong></td>
+<td><code>satiety v11 -j 1</code></td>
 <td style="text-align: right;"><strong>127 / 192</strong></td>
 <td style="text-align: right;">52 / 75</td>
 <td style="text-align: right;"><strong>46.65 s</strong></td>
 <td><strong>0.5333×</strong> <code>[0.424, 0.639]</code></td>
-<td><code>+70/-3</code> vs. Kissat; equal peak RSS (<code>529</code> vs. <code>528 MiB</code>)</td>
+<td><code>+70/-3</code> vs. Kissat; see 1c RSS-floor note below</td>
 </tr>
 <tr>
-<td><em>(paired, same panel)</em></td>
-<td>GCP Xeon Spot, 2 seeds (<code>192c</code>)</td>
+<td><strong>1-core</strong></td>
 <td><code>Kissat 4.0.4</code></td>
 <td style="text-align: right;">60 / 192</td>
 <td style="text-align: right;">32 / 28</td>
@@ -72,69 +69,216 @@
 <td>Reference 1c baseline</td>
 </tr>
 <tr>
-<td><strong>External 8-core (<code>v11</code>, <code>159061eb</code>)</strong></td>
-<td>GCP Xeon Spot, 2 seeds (<code>192c</code>)</td>
-<td><code>satiety -j 8</code></td>
+<td><strong>8-core</strong></td>
+<td><code>satiety v11 -j 8</code></td>
 <td style="text-align: right;"><strong>155 / 192</strong></td>
 <td style="text-align: right;">66 / 89</td>
 <td style="text-align: right;"><strong>29.02 s</strong></td>
 <td><strong>0.3884×</strong> <code>[0.282, 0.496]</code></td>
-<td><strong><code>+70/-0</code> shutout</strong> vs. Gimsatul; <code>-12.7%</code> peak RSS</td>
+<td><strong><code>+70/-0</code> shutout</strong> vs. Gimsatul; peak RSS <strong><code>1,629</code> vs. <code>1,866 MiB</code> (<code>-12.7%</code>)</strong></td>
 </tr>
 <tr>
-<td><em>(paired, same panel)</em></td>
-<td>GCP Xeon Spot, 2 seeds (<code>192c</code>)</td>
-<td><code>Gimsatul 1.1.3</code></td>
+<td><strong>8-core</strong></td>
+<td><code>Gimsatul 1.1.3 -j 8</code></td>
 <td style="text-align: right;">85 / 192</td>
 <td style="text-align: right;">51 / 34</td>
 <td style="text-align: right;">74.71 s</td>
 <td>1.0000×</td>
 <td>Reference 8c baseline</td>
 </tr>
+</tbody>
+</table>
+<p><em>1c RSS &amp; seed-split verification (<code>holdout_v11</code>):</em> In <code>v11</code>, <code>cdcl_ab_panel.py</code>’s 1c <code>external_max_rss_kb</code> recorded <code>max(RUSAGE_CHILDREN, RUSAGE_SELF)</code> and therefore hit the Python runner’s <code>~528–529 MiB</code> CNF-staging floor (fixed to child-only <code>RUSAGE_CHILDREN</code> in commit <code>0be0342b</code>), so we make no 1c RSS-equality claim; on 8c, peak RSS (<code>1,629</code> vs. <code>1,866 MiB</code>, <code>-12.7%</code>) exceeds the runner floor and reflects genuine child memory. Splitting the archived <code>holdout_v11</code> JSONLs by seed confirms the lead holds undiminished under true hyperoctahedral scrambling (and with pure <code>solver_time_s</code> vs. end-to-end cell time, median Python staging <code>0.14–0.30 s</code>): - <code>1c</code>: <code>seed=0</code> (canonical) <code>65/96</code> (<code>44.58 s</code> cell / <code>44.16 s</code> solver) vs. Kissat <code>31/96</code> (<code>85.63 s</code> / <code>85.36 s</code>, ratio <code>0.521×</code> / <code>0.517×</code>); <code>seed=1</code> (scrambled) <strong><code>62/96</code></strong> (<code>48.73 s</code> / <code>48.01 s</code>) vs. <strong><code>29/96</code></strong> (<code>89.33 s</code> / <code>88.80 s</code>, ratio <strong><code>0.545×</code></strong> / <strong><code>0.541×</code></strong>). - <code>8c</code>: <code>seed=0</code> (canonical) <code>79/96</code> (<code>27.57 s</code> / <code>27.02 s</code>) vs. Gimsatul <code>44/96</code> (<code>73.32 s</code> / <code>72.94 s</code>, ratio <code>0.376×</code> / <code>0.370×</code>); <code>seed=1</code> (scrambled) <strong><code>76/96</code></strong> (<code>30.46 s</code> / <code>29.54 s</code>) vs. <strong><code>41/96</code></strong> (<code>76.09 s</code> / <code>75.53 s</code>, ratio <strong><code>0.400×</code></strong> / <strong><code>0.391×</code></strong>).</p>
+<p><strong>Table 1B — Within-Host <code>--gpu-sls</code> vs. Matched CPU-Only (<code>60 s</code>, aggregate-only)</strong></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
 <tr>
-<td><strong>GPU 8-core (<code>v11</code>, <code>159061eb</code>)</strong></td>
-<td>RTX 4060 Ti + 8 P-cores, 2 seeds (<code>192c</code>)</td>
-<td><code>satiety -j 8 --gpu-sls</code></td>
-<td style="text-align: right;"><strong>165 / 192</strong></td>
-<td style="text-align: right;">70 / 95</td>
-<td style="text-align: right;"><strong>22.04 s</strong></td>
+<th>Panel &amp; Commit</th>
+<th>Hardware &amp; Seeds</th>
+<th style="text-align: right;">GPU vs. CPU Solved</th>
+<th style="text-align: right;">SAT / UNSAT (GPU vs. CPU)</th>
+<th style="text-align: right;">PAR-2 (GPU vs. CPU)</th>
+<th>ALL Ratio [95% CI]</th>
+<th>Stratum Ratios</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>v11</code> (<code>159061eb</code>)</strong></td>
+<td>RTX 4060 Ti 8c, 2 seeds (<code>192c</code>)</td>
+<td style="text-align: right;"><strong>165</strong> vs. 161</td>
+<td style="text-align: right;"><code>70/95</code> vs. <code>67/94</code></td>
+<td style="text-align: right;"><strong>22.04</strong> vs. 24.84 s</td>
 <td><strong>0.8873×</strong> <code>[0.777, 0.984]</code></td>
-<td>vs. <code>v11_cpu</code> (<code>161/192</code>, <code>24.84s</code>); SAT <strong><code>0.6449×</code></strong> (<code>-35.5%</code>)</td>
+<td>SAT <strong><code>0.6449×</code></strong>, UNSAT <code>0.9330×</code></td>
 </tr>
 <tr>
-<td><strong>4-Track <code>v13</code> (<code>9c93b6fc</code>) — RTX 8c</strong></td>
-<td>RTX 4060 Ti + 8 P-cores, 4 seeds (<code>384c</code>)</td>
-<td><code>v13_gpu</code> vs. <code>v13_cpu</code></td>
+<td><strong><code>v13</code> (<code>9c93b6fc</code>)</strong></td>
+<td>RTX 4060 Ti 8c, 4 seeds (<code>384c</code>)</td>
 <td style="text-align: right;"><strong>329</strong> vs. 323</td>
-<td style="text-align: right;">138/191 vs. 132/191</td>
+<td style="text-align: right;"><code>138/191</code> vs. <code>132/191</code></td>
 <td style="text-align: right;"><strong>22.95</strong> vs. 24.89 s</td>
 <td><strong>0.9224×</strong> <code>[0.832, 0.992]</code></td>
-<td>SAT <strong><code>0.8069×</code></strong> (<code>-19.3%</code>, <span class="math inline">\(p=0.025\)</span>); UNSAT flat (<code>1.019×</code>)</td>
+<td>SAT <strong><code>0.8069×</code></strong> (<span class="math inline">\(p=0.025\)</span>), UNSAT <code>1.0191×</code></td>
 </tr>
 <tr>
-<td><strong>4-Track <code>v13</code> (<code>9c93b6fc</code>) — GB10 1c</strong></td>
-<td>ARM64 GB10 core 5, 4 seeds (<code>384c</code>)</td>
-<td><code>v13_gpu</code> vs. <code>v12_gpu</code></td>
-<td style="text-align: right;"><strong>278</strong> vs. 268</td>
-<td style="text-align: right;">114/164 vs. 113/155</td>
-<td style="text-align: right;"><strong>38.79</strong> vs. 42.11 s</td>
-<td><strong>0.9212×</strong> <code>[0.833, 0.989]</code></td>
-<td><strong><code>+10/-0</code></strong> (1s Holm <span class="math inline">\(p=0.0286\)</span>); vs. <code>v11_gpu</code> <strong><code>0.8210×</code></strong> (<code>+25</code>)</td>
-</tr>
-<tr>
-<td><strong>4-Track <code>v13</code> (<code>9c93b6fc</code>) — GCP 8c / 1c</strong></td>
-<td>GCP Xeon Spot, 4 seeds (<code>384c</code> each)</td>
-<td><code>v13</code> vs. <code>v12</code> (<code>8c</code> / <code>1c</code>)</td>
-<td style="text-align: right;"><strong>305</strong> / <strong>245</strong></td>
-<td style="text-align: right;"><code>126/179</code> / <code>93/152</code></td>
-<td style="text-align: right;"><strong>30.64</strong> / <strong>48.68 s</strong></td>
-<td><code>1.0000×</code> / <code>0.9575×</code></td>
-<td>8c neutral (<code>-50 MiB</code> p95 RSS); 1c <code>+7</code> (UNSAT <code>+7/-0</code>)</td>
+<td><strong><code>v13</code> (<code>9c93b6fc</code>)</strong></td>
+<td>GB10 ARM64 1c, 4 seeds (<code>384c</code>)</td>
+<td style="text-align: right;"><strong>278</strong> vs. 276</td>
+<td style="text-align: right;"><code>114/164</code> vs. <code>108/168</code></td>
+<td style="text-align: right;"><strong>38.79</strong> vs. 39.54 s</td>
+<td><code>0.9810×</code> <code>[0.891, 1.078]</code></td>
+<td>SAT <strong><code>0.8868×</code></strong>, UNSAT <strong><code>1.1239×</code></strong></td>
 </tr>
 </tbody>
 </table>
-<p><em>(All <code>6,912</code> cells of the <code>v13</code> 4-track holdout and <code>2,304</code> cells of the <code>v11</code> holdout ran with <code>0</code> errors and <code>0</code> SAT/UNSAT contradictions; global observed holdout truth across all arms is <code>39 SAT / 49 UNSAT / 8 UNKNOWN</code>. Full aggregate tables are packaged in <a href="/research/drafts/satiety/data/holdout_aggregate.csv">holdout_aggregate.csv</a>.)</em></p>
-<p>Two methodological caveats belong upfront alongside those headline numbers. First, the holdout comparisons above use a <strong>60-second</strong> per-run timeout (chosen to fit multi-seed, multi-track replication within practical compute budgets); longer 600–5,000-second Competition horizons could narrow or widen the gap depending on how much of the advantage comes from early structural refutations versus deep CDCL search (our earlier single-seed 600-second holdout check at <code>4c0c549b</code> showed <code>75/96</code> vs. Kissat’s <code>61/96</code>, PAR-2 <code>0.655×</code>). Second, Kissat 4.0.5 was released on December 15, 2026 fixing a rare watched-literal GC soundness bug; every Kissat 4.0.4 SAT model in our archived panels passed independent original-CNF verification with zero failures, and our multi-solver fuzzer exercises both Kissat 4.0.5 and CaDiCaL 3.1.1 going forward.</p>
+<p><strong>Table 1C — <code>v11 -&gt; v12 -&gt; v13</code> 4-Track Progression (<code>4</code> fresh disjoint nonzero seeds <code>26122521–26122524</code>, <code>384</code> cells/arm, <code>60 s</code>)</strong></p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th>Track</th>
+<th style="text-align: right;"><code>v11</code> Solved (PAR-2)</th>
+<th style="text-align: right;"><code>v12</code> Solved (PAR-2)</th>
+<th style="text-align: right;"><code>v13</code> Solved (SAT / UNSAT)</th>
+<th style="text-align: right;"><code>v13</code> PAR-2</th>
+<th><code>v13</code> vs. <code>v12</code> Contrast</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RTX 4060 Ti 8c GPU</strong></td>
+<td style="text-align: right;">324 (24.58 s)</td>
+<td style="text-align: right;">328 (23.43 s)</td>
+<td style="text-align: right;"><strong>329</strong> (<code>138 / 191</code>)</td>
+<td style="text-align: right;"><strong>22.95 s</strong></td>
+<td><code>0.9797×</code> PAR-2 (<code>+1</code>)</td>
+</tr>
+<tr>
+<td><strong>RTX 4060 Ti 8c CPU</strong></td>
+<td style="text-align: right;">318 (26.10 s)</td>
+<td style="text-align: right;">323 (24.65 s)</td>
+<td style="text-align: right;"><strong>323</strong> (<code>132 / 191</code>)</td>
+<td style="text-align: right;">24.89 s</td>
+<td><code>1.0097×</code> PAR-2 (<code>+0</code>)</td>
+</tr>
+<tr>
+<td><strong>GCP Xeon 8c CPU</strong></td>
+<td style="text-align: right;">304 (31.54 s)</td>
+<td style="text-align: right;"><strong>309</strong> (30.64 s)</td>
+<td style="text-align: right;"><strong>305</strong> (<code>126 / 179</code>)</td>
+<td style="text-align: right;">30.64 s</td>
+<td><code>1.0000×</code> PAR-2, RMST <code>0.9670×</code>, <code>-50 MiB</code> p95 RSS</td>
+</tr>
+<tr>
+<td><strong>GB10 ARM64 1c GPU</strong></td>
+<td style="text-align: right;">253 (47.25 s)</td>
+<td style="text-align: right;">268 (42.11 s)</td>
+<td style="text-align: right;"><strong>278</strong> (<code>114 / 164</code>)</td>
+<td style="text-align: right;"><strong>38.79 s</strong></td>
+<td><strong><code>0.9212×</code></strong> (<code>+10/-0</code>, raw 2s <span class="math inline">\(p=0.0150\)</span>, Holm 2s <span class="math inline">\(p=0.0602\)</span>, Holm 1s <span class="math inline">\(p=0.0286\)</span>)*</td>
+</tr>
+<tr>
+<td><strong>GB10 ARM64 1c CPU</strong></td>
+<td style="text-align: right;">273 (40.75 s)</td>
+<td style="text-align: right;">268 (42.28 s)</td>
+<td style="text-align: right;"><strong>276</strong> (<code>108 / 168</code>)</td>
+<td style="text-align: right;"><strong>39.54 s</strong></td>
+<td><code>0.9353×</code> PAR-2 (<code>+8/-0</code>; ARM64 <code>causal_inv</code> spill fix)*</td>
+</tr>
+<tr>
+<td><strong>GCP Xeon 1c CPU</strong></td>
+<td style="text-align: right;">242 (50.28 s)</td>
+<td style="text-align: right;">238 (50.84 s)</td>
+<td style="text-align: right;"><strong>245</strong> (<code>93 / 152</code>)</td>
+<td style="text-align: right;"><strong>48.68 s</strong></td>
+<td><code>0.9575×</code> PAR-2 (<code>+7</code>, UNSAT <code>+7/-0</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><em>(*On GB10 1c, <code>+8</code> of the <code>+10</code> <code>v13_gpu</code> vs. <code>v12_gpu</code> solves came from the ARM64 CPU <code>causal_inv</code> stack-spill fix: <code>v13_cpu 276</code> vs. <code>v12_cpu 268</code>. All <code>6,912</code> cells of the <code>v13</code> 4-track holdout and <code>2,304</code> cells of the <code>v11</code> holdout ran with <code>0</code> errors and <code>0</code> SAT/UNSAT contradictions; global observed holdout truth across all arms is <code>39 SAT / 49 UNSAT / 8 UNKNOWN</code>. Full aggregate tables are packaged in <a href="/research/drafts/satiety/data/holdout_aggregate.csv">holdout_aggregate.csv</a>.)</em></p>
+<p>Three methodological disclosures belong upfront alongside those headline numbers. First, the holdout comparisons above use a <strong>60-second</strong> per-run timeout (chosen to fit multi-seed, multi-track replication within practical compute budgets); longer 600–5,000-second Competition horizons could narrow or widen the gap depending on how much of the advantage comes from early structural refutations versus deep CDCL search (our earlier single-seed 600-second holdout check at <code>4c0c549b</code> showed <code>75/96</code> vs. Kissat’s <code>61/96</code>, PAR-2 <code>0.655×</code>). Second, while zero per-formula holdout inspection or tuning ever occurred, milestone aggregate scores (<code>v1..v13</code>) served as regression gates during development — which is why <code>v13</code> was re-tested on <strong>4 fresh disjoint nonzero seeds</strong> (<code>26122521–26122524</code>). Third, the <code>v11</code>/<code>v13</code> holdout binaries predate <code>coloring_hall</code> (<code>10231ab6</code>) and the December 27–28 soundness/router/RSS hardening commits (<code>3c0b0c30</code>–<code>0be0342b</code>). Finally, Kissat 4.0.5 was released on December 15, 2026 fixing a rare watched-literal GC soundness bug; every Kissat 4.0.4 SAT model in our archived panels passed independent original-CNF verification with zero failures, and our multi-solver fuzzer exercises both Kissat 4.0.5 and CaDiCaL 3.1.1 going forward.</p>
+<section id="benchmark-cohorts-disjointness" class="level3">
+<h3>Benchmark Cohorts &amp; Disjointness</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Cohort</th>
+<th>Size</th>
+<th>Source</th>
+<th>Role</th>
+<th>Disjointness / Access Policy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>kissat_holdout_v1</code></strong></td>
+<td><code>96</code> CNFs</td>
+<td>SAT Comp 2022–2025</td>
+<td>Blind holdout confirmation</td>
+<td>Strictly read-only, aggregate-only; SHA-256 &amp; <code>isohash</code>-disjoint from dev</td>
+</tr>
+<tr>
+<td><strong><code>dev_broad_v1</code></strong></td>
+<td><code>240</code> CNFs (<code>165</code> groups)</td>
+<td>SAT Comp 2020–2025</td>
+<td>Stratified dev &amp; <code>SwarmBus</code> ablation</td>
+<td>Primary dev cohort; disjoint from holdout</td>
+</tr>
+<tr>
+<td><strong><code>kissat_scorecard_v1</code></strong></td>
+<td><code>96</code> CNFs</td>
+<td>SAT Comp dev set</td>
+<td>Fast dev regression scorecard</td>
+<td>Disjoint from holdout</td>
+</tr>
+<tr>
+<td><strong><code>hard_217</code></strong></td>
+<td><code>217</code> CNFs</td>
+<td>Hard <code>8c / 30 s</code> timeouts</td>
+<td>NP-lifting &amp; dead-end screening</td>
+<td><code>397</code> deduplicated union with <code>dev_broad_v1</code></td>
+</tr>
+<tr>
+<td><strong><code>Cohort H-CNF</code></strong></td>
+<td><code>211</code> CNFs</td>
+<td>Unique-<code>isohash</code> timeouts + GBD truth</td>
+<td>Continuous/discrete GPU Phase-0 gates</td>
+<td>Non-holdout; deterministic Discovery/Confirm splits</td>
+</tr>
+<tr>
+<td><strong><code>Cohort PB-Native</code></strong></td>
+<td><code>128</code> <code>.opb</code> + <code>96</code> <code>.wcnf</code> (<code>93</code> families)</td>
+<td>Native PB / MaxSAT benchmarks</td>
+<td>OPB/WCNF opt, Ruiz-PDHG &amp; <code>PB-SOBR</code></td>
+<td>Separate native-format corpus</td>
+</tr>
+</tbody>
+</table>
+</section>
 </section>
 <section id="two-plane-architecture" class="level2">
 <h2>Two-Plane Architecture</h2>
@@ -154,10 +298,141 @@
 </ul>
 <p>Surviving structural facts (<code>GateGraph</code>, <code>XorEq</code>s, <code>AmoGroup</code>s, <code>VerifiedPbCut</code>s, <code>EquivPhaseHint</code>, <code>HubCutset</code>, and streaming <code>&lt; 2 ms</code> motif profile) are projected past variable eliminations into a <code>ResidualBundle</code> alongside an exact reverse-order <code>Reconstruction</code> witness stack. Every SAT model returned by <em>any</em> engine is lifted through <code>Reconstruction</code> and verified clause-by-clause against the untouched original CNF (<code>Formula::verify_model</code>) before Satiety exits <code>SAT</code>.</p>
 </section>
-<section id="plane-b-kissat-grade-pure-rust-cdcl-core-declarative-heterogeneous-lanes" class="level3">
-<h3>Plane B: Kissat-Grade Pure-Rust CDCL Core &amp; Declarative Heterogeneous Lanes</h3>
+<section id="plane-b-kissatcadical-style-pure-rust-cdcl-core-declarative-heterogeneous-lanes" class="level3">
+<h3>Plane B: Kissat/CaDiCaL-Style Pure-Rust CDCL Core &amp; Declarative Heterogeneous Lanes</h3>
 <p>Plane B’s CDCL engine (<code>src/cdcl/</code>) is a pure-Rust (<code>std</code>-only) port of the modern Kissat/CaDiCaL architecture<a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a>: flat clause arena (plus automatic RAM-pressure <code>SharedIrredSlab</code> inspired by Gimsatul<a href="#fn10" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>10</sup></a> strictly when private arenas would throttle thread count), inline binary watches with blocking literals and hugepage-friendly compaction (<code>src/cdcl/watch.rs</code>), tick-balanced Focused (VMTF/EMA) vs. Stable (EVSIDS/Reluctant/Target-Best-Walk rephase) alternation, 1-UIP learning with recursive minimization, All-UIP block shrinking, OTFS, 4-tier lazy vivification, 128-bit signature forward subsumption/SSR, root SCC/backbone/transitive reduction/Pass-4 sweep, in-search gate-aware BVE (isolated strictly to multi-core Lane 2), and embedded CDCL(T) propagators (<code>LiveGaussEngine</code><a href="#fn11" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>11</sup></a>, <code>LiveHallEngine</code><a href="#fn12" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>12</sup></a>, inline AMO, and <code>StrictHubFirst</code>). Note one exact implementation detail worth stating cleanly: <code>CdclSolver::analyze</code> performs standard 1-UIP non-chronological backjumping — Satiety does <em>not</em> implement chronological backtracking.</p>
 <p>On multi-core runs (<code>-j N</code>, <span class="math inline">\(N \ge 2\)</span>), a declarative lane planner (<code>src/swarm/lanes.rs</code>) composes each worker along four orthogonal axes — <code>PreTransform × MetaPlugins × BusPolicy × CdclConfig</code> — allocating Lanes 0–7+ across complementary roles (Focused VMTF + <code>LiveHall</code>, Pure-Stable SAT + <code>equiv_phase</code>, SBVA<a href="#fn13" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>13</sup></a> + sole <code>LiveBve</code> lane, iterative 0-aux-var <code>SOBR v2</code> symmetry breaking, motif-gated CPU SLS <code>PiHub</code> / <code>eo_swap</code> / <code>make</code>-burst / <code>CCAnr</code> / <code>hybrid-circuit</code> → CDCL handoff, time-boxed cutting-planes <code>PbSolver</code> + PDHG LP-Farkas → CDCL handoff, <code>LiveGauss</code> / <code>StrictHubFirst</code>, inline AMO, and auto-gated work-stealing Cube-and-Conquer<a href="#fn14" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>14</sup></a>). Concurrently, tail specialist slots run outer lifted engines (<code>PreparedLifter&lt;'a&gt;</code>: <code>anchored_miter</code>, <code>bilinear_gf2</code>, <code>fd_csp</code>, plus deferred-reservation <code>causal_inv</code> + <code>CD-SIMD</code> with cooperative donor-lane retirement <code>cd_donor_cancel</code>), releasing slots immediately back to planned CDCL lanes whenever a specialist declines or finishes.</p>
+</section>
+<section id="per-subsystem-engine-attribution-ledger-dev_broad_v1-1920-cellsarm" class="level3">
+<h3>Per-Subsystem Engine Attribution Ledger (<code>dev_broad_v1</code>, <code>1,920</code> cells/arm)</h3>
+<p>To ground how often each Plane-A refuter and Plane-B specialist actually wins in production runs (<code>B_1c_full</code>: <code>992/1,920</code> solved; <code>E_8c_full</code>: <code>1,288/1,920</code> solved, <code>60 s</code>), the ledger below summarizes winning-engine counts and median solve times:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Engine / Subsystem</th>
+<th style="text-align: right;"><code>B_1c_full</code> (<code>1c</code>)</th>
+<th style="text-align: right;"><code>E_8c_full</code> (<code>8c</code>)</th>
+<th style="text-align: right;">Median Solve Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cascade:hall-pigeonhole</code></td>
+<td style="text-align: right;"><code>155U</code></td>
+<td style="text-align: right;"><code>155U</code></td>
+<td style="text-align: right;"><code>0.11 s</code></td>
+</tr>
+<tr>
+<td><code>causal:simd-invert</code></td>
+<td style="text-align: right;"><code>104</code> (<code>80S/24U</code>)</td>
+<td style="text-align: right;"><code>105</code> (<code>69S/36U</code>)</td>
+<td style="text-align: right;"><code>2.83 s</code></td>
+</tr>
+<tr>
+<td><code>cascade:algebraic-miter</code></td>
+<td style="text-align: right;"><code>56U</code></td>
+<td style="text-align: right;"><code>56U</code></td>
+<td style="text-align: right;"><code>0.18 s</code></td>
+</tr>
+<tr>
+<td><code>sls:eo-swap</code></td>
+<td style="text-align: right;"><code>41S</code></td>
+<td style="text-align: right;"><code>51S</code></td>
+<td style="text-align: right;"><code>1.41 s</code></td>
+</tr>
+<tr>
+<td><code>cascade:bdd-farkas</code></td>
+<td style="text-align: right;"><code>48U</code></td>
+<td style="text-align: right;"><code>48U</code></td>
+<td style="text-align: right;"><code>1.52 s</code></td>
+</tr>
+<tr>
+<td><code>miter:anchored-staged</code></td>
+<td style="text-align: right;"><code>32U</code></td>
+<td style="text-align: right;"><code>40U</code></td>
+<td style="text-align: right;"><code>3.10 s</code></td>
+</tr>
+<tr>
+<td><code>cascade:gf2-rref</code></td>
+<td style="text-align: right;"><code>32U</code></td>
+<td style="text-align: right;"><code>32U</code></td>
+<td style="text-align: right;"><code>0.09 s</code></td>
+</tr>
+<tr>
+<td><code>pb:cutting-planes</code></td>
+<td style="text-align: right;"><code>50</code></td>
+<td style="text-align: right;"><code>20</code></td>
+<td style="text-align: right;"><code>0.43 s</code></td>
+</tr>
+<tr>
+<td><code>fd-csp:mac-lcg</code></td>
+<td style="text-align: right;"><code>16U</code></td>
+<td style="text-align: right;"><code>16U</code></td>
+<td style="text-align: right;"><code>4.88 s</code></td>
+</tr>
+<tr>
+<td><code>cascade:code-distance</code></td>
+<td style="text-align: right;"><code>16U</code></td>
+<td style="text-align: right;"><code>16U</code></td>
+<td style="text-align: right;"><code>0.11 s</code></td>
+</tr>
+<tr>
+<td><code>cascade:order-miter</code></td>
+<td style="text-align: right;"><code>16U</code></td>
+<td style="text-align: right;"><code>16U</code></td>
+<td style="text-align: right;"><code>1.14 s</code></td>
+</tr>
+<tr>
+<td><code>cascade:fraig</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>15U</code></td>
+<td style="text-align: right;"><code>0.47 s</code></td>
+</tr>
+<tr>
+<td><code>sobr:unsat + symmetry-sbp</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>25</code> (<code>8U</code> + <code>1S/16U</code>)</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><code>sls:hybrid/ccanr/pihub/make</code></td>
+<td style="text-align: right;"><code>23S</code></td>
+<td style="text-align: right;"><code>61S</code></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><code>cdcl:live-gauss</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>28S</code></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><code>cascade:bv-hall</code></td>
+<td style="text-align: right;"><code>8U</code></td>
+<td style="text-align: right;"><code>8U</code></td>
+<td style="text-align: right;"><code>0.13 s</code></td>
+</tr>
+<tr>
+<td><code>cnc:work-steal</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>4U</code></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>Core CDCL lanes</strong></td>
+<td style="text-align: right;"><code>345</code></td>
+<td style="text-align: right;"><code>597</code></td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Note: <code>B_1c_full</code> omits multi-core-only lanes such as <code>fraig</code>, <code>sobr</code>/<code>symmetry-sbp</code>, <code>live-gauss</code>, and <code>cnc:work-steal</code>; remaining <code>B_1c_full</code> wins correspond to unlisted root/cascade paths, and <code>E_8c_full</code> reports raw tag attributions across overlapping specialist labels summing to <code>1,293</code> vs. <code>1,288</code> net solved.)</em></p>
 </section>
 </section>
 <section id="cooperative-sharing-beyond-multi-seed-portfolios-swarmbus-and-detepochbus" class="level2">
@@ -254,13 +529,18 @@
 </tr>
 </tbody>
 </table>
-<p><em>(Full arm counts and cactus checkpoints <code>1/5/15/30/60 s</code> are in <a href="/research/drafts/satiety/data/swarmbus_ablation.csv">swarmbus_ablation.csv</a>. Note that <code>E/B</code> measures product scaling — changing both core count and multi-core specialist portfolio — whereas <code>D/C</code> is the clean same-algorithm causal isolation of clause sharing.)</em></p>
+<p><em>(Full arm counts and cactus checkpoints <code>1/5/15/30/60 s</code> are in <a href="/research/drafts/satiety/data/swarmbus_ablation.csv">swarmbus_ablation.csv</a>. Note that <code>E/B</code> measures product scaling — changing both core count and multi-core specialist portfolio — whereas <code>D/C</code> is the clean same-algorithm causal isolation of clause sharing. That also explains why <code>B_1c_full</code> (<code>642</code> UNSAT) solves <code>23</code> more UNSATs than <code>C_8c_indep_pa</code> (<code>619</code> UNSAT): <code>B</code> runs 1-core Plane-B specialists (<code>causal_inv</code>, <code>fd_csp</code>, <code>anchored_miter</code>, <code>PbSolver</code>), whereas <code>C</code> and <code>D</code> intentionally strip Plane-B specialists (<code>SAP1</code> Plane A + 8 pure CDCL lanes) to isolate pure CDCL clause sharing (<code>D/C</code>).)</em></p>
 <p>The primary causal contrast <code>D/C</code> is decisive across every diagnostic axis:</p>
 <ul>
-<li><strong>All-240 impact:</strong> <strong><code>+66</code> net solves (<code>+100/-34</code>, <code>+10</code> unique formulas)</strong>, PAR-2 <strong><code>58.39 s -&gt; 53.69 s</code> (<code>-8.04%</code>, <code>0.9196× [0.8856, 0.9506]</code>, Holm <span class="math inline">\(p = 0.0001\)</span>)</strong>, RMST <strong><code>0.9178× [0.8843, 0.9495]</code></strong>, and <strong><code>-8.7%</code> total CPU-seconds</strong> (<code>241.5 s -&gt; 220.5 s</code>) despite running the exact same 8 cores.</li>
-<li><strong>No single-family artifact:</strong> Worst leave-one-formula-out ratio is <strong><code>LOFO = 0.9265×</code></strong>, worst leave-one-group-out across all 165 benchmark groups is <strong><code>LOGO = 0.9287×</code></strong>, <code>D</code> beats <code>C</code> in <strong>48 vs. 17 groups</strong> (<code>25</code> vs. <code>7</code> by solved count), and both execution orders agree (<code>C</code>-first <code>0.9174×</code> vs. <code>D</code>-first <code>0.9282×</code>).</li>
+<li><strong>All-240 impact:</strong> <strong><code>+66</code> net solves (<code>+100/-34</code>, <code>+10</code> unique formulas)</strong>, PAR-2 <strong><code>58.39 s -&gt; 53.69 s</code> (<code>-8.04%</code>, <code>0.9196× [0.8856, 0.9506]</code>, Holm <span class="math inline">\(p = 0.0001\)</span>)</strong>, RMST <strong><code>0.9178× [0.8843, 0.9495]</code></strong>, and <strong><code>-8.7%</code> total CPU-seconds</strong> (<code>241.5 s -&gt; 220.5 s</code>) despite running the exact same 8 cores. One boundary cell charged <code>59.979 s</code> vs. <code>60.066 s</code> runner wall time (<code>+66 / 0.9196×</code> charged vs. <code>+65 / 0.9201×</code> runner).</li>
+<li><strong>No single-family artifact:</strong> Worst leave-one-formula-out ratio is <strong><code>LOFO = 0.9265×</code></strong>, worst leave-one-group-out across all 165 benchmark groups is <strong><code>LOGO = 0.9287×</code></strong>, <code>D</code> beats <code>C</code> in <strong>48 vs. 17 groups</strong> (<code>25</code> vs. <code>7</code> by solved count), and both execution orders agree (<code>C</code>-first <code>0.9174×</code> across <code>1,539</code> pairs vs. <code>D</code>-first <code>0.9282×</code> across <code>381</code> pairs).</li>
 <li><strong>Mechanism signature (UNSAT shutout):</strong> On prespecified <code>OFFICIAL_UNSAT</code> (<code>79</code> formulas, <code>632</code> pairs), live sharing delivered a <strong><code>+28/-0</code> zero-loss shutout</strong> (<code>412 -&gt; 440</code>, PAR-2 <strong><code>0.8671× [0.7883, 0.9313]</code></strong>, <code>LOFO = 0.8842×</code>, <span class="math inline">\(p &lt; 0.0001\)</span>). On <code>OFFICIAL_SAT</code> (<code>544</code> pairs), sharing stayed positive and non-regressing (<code>373 -&gt; 378</code>, <code>0.9687× [0.9195, 1.0158]</code>). Meanwhile, <code>E/D</code> (<code>0.8249×</code>, <code>+146</code> solves) quantifies the orthogonal lift from Plane B’s non-CDCL specialists (<code>causal:simd-invert</code> <code>+76</code>, <code>miter:anchored-staged</code> <code>+24</code>, <code>fd-csp:mac-lcg</code> <code>+16</code>, <code>sls:eo-swap</code> <code>+12</code>, <code>sobr:unsat</code> <code>+8</code>, <code>pb:cutting-planes</code> <code>+8</code>, <code>cdcl:symmetry-sbp</code> <code>+8</code>, <code>sls:ccanr-burst</code> <code>+6</code>).</li>
 </ul>
+<figure>
+<img src="/research/drafts/satiety/figures/fig2b_cactus_survival.svg" alt="Log-time cactus survival curves across all 5 ablation arms on dev_broad_v1 (1,920 cells/arm, charged_wall_s): (A) ALL formulas; (B) UNSAT solves, highlighting the delayed cooperative UNSAT proof-compression gap between D (live SwarmBus) and C (identical 8 lanes, no bus): +6 at 5 s to +82 at 10 s to +109 at 20 s." />
+<figcaption aria-hidden="true">Log-time cactus survival curves across all 5 ablation arms on dev_broad_v1 (1,920 cells/arm, charged_wall_s): (A) ALL formulas; (B) UNSAT solves, highlighting the delayed cooperative UNSAT proof-compression gap between D (live SwarmBus) and C (identical 8 lanes, no bus): +6 at 5 s to +82 at 10 s to +109 at 20 s.</figcaption>
+</figure>
+<p>The survival curves in Figure 2b reveal <em>when</em> cooperative sharing takes effect. Up to <code>5 s</code>, Arms <code>C</code> and <code>D</code> are virtually indistinguishable on UNSAT (<code>483</code> vs. <code>489</code>, <code>+6</code>), because both run identical <code>SAP1</code> pre-BCP structural refutations (<code>&lt;0.25 s</code>) and shallow CDCL searches. Between <code>5 s</code> and <code>20 s</code>, however, shared conflicts and orbit-expanded units begin compressing deep refutations across lanes, opening a dramatic delayed gap: <strong><code>+6</code> at <code>5 s</code> → <code>+82</code> at <code>10 s</code> → <code>+109</code> at <code>20 s</code></strong> (and <strong><code>+114</code> ALL solves at <code>15 s</code></strong>, narrowing to <code>+66</code> at <code>60 s</code> as independent lanes catch up on easier tails).</p>
 </section>
 <section id="bus-engineering-soundness-boundaries-and-why-coarse-sharing-wins-on-cpus" class="level3">
 <h3>Bus Engineering, Soundness Boundaries, and Why Coarse Sharing Wins on CPUs</h3>
@@ -270,30 +550,30 @@
 <ol type="1">
 <li><strong>Typed <code>BusPolicy</code> &amp; Whole-Clause BVE Orphan Isolation:</strong> Mixing equisatisfiable transformations in a shared portfolio is a classic soundness minefield — if Plane A applies 1-literal RAT merging (<code>mono_merge</code>) or <span class="math inline">\(k\)</span>-XOR involution quotienting (<span class="math inline">\(S_{\text{RAT}}\)</span>) while Lane 3 adds symmetry-breaking predicates (<span class="math inline">\(S_{\text{SBP}}\)</span>), exporting across lanes can intersect two incompatible solution subsets (<span class="math inline">\(S_{\text{SBP}} \cap S_{\text{RAT}} = \emptyset\)</span>) and fabricate UNSAT. Satiety enforces a compile-time/runtime <code>BusPolicy::{ReadWrite, ImportOnly, Isolated}</code> boundary (<code>join_bus_policy</code> + <code>BusPolicy::bind_to_solver</code>): <code>SOBR v2</code> Lane 3 drops strictly to <code>Isolated</code> (<code>bus = None</code>) whenever <code>has_non_entailed_strengthening()</code> is true, and <code>ImportOnly</code> otherwise; Lane 2 (<code>SBVA</code> + <code>LiveBve</code>) restricts outbound exports to <code>0..orig_vars</code> outside <code>bve_eliminated</code> and drops inbound clauses touching any locally eliminated variable.</li>
 <li><strong>Live Backpressure-Safe CSR <code>SymmetryOrbitTable</code> on the Bus:</strong> Rather than expanding symmetric clauses inside each CDCL worker’s hot loop<a href="#fn17" class="footnote-ref" id="fnref17" role="doc-noteref"><sup>17</sup></a>, <code>SwarmBus</code> attaches a verbatim-verified CSR <code>SymmetryOrbitTable</code> directly to the bus (guarded by a 4,096-entry backpressure-safe <code>orbit_dedup</code> ring), transparently amplifying shared units, binaries, and short clauses across verified automorphism orbits (<code>437,843</code> expansions in Arm <code>D</code> above).</li>
-<li><strong>Asymmetric CDCL<span class="math inline">\(\leftrightarrow\)</span>SLS Phase Seeding (<code>ccanr_nopub</code>) &amp; <code>DetEpochBus</code>:</strong> Unlike single-threaded CDCL+SLS deep cooperation<a href="#fn18" class="footnote-ref" id="fnref18" role="doc-noteref"><sup>18</sup></a>, a 432-cell GCP factorial revealed that broadcasting <code>CCAnr</code>/<code>eo_swap</code> phases <em>into</em> an asynchronous multi-core CDCL+<code>SOBR</code> swarm clobbered CDCL’s <code>target_phase</code> and regressed <code>1.302×</code>, whereas <strong>one-way read-only CDCL<span class="math inline">\(\to\)</span>SLS restart seeding</strong> flipped the contrast to <code>0.723×</code>. Separately, <code>--deterministic-bus</code> swaps in <code>DetEpochBus</code> — generalizing Delayed Clause Exchange<a href="#fn19" class="footnote-ref" id="fnref19" role="doc-noteref"><sup>19</sup></a> (note that MallobSat<a href="#fn20" class="footnote-ref" id="fnref20" role="doc-noteref"><sup>20</sup></a> is explicitly non-deterministic) across heterogeneous workers by sealing top-32 epoch slots in canonical lane order at fixed <code>4M</code>-tick boundaries (<code>DET_DEFAULT_LAG = 2</code>).</li>
+<li><strong>Asymmetric CDCL<span class="math inline">\(\leftrightarrow\)</span>SLS Phase Seeding (<code>ccanr_nopub</code>) &amp; <code>DetEpochBus</code>:</strong> Unlike single-threaded CDCL+SLS deep cooperation<a href="#fn18" class="footnote-ref" id="fnref18" role="doc-noteref"><sup>18</sup></a>, a 432-cell GCP factorial revealed that broadcasting <code>CCAnr</code>/<code>eo_swap</code> phases <em>into</em> an asynchronous multi-core CDCL+<code>SOBR</code> swarm clobbered CDCL’s <code>target_phase</code> and regressed <code>1.302×</code>, whereas <strong>one-way read-only CDCL<span class="math inline">\(\to\)</span>SLS restart seeding</strong> flipped the contrast to <code>0.723×</code>. Separately, <code>--deterministic-bus</code> swaps in <code>DetEpochBus</code> — generalizing Delayed Clause Exchange<a href="#fn19" class="footnote-ref" id="fnref19" role="doc-noteref"><sup>19</sup></a> (note that MallobSat<a href="#fn20" class="footnote-ref" id="fnref20" role="doc-noteref"><sup>20</sup></a> is explicitly non-deterministic) across heterogeneous workers by sealing top-32 epoch slots in canonical lane order at fixed <code>4M</code>-tick boundaries (<code>DET_DEFAULT_LAG = 2</code>). Empirically, <code>DetEpochBus</code> delivers bit-identical <code>shared_clauses</code> across repeats at <strong><code>75%–82%</code> CPU utilization</strong> with a <strong><code>1.24×–1.5×</code> UNSAT barrier tax</strong>, while bypassing asynchronous specialists (<code>--gpu-sls</code>, <code>cnc</code>, <code>eo_swap</code>, <code>bilinear_gf2</code>, <code>fd_csp</code>, and multi-core <code>anchored_miter</code>).</li>
 </ol>
 </section>
 </section>
 <section id="why-discrete-gpu-local-search-worked-where-11-continuous-relaxations-failed" class="level2">
 <h2>Why Discrete GPU Local Search Worked Where 11 Continuous Relaxations Failed</h2>
-<p>Conventional SAT engineering wisdom holds that GPUs are a poor match for general-purpose CNF solving: discrete local search diverges across threads on irregular clause lengths and occurrence lists, while continuous relaxations (ODEs, LP/PDHG, QP, SDP, Sinkhorn, FourierSAT) look superficially GPU-friendly because they map cleanly onto <code>SpMV</code>/<code>SpMM</code> kernels. Our empirical campaign inverted that conventional wisdom completely: <strong>11 out of 11 continuous GPU tracks failed preregistered kill gates (<code>0/11</code>), while a discrete warp-cooperative CUDA local-search sidecar (<code>--gpu-sls</code>) delivered a statistically significant blind-holdout win on both 2-seed and 4-seed evaluations.</strong></p>
+<p>Conventional SAT engineering wisdom holds that GPUs are a poor match for general-purpose CNF solving: discrete local search diverges across threads on irregular clause lengths and occurrence lists, while continuous relaxations (ODEs, LP/PDHG, QP, SDP, Sinkhorn, FourierSAT) look superficially GPU-friendly because they map cleanly onto <code>SpMV</code>/<code>SpMM</code> kernels. Our empirical campaign inverted that conventional wisdom completely: <strong>11 evaluated continuous primal/dual relaxation tracks failed Phase-0 mathematical/GPU kill gates (<code>0/11</code>), while a discrete warp-cooperative CUDA local-search sidecar (<code>--gpu-sls</code>) delivered a statistically significant blind-holdout win on both 2-seed and 4-seed evaluations.</strong></p>
 <section id="the-011-continuous-gpu-kill-boundary" class="level3">
 <h3>The <code>0/11</code> Continuous GPU Kill Boundary</h3>
-<p>Before writing speculative CUDA kernels, we froze deterministic, outcome-blind Discovery/Confirmation cohorts (<code>Cohort H-CNF</code>: <code>211</code> unique-<code>isohash</code> 8c/30s timeouts enriched with official GBD statuses; <code>Cohort PB-Native</code>: <code>128</code> <code>.opb</code> + <code>96</code> <code>.wcnf</code> across <code>93</code> families) and tested 11 continuous primal and dual tracks — including Digital MemComputing<a href="#fn21" class="footnote-ref" id="fnref21" role="doc-noteref"><sup>21</sup></a> (<code>MemSAT v2/v3</code>), Reflect-Reflect-Relax (<code>P1-RRR</code>), multi-axis vertex ADMM (<code>P1-MultiAxis-AL</code>), overlapping-EQ quadratic programming (<code>P2-A</code>), active-Jacobian FISTA (<code>P2-N4</code>), Sinkhorn optimal transport (<code>P2-Sinkhorn</code>), matrix-free dual SDP (<code>Cand. 4B</code>), large-LP decision <code>cuPDLP</code> (<code>D1</code>), Balas <code>SpMM-CGLP</code> (<code>D2a</code>), <code>SmoothDiv</code> (<code>D2b</code>), and <code>BDD-FISTA</code> (<code>D2c</code>). Every track failed on concrete mathematical obstructions rather than implementation bugs (confirmed by independent replays after fixing probe defects):</p>
+<p>Before writing speculative CUDA kernels, we froze deterministic, outcome-blind Discovery/Confirmation cohorts (<code>Cohort H-CNF</code>: <code>211</code> unique-<code>isohash</code> 8c/30s timeouts enriched with official GBD statuses; <code>Cohort PB-Native</code>: <code>128</code> <code>.opb</code> + <code>96</code> <code>.wcnf</code> across <code>93</code> families) and evaluated 11 continuous primal and dual tracks — most falsified directly on exact CPU/mathematical iterate and supply probes without writing speculative CUDA kernels — including Digital MemComputing<a href="#fn21" class="footnote-ref" id="fnref21" role="doc-noteref"><sup>21</sup></a> (<code>MemSAT v2/v3</code>), Reflect-Reflect-Relax (<code>P1-RRR</code>), multi-axis vertex ADMM (<code>P1-MultiAxis-AL</code>), overlapping-EQ quadratic programming (<code>P2-A</code>), active-Jacobian FISTA (<code>P2-N4</code>), Sinkhorn optimal transport (<code>P2-Sinkhorn</code>), matrix-free dual SDP (<code>Cand. 4B</code>), large-LP decision <code>cuPDLP</code> (<code>D1</code>), Balas <code>SpMM-CGLP</code> (<code>D2a</code>), <code>SmoothDiv</code> (<code>D2b</code>), and <code>BDD-FISTA</code> (<code>D2c</code>). <em>(Note: <code>FastFourierSAT</code><a href="#fn22" class="footnote-ref" id="fnref22" role="doc-noteref"><sup>22</sup></a> and <code>TurboSAT</code><a href="#fn23" class="footnote-ref" id="fnref23" role="doc-noteref"><sup>23</sup></a> are cited prior art rather than among our 11 evaluated tracks.)</em> Every track failed on concrete mathematical obstructions rather than implementation bugs (confirmed by independent replays after fixing probe defects):</p>
 <ul>
 <li><strong>Symmetry saddles and projection cliffs (<code>P2-A</code>, <code>P2-Sinkhorn</code>, <code>P1-RRR</code>):</strong> On overlapping-EQ QP (<code>P2-A</code>), GPU optimization produced <code>0/111,872</code> nontrivial zero-residual trades; even paired with an integer chain decoder on Eternity, QP variable rankings yielded <strong><code>0</code> improving moves vs. <code>74</code> for random noise</strong>. On QWH, <code>P2-Sinkhorn</code> suffered a <code>+26</code> minimum defect blowup on <code>154/154</code> slices by destroying the 3rd Latin-square axis; <code>P1-RRR</code> achieved <code>0/528</code> Discovery repairs (<code>1/224</code> vs. <code>7/224</code> matched discrete).</li>
 <li><strong>Stalled gradients and dense active Jacobians (<code>MemSAT v3</code>, <code>P2-N4</code>):</strong> Exact lazy-sleep sparse <code>MemSAT v3</code> (<code>0.000e0</code> bit-exact dense-vs-sparse error over 500 ticks) achieved only <code>0.708×</code> sparse speedup vs. the <code>&gt;= 5×</code> gate because rigidity <span class="math inline">\(R(v) \propto (1 - q_1 v_1)\)</span> vanishes near satisfied clauses, keeping variables away from <span class="math inline">\(\pm 1\)</span>. In <code>P2-N4</code>, circuit CNFs have <code>35.7%–56.8%</code> single-satisfied (<code>sc == 1</code>) active incidences (<code>58%</code> mean on Tseitin AND gates), destroying sparse-Jacobian scaling (<code>0/95</code> Discovery repairs).</li>
 <li><strong>Integrality gaps and CPU-L2 problem sizes (<code>D1</code>, <code>D2a</code>, <code>D2b</code>, <code>D2c</code>):</strong> Decision <code>cuPDLP</code> (<code>D1</code>) found <strong><code>0/44</code></strong> missed Farkas rays (<code>35/43</code> large open formulas are LP-feasible with integrality gaps, while single-core CPU Ruiz-PDHG already converged in <code>&lt; 0.75 s</code> on <code>38/44</code>). Even a strong Primal-Dual Ruiz-PDHG single-split oracle (<code>D2a</code>) closed <code>0/31</code> Primary instances; <code>SmoothDiv</code> (<code>D2b</code>) lost <code>0</code> vs. <code>9</code> to discrete <code>ModCtrl</code>; properly scaled Simplex <code>BDD-FISTA</code> (<code>D2c</code>) got <code>0/18</code> closures and trailed CPU Polyak <code>1–11</code> at equal 200 ms wall time because all 18 extracted DAGs (<code>&lt;= 65k</code> nodes) already fit in 1 MiB CPU L2 cache.</li>
 </ul>
-<p>Independent theoretical support for these failures appeared in December 2026: <strong>Karalias, Peltonen, Kostin, and Jegelka</strong> (NeurIPS 2026)<a href="#fn22" class="footnote-ref" id="fnref22" role="doc-noteref"><sup>22</sup></a> unify marginal gradient descent, FourierSAT<a href="#fn23" class="footnote-ref" id="fnref23" role="doc-noteref"><sup>23</sup></a>, and GNN-SAT under the multilinear expected-unsat objective, prove that <strong>formula automorphisms trap gradient descent inside invariant subspaces and saddles</strong> (matching our <code>P2-A</code> and <code>P2-Sinkhorn</code> failures), and show in Appendix E.4 (<code>588</code> held-out formulas) that satisfiability-preserving formula/clause augmentations generally fail to improve strong unaugmented gradient baselines (matching our negative controls on <code>MemSAT v3</code> <code>.pp.cnf</code> <code>0/10</code> and Plane-A-preprocessed GPU SLS). Meanwhile, neural cellular automata (<strong>CAssata</strong>, Eickhoff et al., December 2026)<a href="#fn24" class="footnote-ref" id="fnref24" role="doc-noteref"><sup>24</sup></a> achieve impressive speedups (<code>99.6%</code> solved, <code>0.17 s</code> median on RTX 4090) on homogeneous <span class="math inline">\(n \le 1{,}000\)</span> random <span class="math inline">\(k\)</span>-SAT via hindsight planting, but face an <span class="math inline">\(O(\text{total lits})\)</span> activation-bandwidth wall on heterogeneous 10M-literal competition CNFs (<code>640 MB+</code>/rollout at <span class="math inline">\(d=32\)</span> fp16 versus our discrete sidecar’s <code>5 B/var + 12 B/clause</code> across <code>96–256</code> sparse walkers).</p>
-<p>The <em>one</em> place continuous first-order optimization survived in Satiety was <strong>not</strong> on a GPU at all: pure-CPU direct primal-dual Ruiz-equilibrated PDHG<a href="#fn25" class="footnote-ref" id="fnref25" role="doc-noteref"><sup>25</sup></a> (<code>src/pb/lp_farkas.rs</code>) for root optimization LP lower bounds and checked-<code>i128</code> reduced-cost variable fixing on native <code>.opb</code>/<code>.wcnf</code> instances (<code>-35.7%</code> common-scale gap integral, <code>0%</code> CNF impact).</p>
+<p>Independent theoretical support for these failures appeared in December 2026: <strong>Karalias, Peltonen, Kostin, and Jegelka</strong> (NeurIPS 2026)<a href="#fn24" class="footnote-ref" id="fnref24" role="doc-noteref"><sup>24</sup></a> unify marginal gradient descent, FourierSAT<a href="#fn25" class="footnote-ref" id="fnref25" role="doc-noteref"><sup>25</sup></a>, and GNN-SAT under the multilinear expected-unsat objective, prove that <strong>formula automorphisms trap gradient descent inside invariant subspaces and saddles</strong> (matching our <code>P2-A</code> and <code>P2-Sinkhorn</code> failures), and show in Appendix E.4 (<code>588</code> held-out formulas) that satisfiability-preserving formula/clause augmentations generally fail to improve strong unaugmented gradient baselines (matching our negative controls on <code>MemSAT v3</code> <code>.pp.cnf</code> <code>0/10</code> and Plane-A-preprocessed GPU SLS). Meanwhile, neural cellular automata (<strong>CAssata</strong>, Eickhoff et al., December 2026)<a href="#fn26" class="footnote-ref" id="fnref26" role="doc-noteref"><sup>26</sup></a> achieve impressive speedups (<code>99.6%</code> solved, <code>0.17 s</code> median on RTX 4090) on homogeneous <span class="math inline">\(n \le 1{,}000\)</span> random <span class="math inline">\(k\)</span>-SAT via hindsight planting, but face an <span class="math inline">\(O(\text{total lits})\)</span> activation-bandwidth wall on heterogeneous 10M-literal competition CNFs (<code>640 MB+</code>/rollout at <span class="math inline">\(d=32\)</span> fp16 versus our discrete sidecar’s <code>5 B/var + 12 B/clause</code> across <code>96–256</code> sparse walkers).</p>
+<p>The <em>one</em> place continuous first-order optimization survived in Satiety was <strong>not</strong> on a GPU at all: pure-CPU direct primal-dual Ruiz-equilibrated PDHG<a href="#fn27" class="footnote-ref" id="fnref27" role="doc-noteref"><sup>27</sup></a> (<code>src/pb/lp_farkas.rs</code>) for root optimization LP lower bounds and checked-<code>i128</code> reduced-cost variable fixing on native <code>.opb</code>/<code>.wcnf</code> instances (<code>-35.7%</code> common-scale gap integral, <code>0%</code> CNF impact).</p>
 </section>
 <section id="breaking-through-with-warp-cooperative-discrete---gpu-sls" class="level3">
 <h3>Breaking Through with Warp-Cooperative Discrete <code>--gpu-sls</code></h3>
-<p>Whereas earlier GPU SAT work either ran divergent 1-thread-per-walker local search<a href="#fn26" class="footnote-ref" id="fnref26" role="doc-noteref"><sup>26</sup></a>, offloaded clause simplification (<code>ParaFROST</code><a href="#fn27" class="footnote-ref" id="fnref27" role="doc-noteref"><sup>27</sup></a>) or clause-sharing filtering (<code>GpuShareSat</code><a href="#fn28" class="footnote-ref" id="fnref28" role="doc-noteref"><sup>28</sup></a>), or hybridized continuous GPU gradients (<code>FastFourierSAT</code><a href="#fn29" class="footnote-ref" id="fnref29" role="doc-noteref"><sup>29</sup></a>, <code>TurboSAT</code><a href="#fn30" class="footnote-ref" id="fnref30" role="doc-noteref"><sup>30</sup></a>), Satiety’s standalone optional sidecar (<code>gpu-sls/satiety-gpu-sls</code>, keeping the Rust core 100% <code>std</code>-only) combines four systems and algorithmic choices that let discrete local search thrive on both discrete PCIe (<code>RTX 4060 Ti</code>, <code>sm_89</code>) and unified-memory (<code>NVIDIA GB10</code>, <code>sm_121</code>) GPUs:</p>
+<p>Whereas earlier GPU SAT work either ran divergent 1-thread-per-walker local search<a href="#fn28" class="footnote-ref" id="fnref28" role="doc-noteref"><sup>28</sup></a>, offloaded clause simplification (<code>ParaFROST</code><a href="#fn29" class="footnote-ref" id="fnref29" role="doc-noteref"><sup>29</sup></a>) or clause-sharing filtering (<code>GpuShareSat</code><a href="#fn30" class="footnote-ref" id="fnref30" role="doc-noteref"><sup>30</sup></a>), or hybridized continuous GPU gradients (<code>FastFourierSAT</code><a href="#fn31" class="footnote-ref" id="fnref31" role="doc-noteref"><sup>31</sup></a>, <code>TurboSAT</code><a href="#fn32" class="footnote-ref" id="fnref32" role="doc-noteref"><sup>32</sup></a>), Satiety’s standalone optional sidecar (<code>gpu-sls/satiety-gpu-sls</code>, keeping the Rust core 100% <code>std</code>-only) combines four systems and algorithmic choices that let discrete local search thrive on both discrete PCIe (<code>RTX 4060 Ti</code>, <code>sm_89</code>) and unified-memory (<code>NVIDIA GB10</code>, <code>sm_121</code>) GPUs:</p>
 <ol type="1">
 <li><strong>Warp-cooperative execution (32 threads per walker):</strong> Instead of 1 thread per walker suffering catastrophic branch and memory divergence across variable-length occurrence lists, an entire 32-thread warp cooperates on one walker’s occurrence scans, using <code>__ballot_sync</code> compaction and single winning-class Ampere <code>__reduce_*_sync</code> + <code>__brev</code> reductions (cutting <code>SHFL.BFLY</code> instructions <code>84 -&gt; 11</code> in a <code>73</code>-register, <code>0</code>-spill <code>eo_swap_warp_kernel</code>). This delivered <code>5.6×–12.6×</code> higher throughput than 1-thread/walker, reaching <code>643.6 Mflips/s</code> on GB10.</li>
-<li><strong>Unified <code>--mode auto</code> with <code>dynamic_min_overlap_pack</code>:</strong> On startup, <code>cnf_loader.hpp</code> runs a flat-CSR dynamic minimum-overlap exact-one clique packer with fail-closed disjointness/mutex verification (<code>9.8×</code> faster non-EO extraction, worst <code>11.96 ms</code>; cracked <code>qwh.50.1250</code> from <code>0/3</code> 25s TO to <code>3/3</code> SAT in <code>1.21 s</code>, <code>&gt;20×</code>). Multi-valued EO CSPs (<code>&gt;= 4</code> cliques, <code>&gt;= 50%</code> coverage, mean clique size <code>&gt;= 3</code>) route to warp-cooperative <strong><code>eo_swap</code></strong> (atomic 1-hot domain swaps + SWT/CC<a href="#fn31" class="footnote-ref" id="fnref31" role="doc-noteref"><sup>31</sup></a>); all other formulas run a short <code>min(0.45 s, 15% T)</code> <strong><code>probsat_warp</code></strong><a href="#fn32" class="footnote-ref" id="fnref32" role="doc-noteref"><sup>32</sup></a> burst followed by warp-cooperative <strong><code>ccanr</code></strong><a href="#fn33" class="footnote-ref" id="fnref33" role="doc-noteref"><sup>33</sup></a>, sharing a single static GPU CSR upload (<code>SharedCsrGpu</code>) and auto-sizing walkers to L2 cache and <code>&lt;= 40%</code> of live free VRAM (minus <code>256 MiB</code> reserve).</li>
+<li><strong>Unified <code>--mode auto</code> with <code>dynamic_min_overlap_pack</code>:</strong> On startup, <code>cnf_loader.hpp</code> runs a flat-CSR dynamic minimum-overlap exact-one clique packer with fail-closed disjointness/mutex verification (<code>9.8×</code> faster non-EO extraction, worst <code>11.96 ms</code>; cracked <code>qwh.50.1250</code> from <code>0/3</code> 25s TO to <code>3/3</code> SAT in <code>1.21 s</code>, <code>&gt;20×</code>). Multi-valued EO CSPs (<code>&gt;= 4</code> cliques, <code>&gt;= 50%</code> coverage, mean clique size <code>&gt;= 3</code>) route to warp-cooperative <strong><code>eo_swap</code></strong> (atomic 1-hot domain swaps + SWT/CC<a href="#fn33" class="footnote-ref" id="fnref33" role="doc-noteref"><sup>33</sup></a>); all other formulas run a short <code>min(0.45 s, 15% T)</code> <strong><code>probsat_warp</code></strong><a href="#fn34" class="footnote-ref" id="fnref34" role="doc-noteref"><sup>34</sup></a> burst followed by warp-cooperative <strong><code>ccanr</code></strong><a href="#fn35" class="footnote-ref" id="fnref35" role="doc-noteref"><sup>35</sup></a>, sharing a single static GPU CSR upload (<code>SharedCsrGpu</code>) and auto-sizing walkers to L2 cache and <code>&lt;= 40%</code> of live free VRAM (minus <code>256 MiB</code> reserve).</li>
 <li><strong>Zero-interference host integration (<code>SGB1</code> + <code>BlockingSync</code>):</strong> Eligible CNFs (<code>&lt;= 65,534</code> vars, <code>&lt;= 2M</code> clauses) stream directly over stdin in compact little-endian <code>SGB1</code> binary CSR (zero temp files) while all <code>-j N</code> CPU lanes start at <span class="math inline">\(t = 0\)</span>. Crucially, our first <code>1c</code> blind holdout (<code>v11</code>) exposed a severe host-contention bug: default <code>cudaDeviceSynchronize()</code> busy-spun on CPU core 0 at <code>99.9%</code> user CPU (<code>2.95–2.97 s</code> per <code>3.0 s</code> wall), slowing <code>1c</code> UNSAT by <code>1.87×–2.07×</code>. Adding <code>cudaSetDeviceFlags(cudaDeviceScheduleBlockingSync)</code> collapsed host user CPU to <strong><code>0.01–0.06 s</code></strong> and cut <code>1c</code> UNSAT contention from <strong><code>1.868× -&gt; 1.057×</code></strong> (RTX 4060 Ti) and <strong><code>2.036× -&gt; 1.001×</code></strong> (GB10) at <code>&lt; 1%</code> <code>Msteps/s</code> delta.</li>
 </ol>
 <figure>
@@ -319,7 +599,7 @@
 <h3>Spotlight: <code>causal_inv</code> and <code>CD-SIMD</code></h3>
 <p>Satiety’s single highest-impact specialist in the <code>E/D</code> ablation (<code>+76</code> solves on <code>dev_broad_v1</code>, plus strong blind-holdout UNSAT recovery) is the causal circuit inverter (<code>src/cascade/causal_inv.rs</code>, <code>src/cascade/causal_cd.rs</code>). Separating prior art from genuine novelty here requires care:</p>
 <ul>
-<li><strong>Known antecedents (not novel):</strong> Acyclic gate extraction from flat CNF<a href="#fn34" class="footnote-ref" id="fnref34" role="doc-noteref"><sup>34</sup></a>, cryptographic SAT backdoors<a href="#fn35" class="footnote-ref" id="fnref35" role="doc-noteref"><sup>35</sup></a>, bit-parallel AVX2/AVX-512 exhaustive circuit simulation (bitslicing dates to Biham<a href="#fn36" class="footnote-ref" id="fnref36" role="doc-noteref"><sup>36</sup></a>, and Ramprasath’s December 2026 tutorial <code>sim_simd</code><a href="#fn37" class="footnote-ref" id="fnref37" role="doc-noteref"><sup>37</sup></a> explicitly develops AVX2/AVX-512 exhaustive miter evaluation), lazy clause generation and user propagators<a href="#fn38" class="footnote-ref" id="fnref38" role="doc-noteref"><sup>38</sup></a>, and Cube-and-Conquer<a href="#fn39" class="footnote-ref" id="fnref39" role="doc-noteref"><sup>39</sup></a>. Moreover, <strong>Järvisalo and Junttila</strong><a href="#fn40" class="footnote-ref" id="fnref40" role="doc-noteref"><sup>40</sup></a> proved that input-restricted CDCL is theoretically incomparable to unrestricted CDCL — which is <em>precisely why</em> Satiety strictly gates <code>CD-SIMD</code> to medium-width peeled circuits (<code>25..=96</code> primary inputs with scattered low-support check cones) rather than replacing unrestricted CDCL.</li>
+<li><strong>Known antecedents (not novel):</strong> Acyclic gate extraction from flat CNF<a href="#fn36" class="footnote-ref" id="fnref36" role="doc-noteref"><sup>36</sup></a>, cryptographic SAT backdoors<a href="#fn37" class="footnote-ref" id="fnref37" role="doc-noteref"><sup>37</sup></a>, bit-parallel AVX2/AVX-512 exhaustive circuit simulation (bitslicing dates to Biham<a href="#fn38" class="footnote-ref" id="fnref38" role="doc-noteref"><sup>38</sup></a>, and Ramprasath’s December 2026 tutorial <code>sim_simd</code><a href="#fn39" class="footnote-ref" id="fnref39" role="doc-noteref"><sup>39</sup></a> explicitly develops AVX2/AVX-512 exhaustive miter evaluation), lazy clause generation and user propagators<a href="#fn40" class="footnote-ref" id="fnref40" role="doc-noteref"><sup>40</sup></a>, and Cube-and-Conquer<a href="#fn41" class="footnote-ref" id="fnref41" role="doc-noteref"><sup>41</sup></a>. Moreover, <strong>Järvisalo and Junttila</strong><a href="#fn42" class="footnote-ref" id="fnref42" role="doc-noteref"><sup>42</sup></a> proved that input-restricted CDCL is theoretically incomparable to unrestricted CDCL — which is <em>precisely why</em> Satiety strictly gates <code>CD-SIMD</code> to medium-width peeled circuits (<code>25..=96</code> primary inputs with scattered low-support check cones) rather than replacing unrestricted CDCL. Empirically, on <strong><code>&gt;100</code>-PI peeled circuits</strong> (<code>ssAES</code>, <code>brent_69</code>, <code>summle</code>, <code>SAT_dat.k80</code>, <code>sv-comp19</code>), pure PI-space <code>CD-SIMD</code> hit a hard <strong><code>0/16</code> solve wall</strong>, confirming Järvisalo &amp; Junttila’s theoretical bound when internal Tseitin wire variables are withheld from learned clauses.</li>
 <li><strong>Engineering combinations (<code>causal_inv.rs</code>, Class B+):</strong> Non-cascading high-degree rail substitution + work-capped stalled-sink peeling with Kahn-snapshot fallback (preserving 100% of residual clauses verbatim for sound UNSAT); unsigned 2-round 1-WL + hop-proximity boundary orientation protecting one end of a reversible/Feistel circuit; exact disjoint-PI component decomposition + greedy min-incremental-support scheduling (auto-discovering 2-adic LSB<span class="math inline">\(\to\)</span>MSB lifting); 256-lane iterative <code>dfs_simd</code> with <code>pack2</code> lane doubling and backward-liveness <code>live_out_regs</code> snapshotting/blending; and a Two-Stage Small-Cone <code>FlatProgram</code> prefilter (<code>W2048</code> AVX2 <span class="math inline">\(\to\)</span> <code>W256</code> verify).</li>
 <li><strong>Apparently original combination (<code>CD-SIMD</code>, <code>causal_cd.rs</code>, Class C):</strong> No surveyed prior solver combines: (i) <strong>native PI-space CDCL using exact <span class="math inline">\(2^k\)</span>-lane (<span class="math inline">\(k \le 8\)</span>, AVX2 <code>W256</code>) shared-cone SIMD multi-check clusters directly as a conflict-and-implication propagator</strong>, (ii) <strong>exact greedy check-subset shrinking</strong> over surviving lane bitmasks to synthesize minimal-support PI conflict and forcing clauses (skipping all internal gate variables during propagation and learning), (iii) L1d-compacted 512-slot cone caching + 12-PI SIMD leaf bursts, (iv) 0-warmup hybrid free-portfolio + degree-split interleaved assumption-cube stealing sharing only global PI-nogoods, and (v) bounded-memory VeriPB 2.0 certification via <code>emit_case_split_rup_del</code>.</li>
 </ul>
@@ -345,55 +625,55 @@
 <tr>
 <td><strong>Core CDCL + Inprocessing + <code>LiveGauss</code>/<code>LiveHall</code> + <code>CnC</code></strong></td>
 <td style="text-align: center;"><strong>(A/B)</strong></td>
-<td>GRASP, Chaff, Glucose, SatELite, Kissat/CaDiCaL, All-UIP shrink, vivification, congruence closure, SBVA, CryptoMiniSat / Han–Jiang, Régin AllDiff, CnC<a href="#fn41" class="footnote-ref" id="fnref41" role="doc-noteref"><sup>41</sup></a></td>
+<td>GRASP, Chaff, Glucose, SatELite, Kissat/CaDiCaL, All-UIP shrink, vivification, congruence closure, SBVA, CryptoMiniSat / Han–Jiang, Régin AllDiff, CnC<a href="#fn43" class="footnote-ref" id="fnref43" role="doc-noteref"><sup>43</sup></a></td>
 <td>Pure-Rust <code>std</code>-only port; RAM-gated <code>SharedIrredSlab</code>; zero-ML hyperoctahedrally equivariant <code>EquivPhaseHint</code> projected through Plane A <code>eq</code>.</td>
 </tr>
 <tr>
 <td><strong><code>SwarmBus</code> + <code>BusPolicy</code> + <code>SymmetryOrbitTable</code> + <code>DetEpochBus</code></strong></td>
 <td style="text-align: center;"><strong>(B/C)</strong></td>
-<td>ManySAT, Gimsatul, MallobSat, SymChaff, SEL, Delayed Clause Exchange<a href="#fn42" class="footnote-ref" id="fnref42" role="doc-noteref"><sup>42</sup></a></td>
+<td>ManySAT, Gimsatul, MallobSat, SymChaff, SEL, Delayed Clause Exchange<a href="#fn44" class="footnote-ref" id="fnref44" role="doc-noteref"><sup>44</sup></a></td>
 <td><strong>(C)</strong> Typed <code>BusPolicy::{ReadWrite, ImportOnly, Isolated}</code> + whole-clause <code>bve_eliminated</code> orphan isolation; <strong>(C)</strong> live backpressure-safe CSR <code>SymmetryOrbitTable</code> expansion directly on the sharing bus; <strong>(B)</strong> <code>0.13%</code>-overhead CPU sharing validated in 9,600-cell causal ablation.</td>
 </tr>
 <tr>
 <td><strong><code>causal_inv</code> + <code>CD-SIMD</code></strong></td>
 <td style="text-align: center;"><strong>(B+/C)</strong></td>
-<td>Gate extraction, bitslicing/<code>sim_simd</code>, backdoors, input-restricted CDCL, LCG, <code>IPASIR-UP</code><a href="#fn43" class="footnote-ref" id="fnref43" role="doc-noteref"><sup>43</sup></a></td>
+<td>Gate extraction, bitslicing/<code>sim_simd</code>, backdoors, input-restricted CDCL, LCG, <code>IPASIR-UP</code><a href="#fn45" class="footnote-ref" id="fnref45" role="doc-noteref"><sup>45</sup></a></td>
 <td><strong>(C)</strong> <code>CD-SIMD</code> native PI-space CDCL with <span class="math inline">\(2^k\)</span>-lane shared-cone SIMD cluster propagation, greedy subset shrinking, hybrid cube-stealing, and <code>emit_case_split_rup_del</code> VeriPB 2.0 proofs.</td>
 </tr>
 <tr>
 <td><strong>Circuit Miters (<code>algebraic</code>, <code>worddag</code>, <code>fraig</code>, <code>anchored_miter</code>, <code>order_miter</code>)</strong></td>
 <td style="text-align: center;"><strong>(B/B+)</strong></td>
-<td>CEC/FRAIGs, AMulet 2.0, 0-1 principle<a href="#fn44" class="footnote-ref" id="fnref44" role="doc-noteref"><sup>44</sup></a></td>
+<td>CEC/FRAIGs, AMulet 2.0, 0-1 principle<a href="#fn46" class="footnote-ref" id="fnref46" role="doc-noteref"><sup>46</sup></a></td>
 <td>Raw unannotated CNF recovery with direct VeriPB 2.0 proofs; <strong>(B+)</strong> bounded 2-wire <code>Xor2</code>/<code>And2</code> composite anchors in zero-ext-var persistent <code>anchored_miter</code> sweeping; <strong>(B+)</strong> symbolic <code>CmpSym</code> weak-ordering VeriPB 2.0.</td>
 </tr>
 <tr>
 <td><strong><code>planar_disjoint</code></strong></td>
 <td style="text-align: center;"><strong>(C)</strong></td>
-<td>Tseitin parity, DMP planarity embedding, Okamura–Seymour cut condition<a href="#fn45" class="footnote-ref" id="fnref45" role="doc-noteref"><sup>45</sup></a></td>
+<td>Tseitin parity, DMP planarity embedding, Okamura–Seymour cut condition<a href="#fn47" class="footnote-ref" id="fnref47" role="doc-noteref"><sup>47</sup></a></td>
 <td><strong>(C)</strong> Raw-CNF extraction of mutex-linked vertex-disjoint <span class="math inline">\(\mathbb{Z}_2\)</span>-chain pairs + independently verified apex-DMP rotation certificate + <span class="math inline">\(O(\lvert V \rvert + \lvert E \rvert)\)</span> VeriPB 2.0 discrete Jordan Curve Theorem proof.</td>
 </tr>
 <tr>
 <td><strong>Symmetry (<code>SOBR v2</code>, <code>PB-SOBR</code>), <code>mono_merge</code>, <code>involution</code></strong></td>
 <td style="text-align: center;"><strong>(A/B/C)</strong></td>
-<td>BreakID, <code>satsuma</code>, <strong>Orbitopal Fixing &amp; <code>SOBR</code></strong> (Anders–Codel–Heule TACAS/SAT 2026), <strong><code>Tactix</code> §4.5</strong> <code>mono_merge</code>, VeriPB dominance<a href="#fn46" class="footnote-ref" id="fnref46" role="doc-noteref"><sup>46</sup></a></td>
+<td>BreakID, <code>satsuma</code>, <strong>Orbitopal Fixing &amp; <code>SOBR</code></strong> (Anders–Codel–Heule TACAS/SAT 2026), <strong><code>Tactix</code> §4.5</strong> <code>mono_merge</code>, VeriPB dominance<a href="#fn48" class="footnote-ref" id="fnref48" role="doc-noteref"><sup>48</sup></a></td>
 <td>Strictly credits Anders–Codel–Heule for <code>SOBR</code>/Orbitopal and Wu et al. for <code>mono_merge</code>. <strong>(B+)</strong> Pure <code>red</code>/<code>rup</code>/<code>del id</code> VeriPB 2.0 certification (no <code>def_order</code>/<code>dom</code>); <strong>(C)</strong> direct-IR native <code>.opb</code>/<code>.wcnf</code> <code>PB-SOBR</code> without CNF lowering.</td>
 </tr>
 <tr>
 <td><strong><code>bdd_farkas</code>, <code>bv_hall</code>, <code>coloring_hall</code>, <code>fd_csp</code></strong></td>
 <td style="text-align: center;"><strong>(B/C)</strong></td>
-<td>ROBDD/Totalizer/Sinz encodings, cardinality detection, Sugar order encoding, generalized nogoods, LCG, VeriPB parity<a href="#fn47" class="footnote-ref" id="fnref47" role="doc-noteref"><sup>47</sup></a></td>
+<td>ROBDD/Totalizer/Sinz encodings, cardinality detection, Sugar order encoding, generalized nogoods, LCG, VeriPB parity<a href="#fn49" class="footnote-ref" id="fnref49" role="doc-noteref"><sup>49</sup></a></td>
 <td><strong>(C)</strong> Verbatim multi-DAG decompilation + Quotient-Orbitope Polyak + Zero-Slack <span class="math inline">\(\mathbb{F}_p\)</span> (<span class="math inline">\(p \in \lbrace 2,3,5,7 \rbrace\)</span>) VeriPB 2.0 (<code>bdd_farkas</code>); <strong>(C)</strong> flat-CNF thermometer binary-CSP decompiler + <code>u128</code> MAC + 1-<code>pol</code>-line VeriPB nogoods (<code>fd_csp</code>); <strong>(C)</strong> invariant <code>bv_hall</code> &amp; <code>coloring_hall</code> 1-step VeriPB <code>pol</code> clique-Hall.</td>
 </tr>
 <tr>
 <td><strong>PB / <code>Omega-Pol</code> / Ruiz-PDHG / <code>code_dist</code> / <code>bilinear_gf2</code></strong></td>
 <td style="text-align: center;"><strong>(A/B)</strong></td>
-<td>RoundingSat, <code>{0,1/2}</code> &amp; mod-<span class="math inline">\(k\)</span> CG cuts, Ruiz/PDHG/PDLP, Zimmermann distance, Brent tensors<a href="#fn48" class="footnote-ref" id="fnref48" role="doc-noteref"><sup>48</sup></a></td>
+<td>RoundingSat, <code>{0,1/2}</code> &amp; mod-<span class="math inline">\(k\)</span> CG cuts, Ruiz/PDHG/PDLP, Zimmermann distance, Brent tensors<a href="#fn50" class="footnote-ref" id="fnref50" role="doc-noteref"><sup>50</sup></a></td>
 <td>Zero-trust <code>f64</code><span class="math inline">\(\to\)</span>checked-<code>i128</code> Farkas &amp; reduced-cost fixing; lazy minimal-DAG pure-<code>pol</code> <code>Omega-Pol</code> proofs on native <code>.opb</code>; exact mod-2 lineage + 1-line <code>pol</code>+<code>rup</code> VeriPB for <code>bilinear_gf2</code>.</td>
 </tr>
 <tr>
 <td><strong>Discrete <code>--gpu-sls</code> &amp; CPU SLS</strong></td>
 <td style="text-align: center;"><strong>(A/B/C)</strong></td>
-<td>WalkSAT, ProbSAT, CCAnr, LS-PBO/NuPBO/CardSAT-LS, prior GPU SLS<a href="#fn49" class="footnote-ref" id="fnref49" role="doc-noteref"><sup>49</sup></a></td>
+<td>WalkSAT, ProbSAT, CCAnr, LS-PBO/NuPBO/CardSAT-LS, prior GPU SLS<a href="#fn51" class="footnote-ref" id="fnref51" role="doc-noteref"><sup>51</sup></a></td>
 <td><strong>(B/C)</strong> 1-warp/walker cooperative <code>ProbSAT</code>+<code>CCAnr</code>+<code>eo_swap</code> (<code>73</code> reg, <code>0</code> spill, <code>dynamic_min_overlap_pack</code>, <code>SGB1</code>, <code>BlockingSync</code>) racing multi-core CDCL; <strong>(B)</strong> <code>ccanr_nopub</code> asymmetric parallel phase policy.</td>
 </tr>
 </tbody>
@@ -404,7 +684,12 @@
 <h2>Native Frontends, Encoding Cliffs, VeriPB 2.0 Certification, and Soundness</h2>
 <section id="encoding-cliffs-and-native-.aig-.opb-.wcnf-solving" class="level3">
 <h3>Encoding Cliffs and Native <code>.aig</code> / <code>.opb</code> / <code>.wcnf</code> Solving</h3>
-<p>Before adding non-CNF frontends, we ran a controlled matrix crossing AIGER, OPB, and WCNF inputs against alternative CNF encodings. The results exposed <strong><code>20×</code> to <code>&gt;10,000×</code> encoding cliffs</strong>: flattening structured pseudo-Boolean or MaxSAT problems into generic CNF routinely destroys objective linearity, symmetry structure, and cardinality weights before the solver sees a single clause.</p>
+<p>Before adding non-CNF frontends, we ran a controlled matrix crossing AIGER, OPB, and WCNF inputs against alternative CNF encodings. The results exposed <strong><code>20×</code> to <code>&gt;10,000×</code> encoding cliffs</strong> — flattening structured pseudo-Boolean or MaxSAT problems into generic CNF routinely destroys objective linearity, symmetry structure, and cardinality weights before the solver sees a single clause. Three controlled synthetic pairs illustrate the magnitude:</p>
+<ul>
+<li><strong>AIGER (<code>mult_miter_12x12</code>):</strong> Applying 1-sided Plaisted–Greenbaum encoding to just <strong><code>4.2%</code></strong> of gates (<code>87/2,061</code>) turned a <code>0.003 s</code> solve into a <strong><code>&gt;10 s</code> timeout (<code>&gt;3,300×</code> cliff)</strong>.</li>
+<li><strong>OPB (<code>weighted_sched_unsat</code>):</strong> Read-Once ROBDD encoding solved in <strong><code>0.002 s</code></strong> via <code>bdd_farkas</code> vs. <strong><code>&gt;10 s</code> timeouts (<code>&gt;5,000×</code>)</strong> under Sinz, Totalizer, and Adder encodings.</li>
+<li><strong>CSP/WCNF (<code>alldiff_pigeon_17</code>):</strong> Direct log encoding (<code>log_direct</code>, zero Tseitin <code>eq</code> auxiliary variables) unlocked <code>bv_hall</code> in <strong><code>&lt;1 ms</code></strong> vs. <strong><code>&gt;10 s</code> (<code>&gt;10,000×</code>)</strong> under <code>log_tseitin</code>.</li>
+</ul>
 <p>Satiety therefore keeps <code>.cnf</code> on a zero-overhead fast path while exposing <code>--format auto|cnf|aiger|opb|wcnf</code> (<code>--bound K</code>):</p>
 <ul>
 <li><strong>AIGER (<code>.aag</code>/<code>.aig</code>):</strong> Preserves bidirectional <code>AND2</code>/<code>DIR_XOR</code> circuit structure without losing miter polarity or constant folding (<code>1 &amp; 1</code> and trivial all-false DRAT/VeriPB edge cases covered).</li>
@@ -420,7 +705,7 @@
 </section>
 <section id="slot-veripb-2.0-cascade-red-checker-speedup-and-upstream-3.0.2-replay" class="level3">
 <h3>17-Slot VeriPB 2.0 Cascade, <code>red</code>-Checker Speedup, and Upstream 3.0.2 Replay</h3>
-<p>Default mode relies on internal verbatim self-verification, whereas <code>--proof</code> emits binary DRAT (single-lane raw CDCL) and <code>--veripb</code> executes a fail-closed <strong>17-slot VeriPB 2.0 cascade</strong><a href="#fn50" class="footnote-ref" id="fnref50" role="doc-noteref"><sup>50</sup></a> covering <code>12</code> structural provers (<code>cardinality</code>, <code>coloring_hall</code>, <code>gf2</code>, <code>bilinear_gf2</code>, <code>fd_csp</code>, <code>code_distance</code>, <code>algebraic_miter</code>, <code>worddag_miter</code>, <code>planar_disjoint</code>, <code>order_miter</code>, <code>bdd_farkas</code>, <code>causal_inv</code>) plus <code>anchored_miter</code>, <code>fraig_lut4</code>, <code>pb</code>, <code>involution</code>/<code>dominance</code>/<code>sobr</code>, and <code>cdcl</code>, with a <code>-j N &gt; 1</code> isolated disk-staged <code>.tmp</code> portfolio race (<code>StagedTmpGuard</code> RAII cleanup, verify-before-cancel, atomic <code>rename</code> commit) and Stage-1 certified native <code>.opb</code> optimization (<code>soli</code> + 0-extra-solve <code>lp-dual-pol</code> / <code>strict-bound-pb</code> + <code>conclusion BOUNDS</code>).</p>
+<p>Default mode relies on internal verbatim self-verification, whereas <code>--proof</code> emits binary DRAT (single-lane raw CDCL) and <code>--veripb</code> executes a fail-closed <strong>17-slot VeriPB 2.0 cascade</strong><a href="#fn52" class="footnote-ref" id="fnref52" role="doc-noteref"><sup>52</sup></a> covering <code>12</code> structural provers (<code>cardinality</code>, <code>coloring_hall</code>, <code>gf2</code>, <code>bilinear_gf2</code>, <code>fd_csp</code>, <code>code_distance</code>, <code>algebraic_miter</code>, <code>worddag_miter</code>, <code>planar_disjoint</code>, <code>order_miter</code>, <code>bdd_farkas</code>, <code>causal_inv</code>) plus <code>anchored_miter</code>, <code>fraig_lut4</code>, <code>pb</code>, <code>involution</code>/<code>dominance</code>/<code>sobr</code>, and <code>cdcl</code>, with a <code>-j N &gt; 1</code> isolated disk-staged <code>.tmp</code> portfolio race (<code>StagedTmpGuard</code> RAII cleanup, verify-before-cancel, atomic <code>rename</code> commit) and Stage-1 certified native <code>.opb</code> optimization (<code>soli</code> + 0-extra-solve <code>lp-dual-pol</code> / <code>strict-bound-pb</code> + <code>conclusion BOUNDS</code>). Crucially, <code>--veripb</code> explicitly <strong>bypasses</strong> Plane A’s 6-round fixpoint cascade (<code>BIG</code>/probing/HBR, BCE, <code>GateGraph</code>, congruence, sweeping, subsumption/SSR/BVE, <code>SBVA</code>), <code>SwarmBus</code>/<code>DetEpochBus</code>/<code>SymmetryOrbitTable</code>, online CDCL theories (<code>LiveGauss</code>, <code>LiveHall</code>, inline AMO) and Pass 4, <code>CnC</code>, <code>PbSolver</code> XOR/BDD imports, <code>&gt;17</code>-PI flat <code>causal_inv</code>, SIMD <code>order_miter</code>, and WCNF optimization, while keeping Stage-17 CDCL clause deletions as no-ops (retaining all 12 structural provers plus <code>anchored_miter</code>/<code>fraig</code>/<code>pb</code>/<code>dominance</code>/<code>sobr</code>).</p>
 <figure>
 <img src="/research/drafts/satiety/figures/fig4_lifting_and_veripb.svg" alt="Structural lifting and certification results: (A) Stage-0 CNF-to-NP-complete supply census across 397 hard non-holdout CNFs showing why only Coloring Clique-Hall cleared the &gt;=3 hard-family admission bar; (B) pure-Rust VeriPB 2.0 red-checker speedups from indexed occurrence splits and validated witness caches." />
 <figcaption aria-hidden="true">Structural lifting and certification results: (A) Stage-0 CNF-to-NP-complete supply census across 397 hard non-holdout CNFs showing why only Coloring Clique-Hall cleared the &gt;=3 hard-family admission bar; (B) pure-Rust VeriPB 2.0 red-checker speedups from indexed occurrence splits and validated witness caches.</figcaption>
@@ -441,14 +726,14 @@
 <h2>Principled Walls and Negative Results</h2>
 <p>Most solver papers report only what survived. In practice, avoiding seductive false positives and knowing <em>why</em> an attractive idea dies is half the engineering discipline. Beyond the <code>0/11</code> continuous GPU kills and <code>P2</code> GPU SIMT throughput wall above, four negative results strongly shaped Satiety (cataloged in <a href="/research/drafts/satiety/data/negative_results.csv">negative_results.csv</a>):</p>
 <ol type="1">
-<li><strong>The Neural Symbolic-Lemma Verification Paradox (<code>Pass-1k = 0.984×</code> vs. <code>Fail-1k = 0.254×</code>):</strong> Could a small learned model propose helpful lemmas or extended-resolution definitions to inject into a CDCL lane? Oracle upper-bound experiments revealed a sharp structural trap: candidate lemmas that CDCL can <em>soundly verify</em> cheaply (<code>&lt;= 1,000</code> conflicts) gave virtually zero speedup (<code>0.984×</code>) because CDCL can already derive them on its own, whereas the high-value deep lemmas that dramatically accelerated search (<code>0.254×</code>) failed cheap verification (<code>Fail-1k</code>). Without an independent polytime proof system backing the proposed lemma, neural lemma injection hits a catch-22 between soundness cost and search utility.</li>
+<li><strong>The Neural Symbolic-Lemma Verification Paradox (<code>Pass-1k = 0.984×</code> vs. <code>Fail-1k = 0.254×</code>):</strong> Could a small learned model propose helpful lemmas or extended-resolution definitions to inject into a CDCL lane? On <strong><code>18</code> non-holdout UNSATs across <code>16</code> families</strong> (<code>900</code> extracted future-proof bottleneck clauses), bounded side-lane verification at <code>B = 1,000</code> conflicts accepted <strong><code>322/900</code> (<code>35.8%</code>)</strong> — yet injecting only those cheaply verifiable oracle lemmas at <strong>100% precision and <code>0 ms</code> latency</strong> gave virtually zero speedup (<strong><code>0.984×</code></strong>) because CDCL can already derive them cheaply, whereas the high-value deep lemmas (<code>Fail-1k</code>) carried the entire gain (<strong><code>0.254×</code></strong>). Escape hatches closed just as cleanly: <span class="math inline">\(O(1)\)</span>-sound oracle <strong>Extended Resolution</strong> definitions (<code>ER_AND</code>/<code>ER_XOR</code>) yielded <strong><code>0.971×–1.004×</code></strong>, and <strong>in-solver <code>NeuroCore</code></strong> guidance reached only <strong><code>0.914×</code></strong> with a 100%-accurate future-proof oracle (regressing to <strong><code>1.091×</code></strong> under realistic noise). Without an independent polytime proof system backing proposed lemmas, neural lemma injection hits a catch-22 between soundness cost and search utility.</li>
 <li><strong>Passive Structural Metrics Do Not Predict CDCL Wall Time (<code>2,880</code> GCP Cells):</strong> Passive profiling of our own CDCL core surfaced two seemingly massive pathologies: <code>LiveBve</code> undid <strong>79.5%</strong> of Lane 2’s SBVA extension variables (<code>1p-a</code>: <code>sbva_bve</code>), and a <code>d &lt; 256</code> cap in <code>shrink_block</code> dropped <strong>27.0%</strong> of shrinkable literals (<code>1p-c</code>: <code>shrink256</code>, whose fix shortened mean learnt clauses by <code>-12.7%</code> on a 15k-conflict prefix). Both clean patches were verified bug-free and evaluated across <strong>2,880 balanced GCP Batch cells</strong> on <code>dev_broad_v1</code> — and <strong>both were decisively flat or slightly slower</strong> (<code>sbva_bve</code>: 1c PAR-2 <code>1.0017× [0.984, 1.021]</code>, 8c <code>0.9886× [0.952, 1.024]</code>, SBVA-screen-positive 1c <code>1.0003×</code> / 8c RMST <code>1.0105×</code>; <code>shrink256</code>: 1c <code>1.0024×</code>, 8c <code>1.0130×</code>, official 8c SAT <strong><code>1.1071× [1.002, 1.245]</code></strong>). Similarly, recovering <code>1,328–30,185</code> extra FRAIG equivalences on hard HWMCC/IBM miters (<code>2c</code>) produced <code>0/36</code> new solves. Both patches were archived off <code>main</code>.</li>
 <li><strong>Eight-Target Stage-0 CNF <span class="math inline">\(\to\)</span> NP-Complete Lifting Census (<code>1/8</code> Shipped, <code>7/8</code> Clean Kills):</strong> Since Satiety’s largest wins come from domain-specific lifting, we systematically screened <strong>8 untested NP-complete target domains</strong> across <code>397</code> deduplicated hard non-holdout CNFs (<code>hard_217</code> <span class="math inline">\(\cup\)</span> <code>dev_broad_v1</code>, Figure 4A), requiring explicit MDL compression (<span class="math inline">\(\rho_T\)</span>), 100% hyperoctahedral scramble invariance, and traction across <code>&gt;= 3</code> distinct hard families:
 <ul>
 <li><strong>Shipped (<code>1/8</code>): Target 1A — Coloring / List-Coloring Clique-Hall (<code>src/cascade/coloring_hall.rs</code>).</strong> Literal-space clique-Hall (<span class="math inline">\(\lvert Q^{\ast} \rvert &gt; \lvert U(Q^{\ast}) \rvert\)</span>, sound with arbitrary residual clauses, 1-step VeriPB <code>pol</code>, <code>140/140</code> scramble-invariant) cracked hard <code>satiety -j 8</code> timeouts in <code>31–86 ms</code> (<code>350×–1,000×</code>), and passed two-stage GCP validation (<code>1,360</code> cells, <code>K=10</code> fresh disjoint seeds <code>26122611–26122620</code>): Stage-1 <span class="math inline">\(T^c\)</span> <code>prep_ms</code> median <code>0 ms</code> (p95 <code>35–39 ms</code>), Stage-2 frozen-<span class="math inline">\(T\)</span> <strong><code>1c</code> <code>+18/-0</code> PAR-2 <code>0.0695× [0.014, 0.475]</code></strong> and <strong><code>8c</code> <code>+9/-0</code> PAR-2 <code>0.1291× [0.117, 0.833]</code></strong>, plus non-dev <code>worker_80_80_80_0.8</code> <code>0/10 -&gt; 10/10</code> (<code>0.62 s</code>).</li>
 <li><strong>Killed cleanly (<code>7/8</code>, zero <code>src/</code> bloat):</strong> Standalone DSATUR (<code>1B</code>), Exact Cover <code>DLX</code> (<code>2</code>: <code>0/20</code> hard at <code>42.1M</code> nodes), DAG/Hamiltonian <code>GraphSAT</code> (<code>3</code>: <code>0/397</code> DAG/Circuit), Non-Thermometer Global CSP (<code>4</code>: <code>0/397</code> <code>Table</code>, <code>0</code> root GAC prunes), Bounded-Treewidth DP/ZDD (<code>5</code>: <code>217/248</code> proved <code>tw &gt; 24</code>), Quotient-Remainder / <span class="math inline">\(\mathbb{F}_p\)</span> (<code>6</code>), <strong>Subgraph Isomorphism (<code>7</code>)</strong> — where a 2 s single-core <code>Glasgow</code> prototype crushed <strong><code>5/5</code> hard SGI timeouts in <code>0.21–1.81 s</code> (<code>16×–239×</code>)</strong>, including log-encoded <code>SGI_30_80_26_70_4-log</code> (<code>0/8</code> 60s TO <span class="math inline">\(\to\)</span> <code>212.5 ms</code>), yet generator forensics proved all <code>5</code> came from <strong>1 single SAT’03 family</strong> (<code>SGI_30_*</code>, <code>0/96</code> scorecard) — and <strong>0-1 ILP / Adder-Trees / <code>LLL</code> (<code>8</code>)</strong> — where progressive-precision exact-unimodular <code>CJLOSS</code> <code>LLL</code> cracked 223-bit <code>ssp-0.4976</code> <code>SAT_VERIFIED</code> in <code>1.01 s</code> (<code>&gt;29.7×</code>), yet across <code>294</code> hard formulas only <code>2</code> linear families were distinct from <code>bdd_farkas</code>, and <code>01-integer-programming-5-10-100</code> hit a principled lattice-density wall (<span class="math inline">\(d = 8.75\text{–}11.11\)</span>, <code>10×</code> above CJLOSS’s <code>0.9408</code> threshold).</li>
 </ul></li>
-<li><strong>Soft-Only MaxSAT Pruning (<code>MaxACDC</code>, Kutzkov December 2026<a href="#fn51" class="footnote-ref" id="fnref51" role="doc-noteref"><sup>51</sup></a>):</strong> An offline supply census across all <code>109</code> Discovery <code>.wcnf</code>/<code>.opb</code> instances (<code>61</code> open) found <strong><code>0/109</code></strong> with binary-only bipolar soft-only variables (<code>32/45</code> WCNFs are 100%-unit soft) and only <code>2/61</code> open instances (<code>1</code> family: <code>ramsey</code> <span class="math inline">\(K_{13}, K_{14}\)</span>, arity <code>{3,6}</code>, <code>|I|=1</code>), where verified prototype injection closed <code>0/2</code> and gave <code>lp_lb = 0</code> identically (provably vacuous at <span class="math inline">\(x_v = 1/2\)</span> for arity <span class="math inline">\(\ge 3\)</span>). Closed without touching <code>src/</code>.</li>
+<li><strong>Soft-Only MaxSAT Pruning (<code>MaxACDC</code>, Kutzkov December 2026<a href="#fn53" class="footnote-ref" id="fnref53" role="doc-noteref"><sup>53</sup></a>):</strong> An offline supply census across all <code>109</code> Discovery <code>.wcnf</code>/<code>.opb</code> instances (<code>61</code> open) found <strong><code>0/109</code></strong> with binary-only bipolar soft-only variables (<code>32/45</code> WCNFs are 100%-unit soft) and only <code>2/61</code> open instances (<code>1</code> family: <code>ramsey</code> <span class="math inline">\(K_{13}, K_{14}\)</span>, arity <code>{3,6}</code>, <code>|I|=1</code>), where verified prototype injection closed <code>0/2</code> and gave <code>lp_lb = 0</code> identically (provably vacuous at <span class="math inline">\(x_v = 1/2\)</span> for arity <span class="math inline">\(\ge 3\)</span>). Closed without touching <code>src/</code>.</li>
 </ol>
 </section>
 <section id="reproducibility-limitations-and-open-directions" class="level2">
@@ -458,7 +743,7 @@
 <h3>Honest Limitations</h3>
 <ul>
 <li><strong>Timeout horizon:</strong> Our multi-seed blind holdouts ran at <code>60 s</code> per cell (to afford <code>6,912</code> cells across four hardware tracks). Longer 600–5,000 s competition runs are an important next check, alongside updating external baselines from Kissat 4.0.4 to Kissat 4.0.5 and CaDiCaL 3.1.1.</li>
-<li><strong>Proof logging boundaries:</strong> <code>--proof</code> (DRAT) covers single-lane raw CDCL only. <code>--veripb</code> covers 17 slots (including <code>12</code> structural provers, <code>-j N</code> portfolio race, and Stage-1 <code>.opb</code> optimization), but narrow fallback paths (<code>causal_inv</code> <code>&gt; 17</code>-PI flat sweeps, exhaustive-SIMD <code>order_miter</code>, and WCNF optimization) remain outside <code>--veripb</code> and fail closed rather than emitting unchecked proofs.</li>
+<li><strong>Proof logging boundaries:</strong> <code>--proof</code> (DRAT) covers single-lane raw CDCL only. <code>--veripb</code> retains all 12 structural provers plus <code>anchored_miter</code>/<code>fraig</code>/<code>pb</code>/<code>dominance</code>/<code>sobr</code>, Stage-1 <code>.opb</code> bounds, and <code>-j N</code> disk-staged portfolio races, but explicitly <strong>bypasses</strong> Plane A’s 6-round fixpoint cascade (<code>BIG</code>/probing/HBR, BCE, <code>GateGraph</code>, congruence, sweeping, subsumption/SSR/BVE, <code>SBVA</code>), <code>SwarmBus</code>/<code>DetEpochBus</code>/<code>SymmetryOrbitTable</code>, online CDCL theories (<code>LiveGauss</code>, <code>LiveHall</code>, inline AMO) &amp; Pass 4, <code>CnC</code>, <code>PbSolver</code> XOR/BDD imports, <code>&gt;17</code>-PI flat <code>causal_inv</code>, SIMD <code>order_miter</code>, and WCNF optimization, while keeping Stage-17 CDCL clause deletions as no-ops (failing closed rather than emitting unchecked proofs).</li>
 <li><strong>Single-core <code>--gpu-sls</code> UNSAT overhead:</strong> While <code>BlockingSync</code> cured the <code>1.87×–2.07×</code> busy-spin cliff, pinning both CPU search and GPU streaming/IPC onto a single physical core still incurs a <code>+12.4%</code> UNSAT PAR-2 overhead on GB10 (<code>v13_gpu</code> vs. <code>v13_cpu</code>). Use <code>--gpu-sls</code> when spare host cores are available (<code>-j 4</code> / <code>-j 8</code>) or on SAT-heavy workloads.</li>
 <li><strong>OPB optimization holdout hygiene:</strong> As noted above, <code>Opt v2</code> and <code>PB-OLL v2</code> reused our OPB Confirmation split during <code>v1 -&gt; v2</code> iteration; certifying those optimization gains out-of-sample requires a fresh untouched PB Competition split.</li>
 </ul>
@@ -467,7 +752,7 @@
 <h3>Open Directions</h3>
 <ol type="1">
 <li><strong>600-second multi-seed confirmation against Kissat 4.0.5, CaDiCaL 3.1.1, and Gimsatul 1.1.3</strong> on the blind holdout to measure how structural refutation + <code>SwarmBus</code> + <code>--gpu-sls</code> scale at full competition timeouts.</li>
-<li><strong>Offline RTX 4060 Ti evaluation of <code>CAssata</code><a href="#fn52" class="footnote-ref" id="fnref52" role="doc-noteref"><sup>52</sup></a> (planned January 2027 code/weights release):</strong> Testing whether trained neural cellular automata crack <code>&gt;= 3</code> industrial SAT timeouts across <code>&gt;= 2</code> families without per-instance retraining relative to <code>satiety -j 8 --gpu-sls</code>.</li>
+<li><strong>Offline RTX 4060 Ti evaluation of <code>CAssata</code><a href="#fn54" class="footnote-ref" id="fnref54" role="doc-noteref"><sup>54</sup></a> (planned January 2027 code/weights release):</strong> Testing whether trained neural cellular automata crack <code>&gt;= 3</code> industrial SAT timeouts across <code>&gt;= 2</code> families without per-instance retraining relative to <code>satiety -j 8 --gpu-sls</code>.</li>
 <li><strong>Extending certified VeriPB 2.0 optimization</strong> from Stage-1 <code>.opb</code> bounds to full WCNF optimization and multi-core certified portfolio runs.</li>
 </ol>
 </section>
@@ -741,36 +1026,38 @@ Zimmermann, Karl-Heinz. 1996. <span>“Integral <span>Hecke</span> Modules, Inte
 <li id="fn19"><p>See <span class="citation" data-cites="hamadi2011deterministic">Hamadi et al. (2011)</span>, <span class="citation" data-cites="nabeshima2020reproducible">Nabeshima and Inoue (2020)</span>.<a href="#fnref19" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn20"><p>See <span class="citation" data-cites="schreiber2024mallobsat">Schreiber and Sanders (2024)</span>.<a href="#fnref20" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn21"><p>See <span class="citation" data-cites="bearden2020memcomputing">Bearden, Pei, and Di Ventra (2020)</span>.<a href="#fnref21" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn22"><p>See <span class="citation" data-cites="karalias2026fundamentals">Karalias et al. (2026)</span>.<a href="#fnref22" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn23"><p>See <span class="citation" data-cites="kyrillidis2020fouriersat">Kyrillidis et al. (2020)</span>, <span class="citation" data-cites="cen2025fastfouriersat">Cen, Zhang, and Fong (2025)</span>.<a href="#fnref23" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn24"><p>See <span class="citation" data-cites="eickhoff2026cassata">Eickhoff et al. (2026)</span>.<a href="#fnref24" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn25"><p>See <span class="citation" data-cites="ruiz2001scaling">Ruiz (2001)</span>, <span class="citation" data-cites="chambolle2011pdhg">Chambolle and Pock (2011)</span>, <span class="citation" data-cites="applegate2021pdlp">Applegate et al. (2021)</span>.<a href="#fnref25" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn26"><p>See <span class="citation" data-cites="meyer2010cuda3sat">Meyer et al. (2010)</span>, <span class="citation" data-cites="dalpalu2015cudasat">Dal Palù et al. (2015)</span>, <span class="citation" data-cites="liu2016speedup">Liu, Shriraman, and Ternovska (2016)</span>.<a href="#fnref26" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn27"><p>See <span class="citation" data-cites="osama2021parafrost">Osama, Wijs, and Biere (2021)</span>.<a href="#fnref27" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn28"><p>See <span class="citation" data-cites="prevot2021gpusharesat">Prévot, Soos, and Meel (2021)</span>.<a href="#fnref28" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn29"><p>See <span class="citation" data-cites="cen2025fastfouriersat">Cen, Zhang, and Fong (2025)</span>.<a href="#fnref29" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn30"><p>See <span class="citation" data-cites="dai2025turbosat">Dai et al. (2025)</span>.<a href="#fnref30" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn31"><p>See <span class="citation" data-cites="lei2021lspbo">Lei et al. (2021)</span>, <span class="citation" data-cites="chu2023nupbo">Chu et al. (2023)</span>, <span class="citation" data-cites="hu2026cardsatls">Hu et al. (2026)</span>.<a href="#fnref31" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn32"><p>See <span class="citation" data-cites="balint2012probsat">Balint and Schöning (2012)</span>.<a href="#fnref32" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn33"><p>See <span class="citation" data-cites="cai2015ccanr">Cai, Luo, and Su (2015)</span>.<a href="#fnref33" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn34"><p>See <span class="citation" data-cites="ostrowski2002structural">Ostrowski et al. (2002)</span>.<a href="#fnref34" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn35"><p>See <span class="citation" data-cites="semenov2018backdoors">Semenov et al. (2018)</span>.<a href="#fnref35" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn36"><p>See <span class="citation" data-cites="biham1997bitslice">Biham (1997)</span>.<a href="#fnref36" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn37"><p>See <span class="citation" data-cites="ramprasath2026simsimd">Ramprasath (2026)</span>.<a href="#fnref37" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn38"><p>See <span class="citation" data-cites="ohrimenko2009lcg">Ohrimenko, Stuckey, and Codish (2009)</span>, <span class="citation" data-cites="fazekas2023ipasirup">Fazekas et al. (2023)</span>.<a href="#fnref38" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn39"><p>See <span class="citation" data-cites="heule2012cnc">Heule et al. (2012)</span>.<a href="#fnref39" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn40"><p>See <span class="citation" data-cites="jarvisalo2007restricted">Järvisalo and Junttila (2007)</span>.<a href="#fnref40" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn41"><p>See <span class="citation" data-cites="marquessilva1999grasp">Marques-Silva and Sakallah (1999)</span>, <span class="citation" data-cites="moskewicz2001chaff">Moskewicz et al. (2001)</span>, <span class="citation" data-cites="een2005satelite">Eén and Biere (2005)</span>, <span class="citation" data-cites="audemard2009glucose">Audemard and Simon (2009)</span>, <span class="citation" data-cites="biere2020kissat">Biere et al. (2020)</span>, <span class="citation" data-cites="fleury2021alluip">Fleury and Biere (2021)</span>, <span class="citation" data-cites="li2020vivification">Li et al. (2020)</span>, <span class="citation" data-cites="biere2024congruence">Biere, Fazekas, et al. (2024)</span>, <span class="citation" data-cites="haberlandt2023sbva">Haberlandt, Green, and Heule (2023)</span>, <span class="citation" data-cites="soos2009cryptominisat">Soos, Nohl, and Castelluccia (2009)</span>, <span class="citation" data-cites="han2012simplex">C.-S. Han and Jiang (2012)</span>, <span class="citation" data-cites="regin1994alldiff">Régin (1994)</span>, <span class="citation" data-cites="heule2012cnc">Heule et al. (2012)</span>.<a href="#fnref41" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn42"><p>See <span class="citation" data-cites="hamadi2009manysat">Hamadi, Jabbour, and Sais (2009)</span>, <span class="citation" data-cites="fleury2022gimsatul">Fleury and Biere (2022)</span>, <span class="citation" data-cites="schreiber2024mallobsat">Schreiber and Sanders (2024)</span>, <span class="citation" data-cites="sabharwal2005symchaff">Sabharwal (2005)</span>, <span class="citation" data-cites="devriendt2017sel">Devriendt, Bogaerts, and Bruynooghe (2017)</span>, <span class="citation" data-cites="hamadi2011deterministic">Hamadi et al. (2011)</span>, <span class="citation" data-cites="nabeshima2020reproducible">Nabeshima and Inoue (2020)</span>.<a href="#fnref42" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn43"><p>See <span class="citation" data-cites="ostrowski2002structural">Ostrowski et al. (2002)</span>, <span class="citation" data-cites="biham1997bitslice">Biham (1997)</span>, <span class="citation" data-cites="ramprasath2026simsimd">Ramprasath (2026)</span>, <span class="citation" data-cites="semenov2018backdoors">Semenov et al. (2018)</span>, <span class="citation" data-cites="jarvisalo2007restricted">Järvisalo and Junttila (2007)</span>, <span class="citation" data-cites="ohrimenko2009lcg">Ohrimenko, Stuckey, and Codish (2009)</span>, <span class="citation" data-cites="fazekas2023ipasirup">Fazekas et al. (2023)</span>.<a href="#fnref43" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn44"><p>See <span class="citation" data-cites="mishchenko2006cec">Mishchenko et al. (2006)</span>, <span class="citation" data-cites="kaufmann2021amulet2">Kaufmann and Biere (2021)</span>.<a href="#fnref44" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn45"><p>See <span class="citation" data-cites="tseitin1968complexity">Tseitin (1968)</span>, <span class="citation" data-cites="demoucron1964planaires">Demoucron, Malgrange, and Pertuiset (1964)</span>, <span class="citation" data-cites="okamura1981multicommodity">Okamura and Seymour (1981)</span>.<a href="#fnref45" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn46"><p>See <span class="citation" data-cites="devriendt2016breakid">Devriendt et al. (2016)</span>, <span class="citation" data-cites="anders2024satsuma">Anders, Brenner, and Rattan (2024)</span>, <span class="citation" data-cites="anders2026orbitopal">Anders, Codel, and Heule (2026a)</span>, <span class="citation" data-cites="anders2026sobr">Anders, Codel, and Heule (2026b)</span>, <span class="citation" data-cites="wu2026tactix">Wu et al. (2026)</span>, <span class="citation" data-cites="bogaerts2023veripb">Bogaerts et al. (2023)</span>.<a href="#fnref46" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn47"><p>See <span class="citation" data-cites="abio2012bdds">Abío et al. (2012)</span>, <span class="citation" data-cites="bailleux2003totalizer">Bailleux and Boufkhad (2003)</span>, <span class="citation" data-cites="sinz2005sequential">Sinz (2005)</span>, <span class="citation" data-cites="biere2014detecting">Biere et al. (2014)</span>, <span class="citation" data-cites="tamura2009sugar">Tamura et al. (2009)</span>, <span class="citation" data-cites="katsirelos2005gnogoods">Katsirelos and Bacchus (2005)</span>, <span class="citation" data-cites="ohrimenko2009lcg">Ohrimenko, Stuckey, and Codish (2009)</span>, <span class="citation" data-cites="gocht2021parity">Gocht and Nordström (2021)</span>.<a href="#fnref47" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn48"><p>See <span class="citation" data-cites="elffers2018roundingsat">Elffers and Nordström (2018)</span>, <span class="citation" data-cites="caprara1996half">Caprara and Fischetti (1996)</span>, <span class="citation" data-cites="caprara2000modk">Caprara, Fischetti, and Letchford (2000)</span>, <span class="citation" data-cites="ruiz2001scaling">Ruiz (2001)</span>, <span class="citation" data-cites="chambolle2011pdhg">Chambolle and Pock (2011)</span>, <span class="citation" data-cites="applegate2021pdlp">Applegate et al. (2021)</span>, <span class="citation" data-cites="zimmermann1996integral">Zimmermann (1996)</span>, <span class="citation" data-cites="heule2021new">Heule, Kauers, and Seidl (2021)</span>.<a href="#fnref48" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn49"><p>See <span class="citation" data-cites="selman1994noise">Selman, Kautz, and Cohen (1994)</span>, <span class="citation" data-cites="balint2012probsat">Balint and Schöning (2012)</span>, <span class="citation" data-cites="cai2015ccanr">Cai, Luo, and Su (2015)</span>, <span class="citation" data-cites="lei2021lspbo">Lei et al. (2021)</span>, <span class="citation" data-cites="chu2023nupbo">Chu et al. (2023)</span>, <span class="citation" data-cites="hu2026cardsatls">Hu et al. (2026)</span>, <span class="citation" data-cites="meyer2010cuda3sat">Meyer et al. (2010)</span>, <span class="citation" data-cites="dalpalu2015cudasat">Dal Palù et al. (2015)</span>, <span class="citation" data-cites="liu2016speedup">Liu, Shriraman, and Ternovska (2016)</span>.<a href="#fnref49" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn50"><p>See <span class="citation" data-cites="bogaerts2023veripb">Bogaerts et al. (2023)</span>, <span class="citation" data-cites="gocht2021parity">Gocht and Nordström (2021)</span>.<a href="#fnref50" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn51"><p>See <span class="citation" data-cites="kutzkov2026maxacdc">Kutzkov (2026)</span>.<a href="#fnref51" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn52"><p>See <span class="citation" data-cites="eickhoff2026cassata">Eickhoff et al. (2026)</span>.<a href="#fnref52" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn22"><p>See <span class="citation" data-cites="cen2025fastfouriersat">Cen, Zhang, and Fong (2025)</span>.<a href="#fnref22" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn23"><p>See <span class="citation" data-cites="dai2025turbosat">Dai et al. (2025)</span>.<a href="#fnref23" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn24"><p>See <span class="citation" data-cites="karalias2026fundamentals">Karalias et al. (2026)</span>.<a href="#fnref24" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn25"><p>See <span class="citation" data-cites="kyrillidis2020fouriersat">Kyrillidis et al. (2020)</span>, <span class="citation" data-cites="cen2025fastfouriersat">Cen, Zhang, and Fong (2025)</span>.<a href="#fnref25" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn26"><p>See <span class="citation" data-cites="eickhoff2026cassata">Eickhoff et al. (2026)</span>.<a href="#fnref26" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn27"><p>See <span class="citation" data-cites="ruiz2001scaling">Ruiz (2001)</span>, <span class="citation" data-cites="chambolle2011pdhg">Chambolle and Pock (2011)</span>, <span class="citation" data-cites="applegate2021pdlp">Applegate et al. (2021)</span>.<a href="#fnref27" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn28"><p>See <span class="citation" data-cites="meyer2010cuda3sat">Meyer et al. (2010)</span>, <span class="citation" data-cites="dalpalu2015cudasat">Dal Palù et al. (2015)</span>, <span class="citation" data-cites="liu2016speedup">Liu, Shriraman, and Ternovska (2016)</span>.<a href="#fnref28" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn29"><p>See <span class="citation" data-cites="osama2021parafrost">Osama, Wijs, and Biere (2021)</span>.<a href="#fnref29" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn30"><p>See <span class="citation" data-cites="prevot2021gpusharesat">Prévot, Soos, and Meel (2021)</span>.<a href="#fnref30" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn31"><p>See <span class="citation" data-cites="cen2025fastfouriersat">Cen, Zhang, and Fong (2025)</span>.<a href="#fnref31" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn32"><p>See <span class="citation" data-cites="dai2025turbosat">Dai et al. (2025)</span>.<a href="#fnref32" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn33"><p>See <span class="citation" data-cites="lei2021lspbo">Lei et al. (2021)</span>, <span class="citation" data-cites="chu2023nupbo">Chu et al. (2023)</span>, <span class="citation" data-cites="hu2026cardsatls">Hu et al. (2026)</span>.<a href="#fnref33" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn34"><p>See <span class="citation" data-cites="balint2012probsat">Balint and Schöning (2012)</span>.<a href="#fnref34" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn35"><p>See <span class="citation" data-cites="cai2015ccanr">Cai, Luo, and Su (2015)</span>.<a href="#fnref35" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn36"><p>See <span class="citation" data-cites="ostrowski2002structural">Ostrowski et al. (2002)</span>.<a href="#fnref36" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn37"><p>See <span class="citation" data-cites="semenov2018backdoors">Semenov et al. (2018)</span>.<a href="#fnref37" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn38"><p>See <span class="citation" data-cites="biham1997bitslice">Biham (1997)</span>.<a href="#fnref38" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn39"><p>See <span class="citation" data-cites="ramprasath2026simsimd">Ramprasath (2026)</span>.<a href="#fnref39" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn40"><p>See <span class="citation" data-cites="ohrimenko2009lcg">Ohrimenko, Stuckey, and Codish (2009)</span>, <span class="citation" data-cites="fazekas2023ipasirup">Fazekas et al. (2023)</span>.<a href="#fnref40" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn41"><p>See <span class="citation" data-cites="heule2012cnc">Heule et al. (2012)</span>.<a href="#fnref41" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn42"><p>See <span class="citation" data-cites="jarvisalo2007restricted">Järvisalo and Junttila (2007)</span>.<a href="#fnref42" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn43"><p>See <span class="citation" data-cites="marquessilva1999grasp">Marques-Silva and Sakallah (1999)</span>, <span class="citation" data-cites="moskewicz2001chaff">Moskewicz et al. (2001)</span>, <span class="citation" data-cites="een2005satelite">Eén and Biere (2005)</span>, <span class="citation" data-cites="audemard2009glucose">Audemard and Simon (2009)</span>, <span class="citation" data-cites="biere2020kissat">Biere et al. (2020)</span>, <span class="citation" data-cites="fleury2021alluip">Fleury and Biere (2021)</span>, <span class="citation" data-cites="li2020vivification">Li et al. (2020)</span>, <span class="citation" data-cites="biere2024congruence">Biere, Fazekas, et al. (2024)</span>, <span class="citation" data-cites="haberlandt2023sbva">Haberlandt, Green, and Heule (2023)</span>, <span class="citation" data-cites="soos2009cryptominisat">Soos, Nohl, and Castelluccia (2009)</span>, <span class="citation" data-cites="han2012simplex">C.-S. Han and Jiang (2012)</span>, <span class="citation" data-cites="regin1994alldiff">Régin (1994)</span>, <span class="citation" data-cites="heule2012cnc">Heule et al. (2012)</span>.<a href="#fnref43" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn44"><p>See <span class="citation" data-cites="hamadi2009manysat">Hamadi, Jabbour, and Sais (2009)</span>, <span class="citation" data-cites="fleury2022gimsatul">Fleury and Biere (2022)</span>, <span class="citation" data-cites="schreiber2024mallobsat">Schreiber and Sanders (2024)</span>, <span class="citation" data-cites="sabharwal2005symchaff">Sabharwal (2005)</span>, <span class="citation" data-cites="devriendt2017sel">Devriendt, Bogaerts, and Bruynooghe (2017)</span>, <span class="citation" data-cites="hamadi2011deterministic">Hamadi et al. (2011)</span>, <span class="citation" data-cites="nabeshima2020reproducible">Nabeshima and Inoue (2020)</span>.<a href="#fnref44" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn45"><p>See <span class="citation" data-cites="ostrowski2002structural">Ostrowski et al. (2002)</span>, <span class="citation" data-cites="biham1997bitslice">Biham (1997)</span>, <span class="citation" data-cites="ramprasath2026simsimd">Ramprasath (2026)</span>, <span class="citation" data-cites="semenov2018backdoors">Semenov et al. (2018)</span>, <span class="citation" data-cites="jarvisalo2007restricted">Järvisalo and Junttila (2007)</span>, <span class="citation" data-cites="ohrimenko2009lcg">Ohrimenko, Stuckey, and Codish (2009)</span>, <span class="citation" data-cites="fazekas2023ipasirup">Fazekas et al. (2023)</span>.<a href="#fnref45" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn46"><p>See <span class="citation" data-cites="mishchenko2006cec">Mishchenko et al. (2006)</span>, <span class="citation" data-cites="kaufmann2021amulet2">Kaufmann and Biere (2021)</span>.<a href="#fnref46" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn47"><p>See <span class="citation" data-cites="tseitin1968complexity">Tseitin (1968)</span>, <span class="citation" data-cites="demoucron1964planaires">Demoucron, Malgrange, and Pertuiset (1964)</span>, <span class="citation" data-cites="okamura1981multicommodity">Okamura and Seymour (1981)</span>.<a href="#fnref47" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn48"><p>See <span class="citation" data-cites="devriendt2016breakid">Devriendt et al. (2016)</span>, <span class="citation" data-cites="anders2024satsuma">Anders, Brenner, and Rattan (2024)</span>, <span class="citation" data-cites="anders2026orbitopal">Anders, Codel, and Heule (2026a)</span>, <span class="citation" data-cites="anders2026sobr">Anders, Codel, and Heule (2026b)</span>, <span class="citation" data-cites="wu2026tactix">Wu et al. (2026)</span>, <span class="citation" data-cites="bogaerts2023veripb">Bogaerts et al. (2023)</span>.<a href="#fnref48" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn49"><p>See <span class="citation" data-cites="abio2012bdds">Abío et al. (2012)</span>, <span class="citation" data-cites="bailleux2003totalizer">Bailleux and Boufkhad (2003)</span>, <span class="citation" data-cites="sinz2005sequential">Sinz (2005)</span>, <span class="citation" data-cites="biere2014detecting">Biere et al. (2014)</span>, <span class="citation" data-cites="tamura2009sugar">Tamura et al. (2009)</span>, <span class="citation" data-cites="katsirelos2005gnogoods">Katsirelos and Bacchus (2005)</span>, <span class="citation" data-cites="ohrimenko2009lcg">Ohrimenko, Stuckey, and Codish (2009)</span>, <span class="citation" data-cites="gocht2021parity">Gocht and Nordström (2021)</span>.<a href="#fnref49" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn50"><p>See <span class="citation" data-cites="elffers2018roundingsat">Elffers and Nordström (2018)</span>, <span class="citation" data-cites="caprara1996half">Caprara and Fischetti (1996)</span>, <span class="citation" data-cites="caprara2000modk">Caprara, Fischetti, and Letchford (2000)</span>, <span class="citation" data-cites="ruiz2001scaling">Ruiz (2001)</span>, <span class="citation" data-cites="chambolle2011pdhg">Chambolle and Pock (2011)</span>, <span class="citation" data-cites="applegate2021pdlp">Applegate et al. (2021)</span>, <span class="citation" data-cites="zimmermann1996integral">Zimmermann (1996)</span>, <span class="citation" data-cites="heule2021new">Heule, Kauers, and Seidl (2021)</span>.<a href="#fnref50" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn51"><p>See <span class="citation" data-cites="selman1994noise">Selman, Kautz, and Cohen (1994)</span>, <span class="citation" data-cites="balint2012probsat">Balint and Schöning (2012)</span>, <span class="citation" data-cites="cai2015ccanr">Cai, Luo, and Su (2015)</span>, <span class="citation" data-cites="lei2021lspbo">Lei et al. (2021)</span>, <span class="citation" data-cites="chu2023nupbo">Chu et al. (2023)</span>, <span class="citation" data-cites="hu2026cardsatls">Hu et al. (2026)</span>, <span class="citation" data-cites="meyer2010cuda3sat">Meyer et al. (2010)</span>, <span class="citation" data-cites="dalpalu2015cudasat">Dal Palù et al. (2015)</span>, <span class="citation" data-cites="liu2016speedup">Liu, Shriraman, and Ternovska (2016)</span>.<a href="#fnref51" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn52"><p>See <span class="citation" data-cites="bogaerts2023veripb">Bogaerts et al. (2023)</span>, <span class="citation" data-cites="gocht2021parity">Gocht and Nordström (2021)</span>.<a href="#fnref52" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn53"><p>See <span class="citation" data-cites="kutzkov2026maxacdc">Kutzkov (2026)</span>.<a href="#fnref53" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn54"><p>See <span class="citation" data-cites="eickhoff2026cassata">Eickhoff et al. (2026)</span>.<a href="#fnref54" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section>

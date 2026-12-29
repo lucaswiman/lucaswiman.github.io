@@ -5,19 +5,33 @@
     "v11_commit": "159061eb",
     "v12_commit": "420ed349",
     "v13_commit": "9c93b6fc",
-    "holdout_policy": "Strictly aggregate-only on read-only 96-formula SAT Competition 2022-2025 holdout (kissat_holdout_v1); zero per-formula inspection."
+    "post_v13_commits_not_in_holdout": "v11/v13 holdout runs predate coloring_hall (10231ab6) and Dec 27-28 soundness/router/RSS hardening (3c0b0c30-0be0342b).",
+    "holdout_policy": "Strictly aggregate-only on read-only 96-formula SAT Competition 2022-2025 holdout (kissat_holdout_v1); zero per-formula inspection. Milestone aggregates (v1..v13) served as regression gates; v13 re-tested on 4 fresh disjoint nonzero seeds."
   },
   "holdout_v11_external": {
     "budget_s": 60,
     "seeds": 2,
+    "seeds_desc": "seed 0 (canonical) + seed 1 (full hyperoctahedral scramble)",
     "cells_per_arm": 192,
     "hardware": "GCP Xeon Spot (n2-standard-16)",
+    "rss_note": "1c external_max_rss_kb in v11 took max(RUSAGE_CHILDREN, RUSAGE_SELF) and hit the Python runner's ~528-529 MiB CNF-staging floor (fixed to child-only RUSAGE_CHILDREN in commit 0be0342b). On 8c, peak RSS (1629 vs 1866 MiB, -12.7%) exceeds the floor and reflects genuine child memory.",
     "arms": [
-      {"group": "1-core CPU", "solver": "satiety v11 (-j 1)", "solved": 127, "sat": 52, "unsat": 75, "par2_s": 46.65, "par2_ratio": 0.5333, "ci_lo": 0.424, "ci_hi": 0.639, "peak_rss_mib": 529, "excl_win": 70, "excl_loss": 3},
-      {"group": "1-core CPU", "solver": "Kissat 4.0.4", "solved": 60, "sat": 32, "unsat": 28, "par2_s": 87.48, "par2_ratio": 1.0000, "ci_lo": 1.0, "ci_hi": 1.0, "peak_rss_mib": 528, "excl_win": 3, "excl_loss": 70},
-      {"group": "8-core CPU", "solver": "satiety v11 (-j 8)", "solved": 155, "sat": 66, "unsat": 89, "par2_s": 29.02, "par2_ratio": 0.3884, "ci_lo": 0.282, "ci_hi": 0.496, "peak_rss_mib": null, "excl_win": 70, "excl_loss": 0},
-      {"group": "8-core CPU", "solver": "Gimsatul 1.1.3 (-j 8)", "solved": 85, "sat": 51, "unsat": 34, "par2_s": 74.71, "par2_ratio": 1.0000, "ci_lo": 1.0, "ci_hi": 1.0, "peak_rss_mib": null, "excl_win": 0, "excl_loss": 70}
+      {"group": "1-core CPU", "solver": "satiety v11 (-j 1)", "solved": 127, "sat": 52, "unsat": 75, "par2_s": 46.65, "par2_ratio": 0.5333, "ci_lo": 0.424, "ci_hi": 0.639, "peak_rss_mib": null, "rss_artifact_mib": 529, "excl_win": 70, "excl_loss": 3},
+      {"group": "1-core CPU", "solver": "Kissat 4.0.4", "solved": 60, "sat": 32, "unsat": 28, "par2_s": 87.48, "par2_ratio": 1.0000, "ci_lo": 1.0, "ci_hi": 1.0, "peak_rss_mib": null, "rss_artifact_mib": 528, "excl_win": 3, "excl_loss": 70},
+      {"group": "8-core CPU", "solver": "satiety v11 (-j 8)", "solved": 155, "sat": 66, "unsat": 89, "par2_s": 29.02, "par2_ratio": 0.3884, "ci_lo": 0.282, "ci_hi": 0.496, "peak_rss_mib": 1629, "excl_win": 70, "excl_loss": 0},
+      {"group": "8-core CPU", "solver": "Gimsatul 1.1.3 (-j 8)", "solved": 85, "sat": 51, "unsat": 34, "par2_s": 74.71, "par2_ratio": 1.0000, "ci_lo": 1.0, "ci_hi": 1.0, "peak_rss_mib": 1866, "excl_win": 0, "excl_loss": 70}
     ],
+    "seed_split": {
+      "median_python_staging_s": [0.14, 0.30],
+      "1c": {
+        "seed0_canonical": {"satiety_solved": 65, "satiety_cell_par2": 44.58, "satiety_solver_par2": 44.16, "ref_solved": 31, "ref_cell_par2": 85.63, "ref_solver_par2": 85.36, "ratio_cell": 0.521, "ratio_solver": 0.517},
+        "seed1_scrambled": {"satiety_solved": 62, "satiety_cell_par2": 48.73, "satiety_solver_par2": 48.01, "ref_solved": 29, "ref_cell_par2": 89.33, "ref_solver_par2": 88.80, "ratio_cell": 0.545, "ratio_solver": 0.541}
+      },
+      "8c": {
+        "seed0_canonical": {"satiety_solved": 79, "satiety_cell_par2": 27.57, "satiety_solver_par2": 27.02, "ref_solved": 44, "ref_cell_par2": 73.32, "ref_solver_par2": 72.94, "ratio_cell": 0.376, "ratio_solver": 0.370},
+        "seed1_scrambled": {"satiety_solved": 76, "satiety_cell_par2": 30.46, "satiety_solver_par2": 29.54, "ref_solved": 41, "ref_cell_par2": 76.09, "ref_solver_par2": 75.53, "ratio_cell": 0.400, "ratio_solver": 0.391}
+      }
+    },
     "rtx_8c_gpu_vs_cpu": {
       "cells_per_arm": 192,
       "cpu_solved": 161, "cpu_sat": 67, "cpu_unsat": 94, "cpu_par2": 24.84,
@@ -34,12 +48,12 @@
     "cells_per_arm": 384,
     "total_cells": 6912,
     "tracks": [
-      {"track": "RTX 4060 Ti 8c GPU", "v11_solved": 324, "v11_par2": 24.58, "v12_solved": 328, "v12_par2": 23.43, "v13_solved": 329, "v13_sat": 138, "v13_unsat": 191, "v13_par2": 22.95, "v13_rmst": 14.36},
-      {"track": "RTX 4060 Ti 8c CPU", "v11_solved": 318, "v11_par2": 26.10, "v12_solved": 323, "v12_par2": 24.65, "v13_solved": 323, "v13_sat": 132, "v13_unsat": 191, "v13_par2": 24.89, "v13_rmst": null},
-      {"track": "GCP Xeon 8c CPU", "v11_solved": 304, "v11_par2": 31.54, "v12_solved": 309, "v12_par2": 30.64, "v13_solved": 305, "v13_sat": 126, "v13_unsat": 179, "v13_par2": 30.64, "v13_rmst": 18.29},
-      {"track": "GB10 ARM64 1c GPU", "v11_solved": 253, "v11_par2": 47.25, "v12_solved": 268, "v12_par2": 42.11, "v13_solved": 278, "v13_sat": 114, "v13_unsat": 164, "v13_par2": 38.79, "v13_rmst": 22.23},
-      {"track": "GB10 ARM64 1c CPU", "v11_solved": 273, "v11_par2": 40.75, "v12_solved": 268, "v12_par2": 42.28, "v13_solved": 276, "v13_sat": 108, "v13_unsat": 168, "v13_par2": 39.54, "v13_rmst": null},
-      {"track": "GCP Xeon 1c CPU", "v11_solved": 242, "v11_par2": 50.28, "v12_solved": 238, "v12_par2": 50.84, "v13_solved": 245, "v13_sat": 93, "v13_unsat": 152, "v13_par2": 48.68, "v13_rmst": 26.96}
+      {"track": "RTX 4060 Ti 8c GPU", "v11_solved": 324, "v11_par2": 24.58, "v12_solved": 328, "v12_par2": 23.43, "v13_solved": 329, "v13_sat": 138, "v13_unsat": 191, "v13_par2": 22.95, "v13_rmst": 14.36, "v13_vs_v12_par2_ratio": 0.9797},
+      {"track": "RTX 4060 Ti 8c CPU", "v11_solved": 318, "v11_par2": 26.10, "v12_solved": 323, "v12_par2": 24.65, "v13_solved": 323, "v13_sat": 132, "v13_unsat": 191, "v13_par2": 24.89, "v13_rmst": null, "v13_vs_v12_par2_ratio": 1.0097},
+      {"track": "GCP Xeon 8c CPU", "v11_solved": 304, "v11_par2": 31.54, "v12_solved": 309, "v12_par2": 30.64, "v13_solved": 305, "v13_sat": 126, "v13_unsat": 179, "v13_par2": 30.64, "v13_rmst": 18.29, "v13_vs_v12_par2_ratio": 1.0000, "v13_vs_v12_rmst_ratio": 0.9670, "v13_vs_v12_p95_rss_delta_mib": -50},
+      {"track": "GB10 ARM64 1c GPU", "v11_solved": 253, "v11_par2": 47.25, "v12_solved": 268, "v12_par2": 42.11, "v13_solved": 278, "v13_sat": 114, "v13_unsat": 164, "v13_par2": 38.79, "v13_rmst": 22.23, "v13_vs_v12_par2_ratio": 0.9212, "raw_2s_p": 0.0150, "holm_2s_p": 0.0602, "holm_1s_p": 0.0286},
+      {"track": "GB10 ARM64 1c CPU", "v11_solved": 273, "v11_par2": 40.75, "v12_solved": 268, "v12_par2": 42.28, "v13_solved": 276, "v13_sat": 108, "v13_unsat": 168, "v13_par2": 39.54, "v13_rmst": null, "v13_vs_v12_par2_ratio": 0.9353},
+      {"track": "GCP Xeon 1c CPU", "v11_solved": 242, "v11_par2": 50.28, "v12_solved": 238, "v12_par2": 50.84, "v13_solved": 245, "v13_sat": 93, "v13_unsat": 152, "v13_par2": 48.68, "v13_rmst": 26.96, "v13_vs_v12_par2_ratio": 0.9575}
     ],
     "gpu_within_host": [
       {"label": "RTX 4060 Ti 8c (v11, 2 seeds) — ALL", "ratio": 0.8873, "ci_lo": 0.777, "ci_hi": 0.984, "stratum": "ALL"},
@@ -61,12 +75,31 @@
     "total_cells": 9600,
     "budget_s": 60,
     "arms": [
-      {"id": "A_raw1c", "short": "A: Raw 1c\nCDCL", "solved": 480, "uniq": 78, "sat": 273, "unsat": 207, "rmst_s": 49.85, "par2_s": 94.85, "cpu_s": 48.6, "rss_p95_mib": 309, "rss_max_mib": 1165, "cactus": null},
-      {"id": "B_1c_full", "short": "B: Prod 1c\n(Plane A+B)", "solved": 992, "uniq": 142, "sat": 350, "unsat": 642, "rmst_s": 33.57, "par2_s": 62.57, "cpu_s": 32.4, "rss_p95_mib": 308, "rss_max_mib": 1166, "cactus": null},
+      {"id": "A_raw1c", "short": "A: Raw 1c\nCDCL", "solved": 480, "uniq": 78, "sat": 273, "unsat": 207, "rmst_s": 49.85, "par2_s": 94.85, "cpu_s": 48.6, "rss_p95_mib": 309, "rss_max_mib": 1165, "cactus": {"1": 48, "5": 165, "15": 229, "30": 338, "60": 480}},
+      {"id": "B_1c_full", "short": "B: Prod 1c\n(Plane A+B)", "solved": 992, "uniq": 142, "sat": 350, "unsat": 642, "rmst_s": 33.57, "par2_s": 62.57, "cpu_s": 32.4, "rss_p95_mib": 308, "rss_max_mib": 1166, "cactus": {"1": 448, "5": 666, "15": 788, "30": 870, "60": 992}},
       {"id": "C_8c_indep_pa", "short": "C: 8c Fixed PA\nNo Bus", "solved": 1076, "uniq": 147, "sat": 457, "unsat": 619, "rmst_s": 32.01, "par2_s": 58.39, "cpu_s": 241.5, "rss_p95_mib": 1086, "rss_max_mib": 2368, "cactus": {"1": 423, "5": 667, "15": 809, "30": 933, "60": 1076}},
       {"id": "D_8c_bus_pa", "short": "D: 8c Fixed PA\n+ SwarmBus", "solved": 1142, "uniq": 157, "sat": 478, "unsat": 664, "rmst_s": 29.38, "par2_s": 53.69, "cpu_s": 220.5, "rss_p95_mib": 1211, "rss_max_mib": 2452, "cactus": {"1": 424, "5": 672, "15": 923, "30": 1053, "60": 1142}},
       {"id": "E_8c_full", "short": "E: Prod 8c\n(Full Swarm)", "solved": 1288, "uniq": 176, "sat": 528, "unsat": 760, "rmst_s": 24.54, "par2_s": 44.29, "cpu_s": 183.0, "rss_p95_mib": 1270, "rss_max_mib": 2707, "cactus": {"1": 522, "5": 842, "15": 1083, "30": 1213, "60": 1288}}
     ],
+    "arm_order_split": {"C_first_pairs": 1539, "D_first_pairs": 381},
+    "boundary_cell_note": "1 pair charged 59.979 s vs 60.066 s runner wall time: +66 / 0.9196x (charged) vs +65 / 0.9201x (runner).",
+    "cactus_survival": {
+      "times_s": [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 20, 30, 45, 60],
+      "all": {
+        "A_raw1c":       [0, 0, 26, 41, 48, 87, 165, 197, 229, 274, 338, 430, 480],
+        "B_1c_full":     [0, 91, 316, 397, 448, 546, 666, 730, 788, 823, 870, 947, 992],
+        "C_8c_indep_pa": [0, 95, 317, 366, 423, 515, 667, 755, 809, 848, 933, 1028, 1076],
+        "D_8c_bus_pa":   [0, 95, 318, 368, 424, 511, 672, 833, 923, 979, 1053, 1107, 1142],
+        "E_8c_full":     [0, 95, 333, 420, 522, 629, 842, 1003, 1083, 1151, 1213, 1253, 1288]
+      },
+      "unsat": {
+        "A_raw1c":       [0, 0, 24, 38, 42, 58, 96, 96, 98, 112, 137, 184, 207],
+        "B_1c_full":     [0, 91, 287, 337, 371, 434, 511, 533, 549, 561, 577, 617, 642],
+        "C_8c_indep_pa": [0, 95, 291, 337, 373, 420, 483, 490, 500, 514, 544, 593, 619],
+        "D_8c_bus_pa":   [0, 95, 291, 337, 374, 421, 489, 572, 603, 623, 632, 646, 664],
+        "E_8c_full":     [0, 95, 301, 375, 407, 467, 560, 646, 677, 716, 727, 738, 760]
+      }
+    },
     "d_vs_c_subgroups": [
       {"label": "ALL 240 (1,920p)", "ratio": 0.9196, "ci_lo": 0.8856, "ci_hi": 0.9506, "net": "+66 (+100/-34)", "lofo": 0.9265, "logo": 0.9287},
       {"label": "OFFICIAL_UNSAT (632p)", "ratio": 0.8671, "ci_lo": 0.7883, "ci_hi": 0.9313, "net": "+28 (+28/-0)", "lofo": 0.8842, "logo": null},
@@ -119,5 +152,37 @@
       "pb_oll_v2_j1_discovery": {"opt_before": 19, "opt_after": 23, "gap_before": 0.4698, "gap_after": 0.3941, "gap_ci": [-0.1350, -0.0248]},
       "pb_oll_v2_j2_pooled": {"n": 122, "dopt": 2, "dgap": -0.0328, "dgap_ci": [-0.0563, -0.0124], "dgap_int": -0.0392, "dgap_int_ci": [-0.0712, -0.0100]}
     }
+  },
+  "cohorts": [
+    {"name": "kissat_holdout_v1", "size": "96 CNFs", "source": "SAT Comp 2022-2025", "role": "Blind holdout (read-only, aggregate-only)", "disjointness": "SHA-256 & isohash-disjoint from dev"},
+    {"name": "dev_broad_v1", "size": "240 CNFs (165 groups)", "source": "SAT Comp 2020-2025", "role": "Stratified dev & SwarmBus ablation", "disjointness": "Primary dev cohort; disjoint from holdout"},
+    {"name": "kissat_scorecard_v1", "size": "96 CNFs", "source": "SAT Comp dev set", "role": "Fast dev regression scorecard", "disjointness": "Disjoint from holdout"},
+    {"name": "hard_217", "size": "217 CNFs", "source": "Hard 8c/30s timeouts", "role": "NP-lifting & dead-end screening", "disjointness": "397 deduplicated union with dev_broad_v1"},
+    {"name": "Cohort H-CNF", "size": "211 CNFs", "source": "Unique-isohash timeouts + GBD truth", "role": "Continuous/discrete GPU Phase-0 gates", "disjointness": "Non-holdout; deterministic Discovery/Confirm"},
+    {"name": "Cohort PB-Native", "size": "128 .opb + 96 .wcnf (93 families)", "source": "Native PB / MaxSAT benchmarks", "role": "OPB/WCNF opt, Ruiz-PDHG & PB-SOBR", "disjointness": "Separate native format corpus"}
+  ],
+  "engine_ledger_dev_broad_v1": {
+    "cells_per_arm": 1920,
+    "arms": ["B_1c_full", "E_8c_full"],
+    "rows": [
+      {"engine": "cascade:hall-pigeonhole", "b_1c": "155U", "e_8c": "155U", "med_s": 0.11},
+      {"engine": "causal:simd-invert", "b_1c": "104 (80S/24U)", "e_8c": "105 (69S/36U)", "med_s": 2.83},
+      {"engine": "cascade:algebraic-miter", "b_1c": "56U", "e_8c": "56U", "med_s": 0.18},
+      {"engine": "sls:eo-swap", "b_1c": "41S", "e_8c": "51S", "med_s": 1.41},
+      {"engine": "cascade:bdd-farkas", "b_1c": "48U", "e_8c": "48U", "med_s": 1.52},
+      {"engine": "miter:anchored-staged", "b_1c": "32U", "e_8c": "40U", "med_s": 3.10},
+      {"engine": "cascade:gf2-rref", "b_1c": "32U", "e_8c": "32U", "med_s": 0.09},
+      {"engine": "pb:cutting-planes", "b_1c": "50", "e_8c": "20", "med_s": 0.43},
+      {"engine": "fd-csp:mac-lcg", "b_1c": "16U", "e_8c": "16U", "med_s": 4.88},
+      {"engine": "cascade:code-distance", "b_1c": "16U", "e_8c": "16U", "med_s": 0.11},
+      {"engine": "cascade:order-miter", "b_1c": "16U", "e_8c": "16U", "med_s": 1.14},
+      {"engine": "cascade:fraig", "b_1c": "0", "e_8c": "15U", "med_s": 0.47},
+      {"engine": "sobr:unsat + symmetry-sbp", "b_1c": "0", "e_8c": "25 (8U + 1S/16U)", "med_s": null},
+      {"engine": "sls:hybrid/ccanr/pihub/make", "b_1c": "23S", "e_8c": "61S", "med_s": null},
+      {"engine": "cdcl:live-gauss", "b_1c": "0", "e_8c": "28S", "med_s": null},
+      {"engine": "cascade:bv-hall", "b_1c": "8U", "e_8c": "8U", "med_s": 0.13},
+      {"engine": "cnc:work-steal", "b_1c": "0", "e_8c": "4U", "med_s": null},
+      {"engine": "core CDCL lanes", "b_1c": "345", "e_8c": "597", "med_s": null}
+    ]
   }
 }

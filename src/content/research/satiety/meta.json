@@ -10,7 +10,7 @@
     "GPT Astra",
     "Lucas Wiman"
   ],
-  "abstract": "We present Satiety, a zero-dependency (std-only), pure-Rust SAT solver built around two\ncoupled architectural planes: a structural fixpoint and pre-BCP refutation plane (Plane A)\nfeeding a heterogeneous multi-paradigm parallel swarm (Plane B) coordinated over a typed,\norbit-expanding sharing bus (SwarmBus / DetEpochBus), backed by a 17-slot VeriPB 2.0 proof\ncascade, native AIGER/OPB/WCNF frontends, and an optional asynchronous warp-cooperative CUDA\ndiscrete local-search sidecar (--gpu-sls). On a strictly blind, aggregate-only 96-formula\nSAT Competition 2022--2025 holdout (60 s, full hyperoctahedral DIMACS isomorphisms), Satiety\nsolves 127/192 vs. Kissat 4.0.4's 60/192 on 1 core (PAR-2 ratio 0.533x) and 155/192 vs.\nGimsatul 1.1.3's 85/192 on 8 cores (+70/-0, PAR-2 ratio 0.388x, -12.7% peak RSS). A\n9,600-cell causal ablation holding Plane A preparation byte-identical via serialized\nsnapshots isolates a -8.04% all-formula PAR-2 speedup from live SwarmBus sharing over an\nidentical 8-lane independent portfolio (0.9196x [0.8856, 0.9506], +28/-0 on official UNSAT).\nFinally, we contrast why discrete warp-cooperative GPU SLS cut blind-holdout SAT PAR-2 by\n19%--35% while 11 continuous GPU relaxations went 0/11, catalog our web-verified\nknown-vs-original attribution, and document the principled walls---neural lemmas, passive\nCDCL metrics, 2-step GPU kernels, and 7 of 8 CNF-to-NP-complete lifting targets---that\nwe closed cleanly rather than shipping.",
+  "abstract": "We present Satiety, a zero-dependency (std-only), pure-Rust SAT solver built around two\ncoupled architectural planes: a structural fixpoint and pre-BCP refutation plane (Plane A)\nfeeding a heterogeneous multi-paradigm parallel swarm (Plane B) coordinated over a typed,\norbit-expanding sharing bus (SwarmBus / DetEpochBus), backed by a 17-slot VeriPB 2.0 proof\ncascade, native AIGER/OPB/WCNF frontends, and an optional asynchronous warp-cooperative CUDA\ndiscrete local-search sidecar (--gpu-sls). On a strictly blind, aggregate-only 96-formula\nSAT Competition 2022--2025 holdout (60 s, seed 0 canonical + seed 1 full hyperoctahedral scramble), Satiety\nsolves 127/192 vs. Kissat 4.0.4's 60/192 on 1 core (PAR-2 ratio 0.533x) and 155/192 vs.\nGimsatul 1.1.3's 85/192 on 8 cores (+70/-0, PAR-2 ratio 0.388x, -12.7% peak RSS). A\n9,600-cell causal ablation holding Plane A preparation byte-identical via serialized\nsnapshots isolates a -8.04% all-formula PAR-2 speedup from live SwarmBus sharing over an\nidentical 8-lane independent portfolio (0.9196x [0.8856, 0.9506], +28/-0 on official UNSAT).\nFinally, we contrast why discrete warp-cooperative GPU SLS cut blind-holdout SAT PAR-2 by\n19%--35% while 11 evaluated continuous primal/dual relaxation tracks failed Phase-0\nmathematical/GPU kill gates (0/11), catalog our web-verified known-vs-original attribution,\nand document the principled walls---neural lemmas, passive CDCL metrics, 2-step GPU kernels,\nand 7 of 8 CNF-to-NP-complete lifting targets---that we closed cleanly rather than shipping.",
   "description": "Architecture, blind-holdout benchmarks, causal SwarmBus sharing ablation, continuous-vs-discrete GPU boundaries, VeriPB 2.0 certification, and negative results for Satiety, a pure-Rust multi-paradigm SAT solver.",
   "tags": [
     "sat",
@@ -30,22 +30,22 @@
     {
       "path": "data/summary_benchmarks.json",
       "label": "Complete aggregate benchmark and ablation summary (JSON)",
-      "bytes": 9654
+      "bytes": 15903
     },
     {
       "path": "data/swarmbus_ablation.csv",
       "label": "5-arm SwarmBus causal ablation summary (9,600 GCP cells, CSV)",
-      "bytes": 797
+      "bytes": 826
     },
     {
       "path": "data/holdout_aggregate.csv",
       "label": "Aggregate-only blind holdout scorecards (v11 baselines & v13 4-track, CSV)",
-      "bytes": 1880
+      "bytes": 2617
     },
     {
       "path": "data/negative_results.csv",
       "label": "Structured catalog of closed directions and empirical kill boundaries (CSV)",
-      "bytes": 3469
+      "bytes": 3477
     }
   ],
   "links": [
@@ -58,5 +58,5 @@
       "url": "/research/chaotic-sat-benchmarking/"
     }
   ],
-  "built_from": "e5b86519edc95093e0cd6ef1410cdcc65d5cdde7"
+  "built_from": "a8a3b6e407d586d5e2fc2a53efdb3565fc727f20"
 }
