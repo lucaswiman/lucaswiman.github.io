@@ -44,6 +44,7 @@ const ogImage = new URL(image, Astro.site).href;
 const isDefaultOgImage = image === '/og-default.png';
 
 import '../styles/main.scss';
+import FootnoteModal from '../components/FootnoteModal.astro';
 import { publishedReports } from '../lib/research';
 
 // The Research nav link appears once at least one report is out of draft.
@@ -295,6 +296,8 @@ const showResearch = (await publishedReports()).length > 0;
       <p>&copy; {year} {siteTitle}</p>
     </div>
   </footer>
+
+  <FootnoteModal />
 
   <script>
     function wrap_img() {
