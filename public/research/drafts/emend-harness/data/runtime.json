@@ -1,0 +1,110 @@
+{
+  "budget": {
+    "max_calls": 40,
+    "max_output": 12000,
+    "timeout": 900
+  },
+  "format": "pi-workspace-v2",
+  "jobs": 3,
+  "launcher": {
+    "pi": "e2719405a4c9ac6629350982a1d7cb62baaf722926157852ac5bea0f04c9bdc0",
+    "pi-sandbox": "a418b0285827e394dab9c877d948a600510a5c69fe9aee20d54b443a00c51a23",
+    "version": "1.12.0"
+  },
+  "no_guardian": true,
+  "observer": "0cadb6ab9e4c5417a4e922b3903492e828f53f58ad9d6b70f5945b1daf2d0011",
+  "retries": 2,
+  "runtimes": {
+    "lean": {
+      "LeanSearchClient": "146200e1ecbf7397e361475b5c0905adc5fe0670",
+      "Qq": "ad0c9f87cfe7b41b93446472004724a1646a22f4",
+      "abi": "t",
+      "aesop": "637fdbb8689a3387a82568b07355231f892144d7",
+      "anyio": "4.16.0",
+      "batteries": "5bbf09efdc4bc21d831d1a9764c702af15aa564b",
+      "bubblewrap": "bubblewrap 0.9.0",
+      "emend": "0.6.0",
+      "implementation": "a7d43b156f53d45c35df342982da732570e9955b1e638a02a7c477a402b8b238",
+      "importGraph": "cf947504529b8e2ee114e852133d13e4ac923e9b",
+      "jsonschema": "4.26.0",
+      "lean": "Lean (version 4.37.0-rc1, aarch64-unknown-linux-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)",
+      "machine": "aarch64",
+      "mathlib": "d747d5237e0ed5c590edf2e8a9bf17702373c0a4",
+      "mcp": "2.4.1",
+      "msgspec": "0.23.0",
+      "plausible": "0d8633efc105d6b15b59a8103614ae0291ee8827",
+      "proofwidgets": "197b8bdfd8bbfea6dff6ac04170a710b231c3aaa",
+      "pydantic": "2.14.4",
+      "python": "3.14.10",
+      "pyyaml": "6.0.5"
+    },
+    "python": {
+      "abi": "t",
+      "anyio": "4.16.0",
+      "bubblewrap": "bubblewrap 0.9.0",
+      "candidate": "Python 3.12.3",
+      "emend": "0.6.0",
+      "implementation": "a7d43b156f53d45c35df342982da732570e9955b1e638a02a7c477a402b8b238",
+      "jsonschema": "4.26.0",
+      "machine": "aarch64",
+      "mcp": "2.4.1",
+      "msgspec": "0.23.0",
+      "pydantic": "2.14.4",
+      "python": "3.14.10",
+      "pyyaml": "6.0.5"
+    },
+    "rust": {
+      "abi": "t",
+      "anyio": "4.16.0",
+      "bubblewrap": "bubblewrap 0.9.0",
+      "emend": "0.6.0",
+      "gcc": "13.3.0",
+      "implementation": "a7d43b156f53d45c35df342982da732570e9955b1e638a02a7c477a402b8b238",
+      "jsonschema": "4.26.0",
+      "machine": "aarch64",
+      "mcp": "2.4.1",
+      "msgspec": "0.23.0",
+      "pydantic": "2.14.4",
+      "python": "3.14.10",
+      "pyyaml": "6.0.5",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+    },
+    "typescript": {
+      "abi": "t",
+      "anyio": "4.16.0",
+      "bubblewrap": "bubblewrap 0.9.0",
+      "emend": "0.6.0",
+      "implementation": "a7d43b156f53d45c35df342982da732570e9955b1e638a02a7c477a402b8b238",
+      "jsonschema": "4.26.0",
+      "machine": "aarch64",
+      "mcp": "2.4.1",
+      "msgspec": "0.23.0",
+      "node": "v24.19.0",
+      "pydantic": "2.14.4",
+      "python": "3.14.10",
+      "pyyaml": "6.0.5",
+      "tsc": "Version 5.9.3"
+    }
+  },
+  "thinking": "low",
+  "variants": {
+    "direct": {
+      "commit": "55c0c20bbbdac2e8ea6a06f2b45d77b2b725dc51",
+      "format": "pi-workspace-v3",
+      "implementation": "37239f06ab3efe58f52f37e563f54727752d0e90f7dc1b5452d9895316780408",
+      "mathlib_mount": "/mathlib"
+    },
+    "focused": {
+      "commit": "2c1d1ed0c8aa219bf2a20cfca03a262711e265b8",
+      "format": "pi-workspace-v3",
+      "implementation": "7254dd4f90434799cc4c3d185e55955c2635ac2125fe8239360e4a6eb1beefc6",
+      "mathlib_mount": null
+    },
+    "prefix": {
+      "commit": "e1d573bc2656c5ae47c969c5b629a1dde50bf368",
+      "format": "pi-workspace-v3",
+      "implementation": "4758fa130238884d49b70e673e2753e21b319c44054c5317d4cde436b5fdeac8",
+      "mathlib_mount": "/mathlib/Mathlib"
+    }
+  }
+}

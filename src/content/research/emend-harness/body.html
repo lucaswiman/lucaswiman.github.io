@@ -1,486 +1,181 @@
 <nav class="report-toc" id="TOC" role="doc-toc">
 <h2 class="report-toc-heading">Contents</h2>
 <ul>
-<li><a href="#tools" id="toc-tools">What does the model get to do?</a></li>
-<li><a href="#challenge" id="toc-challenge">How much harder is it to write out the file?</a></li>
-<li><a href="#papers" id="toc-papers">Suppose we give it the proof</a></li>
-<li><a href="#mix" id="toc-mix">How I got the token count down by half</a></li>
-<li><a href="#first-answer" id="toc-first-answer">Do you need to start an agent at all?</a></li>
-<li><a href="#iteration" id="toc-iteration">What did changing the prompts do?</a></li>
-<li><a href="#local" id="toc-local">A model I could run on an 8 GB card</a></li>
-<li><a href="#measurement" id="toc-measurement">Some details about the experiment</a></li>
-<li><a href="#what-id-like-to-try-next" id="toc-what-id-like-to-try-next">What I’d like to try next</a></li>
-<li><a href="#references" id="toc-references">References</a></li>
+<li><a href="#what-the-model-could-do" id="toc-what-the-model-could-do">What the model could do</a></li>
+<li><a href="#what-passed" id="toc-what-passed">What passed?</a></li>
+<li><a href="#which-tools-did-the-models-use" id="toc-which-tools-did-the-models-use">Which tools did the models use?</a></li>
+<li><a href="#what-if-luna-gets-instructions" id="toc-what-if-luna-gets-instructions">What if Luna gets instructions?</a></li>
+<li><a href="#what-if-the-only-extra-tool-is-rewrite" id="toc-what-if-the-only-extra-tool-is-rewrite">What if the only extra tool is <code>rewrite</code>?</a></li>
+<li><a href="#does-the-location-of-the-source-files-matter" id="toc-does-the-location-of-the-source-files-matter">Does the location of the source files matter?</a></li>
+<li><a href="#what-would-training-change" id="toc-what-would-training-change">What would training change?</a></li>
+<li><a href="#checks-and-limitations" id="toc-checks-and-limitations">Checks and limitations</a></li>
 </ul>
 </nav>
-<p>One thing I’ve been going back and forth on is whether there’s any point in having an MCP server for <a href="https://github.com/lucaswiman/emend">emend</a>, a program I’ve been working on for doing things like finding references to a function, renaming it and changing all the callers to use a new API.</p>
-<p>Suppose, for example, that I want to replace calls to <code>alarm(start, delay, early)</code> with calls to <code>wake(time, start)</code>. <code>start</code> and <code>early</code> are in milliseconds and <code>delay</code> is in seconds. The alarm is supposed to go off <code>early</code> milliseconds before the end of the delay. I can do this with a single rewrite in emend.</p>
+<p>Suppose a library changes <code>alarm(start_ms, delay_s, early_ms)</code> to <code>wake(at_ms, start_ms)</code>. The alarm should go off <code>early_ms</code> milliseconds before the delay expires. The delay is in seconds. The file contains twelve calls to <code>alarm</code>.</p>
+<p><a href="https://pi.dev/">Pi</a> can change all twelve in one call to <code>edit</code>. For that call the model supplies the old and new text at each site. It can also use <code>bash</code> to run a script that computes the new arguments, or <code>write</code> to replace the whole file.</p>
+<p><a href="https://github.com/lucaswiman/emend">emend</a> adds another option. The model can give <code>rewrite</code> a pattern and a replacement.</p>
 <pre class="text"><code>alarm($START, $DELAY, $EARLY)
-    → wake(($START) + 1000 * ($DELAY) - ($EARLY), $START)</code></pre>
-<p>The dollar signs indicate metavariables. E.g. <code>$DELAY</code> can match an arbitrary expression, possibly containing parentheses, commas, etc. The parentheses around <code>$DELAY</code> in the replacement are fairly important if the expression happens to be <code>x + 1</code>. (There’s a rather more serious bug if <code>$START</code> is e.g. <code>read_clock()</code>. This example comes from an exercise where the arguments are guaranteed to have no side effects and give the same answer on repeated evaluation.)</p>
-<p>This works. We tried the identical rewrite on the Python, Rust and TypeScript versions of the exercise, and in each case it changed all twelve calls and the result passed the tests.</p>
-<p>But if I gave this problem to a sufficiently good coding agent, I would also expect it to get the right answer. For a file this size it can just write out the entire file with the changes made. For a large number of files it could write a little program to do the transformation. There’s some cost to explaining to it how to use my program, and some probability it’ll misunderstand the explanation.</p>
-<p>What I’m considerably more interested in is whether I could take a fairly small model and train it to be <em>very good at using emend</em>, possibly for a fairly narrow class of tasks. E.g. suppose I have several thousand call sites to migrate when upgrading a version of Django. How good a model would I need to get it to write the rewrite rule? This seems like it might be a substantially easier problem than getting it to do the migration.</p>
-<p>I asked Codex to <a href="https://github.com/lucaswiman/emend/pull/302">build an environment</a> for trying this, including some exercises in Lean, and to run the experiments below. We haven’t trained anything. My original suggestion was to use GPT-6 Luna as a proxy for a small model, with the fairly obvious problem that it might already be much too good. We also tried Qwen3-1.7B on an 8 GB graphics card, GPT-6.1 Terra, GPT-6.1 Sol and GPT-6.2 Sol.</p>
-<section id="tools" class="level2">
-<h2>What does the model get to do?</h2>
-<p>For each problem we can ask the model to do one of three things. The simplest is to give it the problem, including the initial contents of the file if any, and ask for <strong>one answer with no tools</strong>. It has to put the source or the proof in a JSON object. We test it after the model exits.</p>
-<p>In <strong>both</strong> of the interactive versions it’s using emend. For the GPT models we used Pi to talk to an emend server over the Model Context Protocol (MCP). For Qwen we used a little Python program that talks to the same server and can restrict which tool the model gets to call next. Here’s the complete list of tools for each kind of problem. The last column gives the additions to the middle column.</p>
+wake(($START) + ($DELAY) * 1000 - ($EARLY), ($START))</code></pre>
+<p>Here <code>$START</code>, <code>$DELAY</code> and <code>$EARLY</code> each stand for an expression. In one call <code>$EARLY</code> is <code>mix(n, 3) - 3</code>. Splitting the arguments on commas would split <code>mix</code> in two. Dropping the parentheses around <code>$EARLY</code> would turn the last <code>+ 3</code> into <code>- 3</code>. The exercise specifies that all the arguments are pure. (Evaluating <code>$START</code> twice would otherwise be a fairly serious objection to this rule.)</p>
+<p>One application of the appropriate rule produced the reference file and passed the grader on each of 36 migrations. How much is that worth to an agent that can already write the script?</p>
+<p>Across four models there were 144 opportunities to use <code>rewrite</code> in the main experiment. None of the models used it. Even when the instructions suggested it, Luna usually wrote a script or edited the file directly.</p>
+<section id="what-the-model-could-do" class="level2">
+<h2>What the model could do</h2>
+<p>The <a href="https://arxiv.org/abs/2405.15793">SWE-agent paper</a> studied how changing the interface to a computer affects a language model’s ability to solve programming tasks <span class="citation" data-cites="yang2024swe">(J. Yang et al. 2024)</span>. The question here is narrower. Given the tools in a normal Pi session, does it help to make a few more operations available?</p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col style="width: 41%" />
+<col style="width: 58%" />
 </colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">Exercise</th>
-<th style="text-align: left;">Tools in both sessions</th>
-<th style="text-align: left;">Additional tools</th>
+<th style="text-align: left;">Tool set</th>
+<th style="text-align: left;">What it adds</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Edit a Python, Rust or TypeScript file</td>
-<td style="text-align: left;"><code>read(offset=0)</code>, <code>edit(old, new, all_matches=false)</code>, <code>write(source)</code>, <code>undo()</code></td>
-<td style="text-align: left;"><code>rewrite(pattern, replacement)</code></td>
+<td style="text-align: left;">Pi</td>
+<td style="text-align: left;"><code>read</code> reads a file or part of it. <code>bash</code> runs commands, including scripts. <code>edit</code> takes a batch of non-overlapping exact replacements. <code>write</code> creates or overwrites a file.</td>
 </tr>
 <tr>
-<td style="text-align: left;">Write a program that reads standard input</td>
-<td style="text-align: left;"><code>write(source)</code></td>
-<td style="text-align: left;">None</td>
+<td style="text-align: left;">Pi + refactoring</td>
+<td style="text-align: left;"><code>search</code> finds definitions and syntax patterns. <code>references</code> finds uses of a symbol. <code>rewrite</code> applies a structural substitution. <code>set_component</code> replaces part of a declaration. <code>rename</code> updates a symbol and its uses. <code>check</code> runs project rules or checks syntax.</td>
 </tr>
 <tr>
-<td style="text-align: left;">Lean with the compiled project</td>
-<td style="text-align: left;"><code>prove(proof)</code>, <code>lookup(query)</code></td>
-<td style="text-align: left;"><code>goals()</code></td>
-</tr>
-<tr>
-<td style="text-align: left;">Lean with just Mathlib</td>
-<td style="text-align: left;"><code>prove(proof)</code>, <code>lookup(query)</code>, <code>signatures(names)</code></td>
-<td style="text-align: left;"><code>goals()</code></td>
-</tr>
-<tr>
-<td style="text-align: left;">Prove a fixed claim from a short note using Lean’s <code>Init</code></td>
-<td style="text-align: left;"><code>prove(proof)</code>, <code>lookup(query)</code>, <code>signatures(names)</code></td>
-<td style="text-align: left;"><code>goals()</code></td>
-</tr>
-<tr>
-<td style="text-align: left;">Formalize the entire note starting with an empty Lean file</td>
-<td style="text-align: left;"><code>write(source)</code></td>
-<td style="text-align: left;"><code>read</code>, <code>edit</code>, <code>undo</code>, <code>rewrite</code> (as above)</td>
+<td style="text-align: left;">Pi + refactoring + proof tools</td>
+<td style="text-align: left;"><code>goals</code> shows the proof state and suggests lemmas. <code>lookup</code> searches theorem names and types. <code>signatures</code> runs Lean’s <code>#check</code> on specific names. <code>prove</code> checks a proposed proof and saves it on success.</td>
 </tr>
 </tbody>
 </table>
-<p><code>edit</code> replaces a unique literal string unless you ask it to replace every occurrence. <code>write</code> replaces the file. A change made by either of these or by <code>rewrite</code> automatically runs two public checks on the programs, or runs Lean on a whole-note submission. <code>undo</code> restores the previous contents without running the checks. There’s no shell, separate test command or access to the private tests.</p>
-<p><code>prove</code> tries a complete proof of a fixed theorem, returning compiler feedback on failure. <code>lookup</code> searches a supplied list of declarations by name or type. <code>signatures</code> runs Lean’s <code>#check</code> on up to eight exact names, including names outside the list.</p>
-<p>There are a few differences you can’t infer from the tool names. With <code>rewrite</code> the model can see a summary of repeated calls. With <code>goals</code> it can ask for the hypotheses and goals, including after a failed proof, and get suggestions for lemmas to apply. We also abbreviate repeated context in the error messages and include the first outstanding goal when available. Where <code>signatures</code> is available, we expand <code>lookup</code> to search imported declarations. On the notes the supplied list is empty, so this makes quite a difference to what <code>lookup</code> can do.</p>
-<p>Consequently if the model does better with <code>goals</code>, I can’t tell you that adding a function called <code>goals</code> helped. It’s entirely possible that it never called it. On the 37 harder theorems, GPT-6.2 Sol <a href="/research/drafts/emend-harness/data/tool_use.csv">called it twice</a>.</p>
-<p>A verified proof ends the session. For a program, the agent can finish by returning a message without any tool calls. The reinforcement learning environment has an additional action, <code>finish()</code>, that does the latter explicitly. I’ve included the <a href="/research/drafts/emend-harness/data/tools.json">actual tool descriptions and argument schemas</a>. The distinction between changing the agent’s interface and changing the prover’s access to a library is related to two rather different lines of work, e.g. SWE-agent <span class="citation" data-cites="yang2024swe">(J. Yang et al. 2024)</span> and LeanDojo <span class="citation" data-cites="yang2023leandojo">(K. Yang et al. 2023)</span>.</p>
+<p>Each row keeps all the tools above it. A Pi extension gets the emend tools from a Model Context Protocol (MCP) server. The <a href="/research/drafts/emend-harness/data/tools.json">model sees the short names in the table</a> alongside <code>read</code>, <code>edit</code>, <code>write</code> and <code>bash</code>. In all three cases the agent decides how to edit the file and when to run the public tests or the compiler.</p>
+<p>The migrations consist of twelve API changes, each implemented in Python, Rust and TypeScript. A second set of 63 function exercises includes ports of Exercism problems, small reproductions of Multi-SWE-RL issues and other repairs. These provide a comparison with the migrations. Most repairs fit in a single edit.</p>
+<p>The 37 Lean problems come from different modules of <a href="https://github.com/DRMacIver/topology-by-example/tree/de360b1492ced1ef4763ee28d87023365a06d488/lean/TopologyByExample/Theorems">David R. MacIver’s Topology by Example</a>. In <a href="https://github.com/DRMacIver/topology-by-example/blob/de360b1492ced1ef4763ee28d87023365a06d488/lean/TopologyByExample/Theorems/FirstIntervalFixed.lean#L32">one problem</a>, <span class="math inline">\(f\)</span> is a continuous map from the unit interval to itself, with <span class="math inline">\(f(0) \ne 0\)</span>. Prove that <span class="math inline">\(f\)</span> has a fixed point <span class="math inline">\(t\)</span> such that <span class="math inline">\(f(u) \ne 0\)</span> for all <span class="math inline">\(u \le t\)</span>.</p>
+<p>Take the <em>first</em> fixed point. One exists by the intermediate value theorem and compactness. If <span class="math inline">\(f\)</span> had hit zero earlier, the intermediate value theorem applied to <span class="math inline">\(f(x)-x\)</span> would have given an earlier fixed point. The Lean task includes the statement and imports. The model has to supply the proof. In every condition it can run Lean and search the same read-only Mathlib sources. It has no copy of the project containing the proof.</p>
 </section>
-<section id="challenge" class="level2">
-<h2>How much harder is it to write out the file?</h2>
-<p>After a fair amount of fiddling with the prompts and tools on an earlier set of problems, we made up twelve more API changes along the lines of the alarm clock example. Each one has twelve call sites, with slightly different expressions for the arguments, and we implemented each exercise in all three languages. So there are 36 programs, but I’d be fairly dubious about treating them as 36 independent observations.</p>
-<p>I also wanted some problems in Lean that would be too hard for Luna even with a good interface. We took 37 theorems from other modules of David MacIver’s <a href="https://github.com/DRMacIver/topology-by-example/tree/de360b1492ced1ef4763ee28d87023365a06d488">Topology by Example</a>. E.g. <a href="https://github.com/DRMacIver/topology-by-example/blob/de360b1492ced1ef4763ee28d87023365a06d488/lean/TopologyByExample/Theorems/BanachCK/DiscreteBoundary.lean#L34">one</a> asks you to prove that the image of a dense embedding of a discrete space into a T₁ space is precisely the set of isolated points. We kept the context, removed the proof and the name of the theorem, and gave Lean access to Mathlib. We left out the compiled project, which would have been a particularly good place to look for the theorem. Neither <code>exact?</code> nor <code>grind</code> by itself proved any of the 37.</p>
-<p>Here are the results at low reasoning. Each number is the number of problems solved. The percentages compare total tokens in the two <em>interactive</em> conditions, including failures. I’ll come back to the asterisks.</p>
-<figure>
-<img src="/research/drafts/emend-harness/figures/fig1_pairs.svg" alt="On 36 migrations Luna went from 17 to 33 with rewrites. The other three models solved all 36 with either editor and used 38–40% fewer tokens with rewrites. On 37 proofs the corresponding counts with and without the extra tools were 6 and 6 for Luna, 36 and 31 for Terra, 37 and 36 for Sol 6.1, and 37 and 37 for Sol 6.2." />
-<figcaption aria-hidden="true">On 36 migrations Luna went from 17 to 33 with rewrites. The other three models solved all 36 with either editor and used 38–40% fewer tokens with rewrites. On 37 proofs the corresponding counts with and without the extra tools were 6 and 6 for Luna, 36 and 31 for Terra, 37 and 36 for Sol 6.1, and 37 and 37 for Sol 6.2.</figcaption>
-</figure>
-<p>I’d have been somewhat surprised if you told me that the way to make Luna worse at programming was to give it an editor and let it run the tests. But on these problems, giving it one try at writing the entire file got 25 right. Giving it an editor, feedback and up to 40 tool calls got 17 right. Thirteen of the programs passed in the former case and failed in the latter, and five went the other way. The instructions and the format of the answer are also different. I wouldn’t infer that Luna should be prevented from running tests.</p>
-<p>With <code>rewrite</code>, Luna got 33 right. The change from 17 to 33 breaks down into 6 → 11 in Python, 5 → 10 in Rust and 6 → 12 in TypeScript. Grouping the translations of each API together, eight changes got easier, three were a wash and one got harder. Repeating the calculation with any one API left out gives an improvement of 39 to 55 percentage points.</p>
-<p>The comparison I find particularly amusing is Terra. With the editor it called <code>write</code> 36 times. With <code>rewrite</code> it called <code>rewrite</code> 36 times. That’s the entire list of <a href="/research/drafts/emend-harness/data/tool_use.csv">tool calls</a> it made on the 36 problems. The number of <strong>output</strong> tokens went from 33,121 to 2,743, for exactly the same 36 correct answers. Counting everything we sent to the model as well, the totals were 144,992 and 90,550.</p>
-<p>Luna also wrote considerably less, 9,549 output tokens vs. 56,544. But it made 75 calls to <code>rewrite</code>, and we had to keep sending it the conversation. The total saving was only 5%, with a 95% interval ranging from a 58% increase to a 45% decrease. GPT-6.2 Sol got all 36 right with <code>rewrite</code> in 91,231 tokens vs. 152,208 without it. It also got all 36 right by writing out the entire file in a single answer. That took <strong>57,421</strong> tokens if you substitute a rerun for one invalid session, or <strong>59,150</strong> if you count both attempts.</p>
-<section id="finding-a-proof" class="level3">
-<h3>Finding a proof</h3>
-<p>I was inclined to think that a lot of the difficulty with the harder Lean problems would be in figuring out a proof in the first place. How much help could I expect from a tool that e.g. tells you about a few relevant theorems?</p>
-<p>Well, for Luna, just giving it the proof checker, the ability to look up names and a chance to correct its mistakes took it from zero to six. The model with <code>goals</code> also got six, only four of which were the same six. I’d be pretty dubious about drawing a conclusion from this. The <a href="/research/drafts/emend-harness/data/comparisons.csv">interval</a> for the difference in pass rates runs from −10.8 to +10.8 percentage points.</p>
-<p>Terra is a more interesting case. It got four in one try, 31 with the proof checker and lookup, and 36 with the extra tools. All five disagreements between the two interactive versions went the same way. The one with the extra tools used 17% fewer tokens (1,069,717 → 886,185).</p>
-<p>GPT-6.2 Sol could already prove <strong>all 37</strong> with the proof checker and lookup. This makes it rather difficult to tell if a better interface would have helped. Counting the programs as well, it got 73/73 either way and used 19.6% fewer tokens with the extra tools (614,154 → 493,777).</p>
-<p>About those asterisks in the figure. In one of the Terra sessions, Pi’s optional Guardian extension lost its connection while reviewing the very first tool call. The call never reached emend. We ran <em>both</em> sides of that problem again in fresh sandboxes, with Guardian disabled, and both proofs passed. The original counts were 30 and 36.</p>
-<p>This makes a rather amusing difference if you’re inclined to do significance tests on this data. Suppose on the problems where one version succeeds and the other fails, which one succeeds is determined by independent fair coin flips. The probability of all six coins coming up the same way is 2/64. For five coins it’s 2/32. So whether the improvement is “statistically significant” at the conventional 5% level depends on whether we count a failure to connect to a server as a failure to do mathematics.</p>
-<p>For comparison, on Luna’s migrations, counting one vote per API change and ignoring ties, the corresponding probability of getting a result at least as lopsided as eight to one is 20/512. We tried quite a few things and I’m picking out two results I found interesting. I’d want to repeat both experiments on some new problems.</p>
-<p>Also, Pi returned two assistant messages in three of the single-answer programming sessions. The driver only gave us the last answer and the token counts for both messages. There’s no way of telling from that what the first answer was. A strict one-answer score gives Terra 33 and GPT-6.2 Sol 35. All three fresh attempts passed. The figure uses these <a href="/research/drafts/emend-harness/data/reruns.csv">separate reruns</a>, marked with asterisks. The <a href="/research/drafts/emend-harness/data/first_answer.csv">original measurements</a> include the unsuccessful sessions. An ordinary wrong answer didn’t get a rerun.</p>
-</section>
-</section>
-<section id="papers" class="level2">
-<h2>Suppose we give it the proof</h2>
-<p>One control I wanted was to see what happened if we more or less took the mathematics out of the problem. Suppose I write out a proof in English and ask the model to translate it into Lean.</p>
-<p>We had three short notes available. One is about iterating two extensive monotone functions on the subsets of a finite set, one is about mediants in the Stern–Brocot tree, and the third proves that you can compute reachability in a finite directed graph in at most <span class="math inline">\(|V|\)</span> rounds of expanding the set of vertices you’ve seen.</p>
-<p>For each note we tried giving the model the whole thing and giving it a copy with all the proof environments removed from the LaTeX. The latter still has the definitions, abstract, etc. Only eight of the eleven claims in the notes had a proof environment to begin with.</p>
-<p>First try giving it the Lean definitions and statements as well. For a later theorem, the hypotheses can include the results of earlier lemmas. Which is a bit of a cheat if the model couldn’t prove those lemmas. So we also tried assembling its answers into a single file and having Lean check that, leaving out anything with a missing prerequisite. We used Lean 4.37.1 with just <code>Init</code>, no Mathlib.</p>
-<p>The first number in each cell is how many of the eleven proofs passed. In parentheses is how many we could actually assemble.</p>
+<section id="what-passed" class="level2">
+<h2>What passed?</h2>
+<p>All four models ran at low reasoning. Each entry below counts final files that passed independent checks. Read the numbers from left to right in the order of the tool sets above. Only Lean gets a third condition.</p>
 <table>
-<colgroup>
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-</colgroup>
 <thead>
 <tr>
 <th style="text-align: left;">Model</th>
-<th style="text-align: left;">Proof sketches</th>
-<th style="text-align: right;">One answer</th>
-<th style="text-align: right;"><code>prove</code>, <code>lookup</code>, <code>signatures</code></th>
-<th style="text-align: right;">Also <code>goals</code></th>
+<th style="text-align: right;">Migrations (36)</th>
+<th style="text-align: right;">Functions (63)</th>
+<th style="text-align: right;">Proofs (37)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">6 Luna</td>
-<td style="text-align: left;">Removed</td>
-<td style="text-align: right;">2 (1)</td>
-<td style="text-align: right;">6 (4)</td>
-<td style="text-align: right;">6 (4)</td>
+<td style="text-align: left;">GPT-6 Luna</td>
+<td style="text-align: right;">26 → 26</td>
+<td style="text-align: right;">61 → 62</td>
+<td style="text-align: right;">9 → 9 → 6</td>
 </tr>
 <tr>
-<td style="text-align: left;">6 Luna</td>
-<td style="text-align: left;">Included</td>
-<td style="text-align: right;">2 (1)</td>
-<td style="text-align: right;">7 (5)</td>
-<td style="text-align: right;">8 (7)</td>
+<td style="text-align: left;">GPT-6.1 Terra</td>
+<td style="text-align: right;">36 → 36</td>
+<td style="text-align: right;">63 → 63</td>
+<td style="text-align: right;">36 → 36 → 35</td>
 </tr>
 <tr>
-<td style="text-align: left;">6.1 Terra</td>
-<td style="text-align: left;">Removed</td>
-<td style="text-align: right;">6 (4)</td>
-<td style="text-align: right;">9 (7)</td>
-<td style="text-align: right;">11 (11)</td>
+<td style="text-align: left;">GPT-6.1 Sol</td>
+<td style="text-align: right;">36 → 36</td>
+<td style="text-align: right;">63 → 63</td>
+<td style="text-align: right;">37 → 34 → 34</td>
 </tr>
 <tr>
-<td style="text-align: left;">6.1 Terra</td>
-<td style="text-align: left;">Included</td>
-<td style="text-align: right;">8 (5)</td>
-<td style="text-align: right;">10 (9)</td>
-<td style="text-align: right;">9 (7)</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.1 Sol</td>
-<td style="text-align: left;">Removed</td>
-<td style="text-align: right;">8 (7)</td>
-<td style="text-align: right;">11 (11)</td>
-<td style="text-align: right;">11 (11)</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.1 Sol</td>
-<td style="text-align: left;">Included</td>
-<td style="text-align: right;">8 (5)</td>
-<td style="text-align: right;">11 (11)</td>
-<td style="text-align: right;">11 (11)</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.2 Sol</td>
-<td style="text-align: left;">Removed</td>
-<td style="text-align: right;">7 (4)</td>
-<td style="text-align: right;">11 (11)</td>
-<td style="text-align: right;">11 (11)</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.2 Sol</td>
-<td style="text-align: left;">Included</td>
-<td style="text-align: right;">8 (5)</td>
-<td style="text-align: right;">11 (11)</td>
-<td style="text-align: right;">11 (11)</td>
+<td style="text-align: left;">GPT-6.2 Sol</td>
+<td style="text-align: right;">36 → 36</td>
+<td style="text-align: right;">63 → 63</td>
+<td style="text-align: right;">37 → 37 → 37</td>
 </tr>
 </tbody>
 </table>
-<p>The two proofs I was particularly interested in were the bounds on how long it takes for the iterates to stabilize. In each case the argument is that if the next set is any different from the last one, its cardinality is strictly larger. You can’t do this more times than there are elements. Luna couldn’t prove either bound, even given the argument. It did manage to produce all four proofs about mediants with the full text and the extra tools.</p>
-<p>Now take away the Lean and ask it to formalize an entire note in one session, starting with an empty file.</p>
-<table>
-<colgroup>
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: left;">Model</th>
-<th style="text-align: left;">Proof sketches</th>
-<th style="text-align: right;">One answer</th>
-<th style="text-align: right;"><code>write</code> and Lean</th>
-<th style="text-align: right;">Also <code>read</code>, <code>edit</code>, <code>undo</code>, <code>rewrite</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">6 Luna</td>
-<td style="text-align: left;">Either</td>
-<td style="text-align: right;">0/3</td>
-<td style="text-align: right;">0/3</td>
-<td style="text-align: right;">0/3</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.1 Terra</td>
-<td style="text-align: left;">Either</td>
-<td style="text-align: right;">0/3</td>
-<td style="text-align: right;">1/3</td>
-<td style="text-align: right;">1/3</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.1 Sol</td>
-<td style="text-align: left;">Either</td>
-<td style="text-align: right;">0/3</td>
-<td style="text-align: right;">3/3</td>
-<td style="text-align: right;">3/3</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.2 Sol</td>
-<td style="text-align: left;">Either</td>
-<td style="text-align: right;">0/3</td>
-<td style="text-align: right;">3/3</td>
-<td style="text-align: right;">3/3</td>
-</tr>
-</tbody>
-</table>
-<p>I collapsed the two rows for each model because they were identical. Each entry is the result for each version of the notes separately. All four successful Terra formalizations were of the same note, on mediants. One of the four is a rerun. With the full text and just <code>write</code>, Terra’s second call never reached Lean because Guardian lost its connection. Starting over in an empty file with Guardian disabled, Terra made four writes. It used six Lean theorems to formalize the four claims we were looking for, and all six passed. Pi reported 9,708 tokens for the interrupted session and 27,936 for the new one. We <a href="/research/drafts/emend-harness/data/reruns.csv">recorded both attempts</a>, 37,644 tokens in all.</p>
-<p>What counts as a successful formalization here? Three of Luna’s files compiled. Two had no declarations in them. The third proved part of one of the notes. Several of Terra’s files proved quite sensible statements about graph reachability and omitted the bound and the theorem about which vertices you get after <span class="math inline">\(|V|\)</span> steps, i.e. the point of the note. Codex compared the definitions, hypotheses and conclusions in every compiling file with the note. The numbers in the table require a proof of every claim, with the stated generality. This last judgment is fallible.</p>
-<p>We even managed to get the mechanical part of the grading wrong. If you write <code>open Classical</code>, Lean can print the axiom <code>Classical.choice</code> as <code>choice</code>. Our checker rejected two of Sol’s solutions for using an unrecognized axiom. We asked Lean for fully qualified names and checked all the declarations in its own index. Both solutions passed. The <a href="/research/drafts/emend-harness/data/papers.csv">data</a> include the original counts.</p>
-<p>I think the most striking result here is how well both versions of Sol did with nothing but <code>write</code> and compiler errors. In fact GPT-6.2 Sol never called <code>goals</code> on any of the 22 individual proofs where it was available. It called <code>signatures</code> six times and <code>prove</code> 30 times.</p>
-<p>There’s an important confounder in comparing an entire note with the individual proofs. Luna used 31 calls, including 25 attempts at proofs, on the four mediant claims it got right. It got a fresh budget for each claim. Picking good definitions is also quite a bit of work. I’d like to try giving the two versions the same total budget and letting the model decide how to split it up.</p>
-</section>
-<section id="mix" class="level2">
-<h2>How I got the token count down by half</h2>
-<p>If I’d stopped at an earlier experiment I could have given you a much more impressive number for the token savings.</p>
-<p>The original environment has 855 problems. We divided these into 644 training problems, 17 for development and 194 for testing. We used these problems repeatedly in the course of developing the tools and prompts, including looking at failures on the test set. So I’d take the word “test” with a fairly large grain of salt.</p>
-<p>Here’s the comparison on those problems. We reran the same two versions of the experiment with each model. The numbers in the first two columns are totals out of 855. The token counts include failed attempts.</p>
-<table style="width:100%;">
-<colgroup>
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: left;">GPT model</th>
-<th style="text-align: right;">Editor or proof tools</th>
-<th style="text-align: right;">Add <code>rewrite</code> or <code>goals</code></th>
-<th style="text-align: right;">Tokens before</th>
-<th style="text-align: right;">Tokens after</th>
-<th style="text-align: right;">Saved</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">6 Luna</td>
-<td style="text-align: right;">786</td>
-<td style="text-align: right;">815</td>
-<td style="text-align: right;">10,597,685</td>
-<td style="text-align: right;">5,206,871</td>
-<td style="text-align: right;">50.9%</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.1 Terra</td>
-<td style="text-align: right;">854</td>
-<td style="text-align: right;">854</td>
-<td style="text-align: right;">3,046,340</td>
-<td style="text-align: right;">1,945,369</td>
-<td style="text-align: right;">36.1%</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.1 Sol</td>
-<td style="text-align: right;">855</td>
-<td style="text-align: right;">854</td>
-<td style="text-align: right;">2,802,584</td>
-<td style="text-align: right;">1,845,255</td>
-<td style="text-align: right;">34.2%</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.2 Sol</td>
-<td style="text-align: right;">855</td>
-<td style="text-align: right;">854</td>
-<td style="text-align: right;">2,603,862</td>
-<td style="text-align: right;">1,646,779</td>
-<td style="text-align: right;">36.8%</td>
-</tr>
-</tbody>
-</table>
-<p>Luna got 29 more problems right and the number of tokens went from about 10.6 million to 5.2 million. The median saving was <strong>zero</strong>. On only 420 of the 855 problems did the version with more tools use fewer tokens. What on earth is going on here?</p>
+<p>The other three models passed all 99 programming tasks with Pi alone. Luna missed ten migrations, which at least gave it some room to improve. The two 26s in the first row conceal quite a bit of disagreement. Luna solved 20 migrations both ways, six with Pi alone, six with the extra tools and four with neither. Resampling the twelve API changes, keeping all three languages together, gives a 95% interval from six fewer to six more migrations.</p>
+<p>There was considerably more room for improvement on the Lean problems. Of the 28 theorems Luna missed with Pi, it proved two with all the tools. It also missed five of the nine it had proved with Pi. It used 7% fewer total tokens for the 37 proofs with all fourteen tools than it did with Pi alone.</p>
 <figure>
-<img src="/research/drafts/emend-harness/figures/fig2_mix.svg" alt="Of the 855 problems, 92 exercises in composing results from the topology project accounted for 15 of the 29 extra correct answers and about 4.64 million of the 5.39 million tokens Luna saved." />
-<figcaption aria-hidden="true">Of the 855 problems, 92 exercises in composing results from the topology project accounted for 15 of the 29 extra correct answers and about 4.64 million of the 5.39 million tokens Luna saved.</figcaption>
+<img src="/research/drafts/emend-harness/figures/fig1_pairs.svg" alt="For each model and comparison, the counts show problems solved only before and only after adding tools. Dots show the change in pass rate and the percentage of total tokens saved. A negative saving means the model used more tokens. Lines cover the middle 95% of 10,000 resamples of problem families." />
+<figcaption aria-hidden="true">For each model and comparison, the counts show problems solved only before and only after adding tools. Dots show the change in pass rate and the percentage of total tokens saved. A negative saving means the model used more tokens. Lines cover the middle 95% of 10,000 resamples of problem families.</figcaption>
 </figure>
-<p>Among the things we’d done to generate more problems was to ask for proofs that consisted of stringing together a sequence of implications. E.g. if we can show that a space has property <span class="math inline">\(A\)</span>, and we know that <span class="math inline">\(A\)</span> implies <span class="math inline">\(B\)</span> and <span class="math inline">\(B\)</span> implies <span class="math inline">\(C\)</span>, then we can show it has property <span class="math inline">\(C\)</span>. There are some variations involving maps between spaces. These are called routes and transfers in the data.</p>
-<p>It turns out that if you have a catalog of lemmas giving you implications between properties of topological spaces, a computer can also do a pretty good job of finding a sequence of implications. The <code>goals</code> tool can suggest such a sequence. Luna went from 77/92 to 92/92 and used fewer tokens on <strong>every one</strong> of the 92.</p>
-<p>How much work did that leave Luna? We tried <a href="https://github.com/lucaswiman/emend/blob/5f14dd9aee8ea0ed7ff4055255c9352184bacf00/benchmarks/agent/RESULTS.md#how-much-did-the-model-contribute">writing a program</a> that took the plan and printed out a proof. On the test set that got all 40 routes and 40 of the 44 transfers right. After fixing a bug in the program it got all 44.</p>
-<p>For a somewhat more relevant comparison to the harder theorems above, we had 196 Lean problems without the compiled project, including 120 from Lean Workbook. There Luna went from 156 to 162. The interval for the change in pass rate was −1.1 to +11.8 percentage points.</p>
-<p>The same 92 problems account for 85% of the savings for Terra, 96% for GPT-6.1 Sol and 85% for GPT-6.2 Sol. All three models got all 92 right either way. Take out those problems and the 111 API migrations. On the remaining 652, Luna saved 5.7%, Terra saved 7.1%, GPT-6.1 Sol used 3.7% more tokens and GPT-6.2 Sol saved 5.0%. All four intervals include zero.</p>
-<p>I was curious what the two versions of Sol had managed to get wrong. The one GPT-6.1 Sol missed was a Lean Workbook problem asking you to prove that if <span class="math inline">\(x+y=3\)</span> and <span class="math inline">\(x^2+y^2-xy=4\)</span>, then</p>
-<p><span class="math display">\[x^4+y^4+x^3y+xy^3=36.\]</span></p>
-<p>E.g. factor the left hand side as <span class="math inline">\((x+y)(x^3+y^3)=(x+y)^2(x^2+y^2-xy)\)</span>. In the session with <code>goals</code> the model looked at the goal and didn’t try a single proof.</p>
-<p>GPT-6.2 Sol missed a Rust problem where the new API takes the number of attempts and the old one took the number of retries. The exercise says to preserve the behavior for <em>all</em> signed inputs. Its solution made the fairly reasonable assumption that there’s no such thing as a negative number of retries. This passed both public tests. Removing just the lower bound made it pass all the tests. I’d be pretty dubious about inferring from either of these examples that the extra tools hurt.</p>
-<section id="budget" class="level3">
-<h3>How long do you give it?</h3>
-<p>Four calls seemed like a pretty short session. It is. We gave the model up to <strong>40 calls, including up to 16 attempts at a proof</strong>, and looked at how many theorems it had proved after each call.</p>
+<p>Offering the six refactoring tools increased total token use in all twelve comparisons with Pi. The effect is particularly easy to see on Terra’s 63 function exercises. Terra never called an emend tool. With Pi it generated 12,284 tokens. With the extra tools it generated 12,295. Total tokens went from 240,547 to 344,401, a 43% increase.</p>
+<p>Where did 104,000 extra tokens come from? In <a href="/research/drafts/emend-harness/data/menu_input.csv">24 separate requests</a> that called no tools, adding the six tool descriptions and argument schemas cost about 396 input tokens on the first turn. Adding the four proof tools took another 154. Terra made 248 model calls with the refactoring tools available. At 396 tokens per call that would be 98,208 tokens.</p>
+<p>There’s a convenient check on this calculation. In fourteen pairs of sessions on the function exercises, the models made the same tool calls with the same arguments, got identical results and submitted identical files in the same number of turns. Over those 56 turns, input went from 49,340 to 71,428 tokens. That works out to 394 extra tokens per turn. These pairs were selected after the fact. The models could still have differed in what they said between calls.</p>
+<p>Total tokens include the input on <em>every</em> turn, including cached input, plus output. Reasoning already counts toward output. For example, if a shell command prints a long file and the model makes ten further calls, the file can contribute to the input count ten times. In the Terra example, <a href="/research/drafts/emend-harness/data/conditions.csv">uncached input</a> actually <em>fell</em> from 206,071 to 92,439 tokens. Cache reads went from 22,192 to 239,667. The change in total tokens says very little about the change in the bill.</p>
+</section>
+<section id="which-tools-did-the-models-use" class="level2">
+<h2>Which tools did the models use?</h2>
+<p>No model called <code>rewrite</code> in any of the 144 migration sessions that offered it. Across both conditions, the two versions of Sol passed all 144 of their migration sessions using <code>bash</code>, without once asking an editing tool to change the file. The advantage of replacing twelve edits with one is less obvious when the alternative is also one tool call.</p>
+<p>In the function exercises each starter had one editable function, <code>run</code>. The median length of the starter file was 53 characters. All 354 calls to Pi’s <code>edit</code> on these exercises supplied a single replacement. In the 252 sessions with emend available Luna called <code>search</code> once and <code>check</code> once. Those were the only two calls to emend.</p>
+<p>Luna made much more use of emend in Lean. Given all fourteen tools it called <code>search</code> on 31 of 37 problems, <code>lookup</code> on eight and <code>prove</code> on two. It can also check a proof by running Lean from the shell.</p>
 <figure>
-<img src="/research/drafts/emend-harness/figures/fig3_calls.svg" alt="Cumulative proofs out of 321 for the four models. The line at four calls marks a point in each session. Luna went from a lead of 89 proofs with the additional tools at call four to 21 by the end." />
-<figcaption aria-hidden="true">Cumulative proofs out of 321 for the four models. The line at four calls marks a point in each session. Luna went from a lead of 89 proofs with the additional tools at call four to 21 by the end.</figcaption>
+<img src="/research/drafts/emend-harness/figures/fig2_tools.svg" alt="Each number counts sessions that requested the tool at least once, out of the number given for that group. A session can count in several columns. “Any emend” counts sessions that requested at least one of the added tools. No model used references, set_component or rename in the main experiment." />
+<figcaption aria-hidden="true">Each number counts sessions that requested the tool at least once, out of the number given for that group. A session can count in several columns. “Any emend” counts sessions that requested at least one of the added tools. No model used <code>references</code>, <code>set_component</code> or <code>rename</code> in the main experiment.</figcaption>
 </figure>
-<p>With the extra tools Luna had got 79 proofs after one call vs. 104 without them. After two calls it was ahead 211 to 119. If you ask for the goals and possible lemmas on the first call, the earliest you can possibly prove the result is on the second call.</p>
-<p>At four calls the score was 244 to 155. But the model without <code>goals</code> proved another 111 theorems and the one with it proved another 43, leaving us at 287 to 266. These are <a href="/research/drafts/emend-harness/data/lean_calls.csv">prefixes of the same runs</a>. I have no idea how a model that was <em>told</em> it had only four calls would behave.</p>
-<p>Terra had a lead of <strong>99 proofs</strong> after four calls (276 vs. 177). Both versions wound up proving exactly the same 320 theorems. The picture is quite different on the 37 harder problems. At four calls Luna had proved one theorem without the extra tools and none with them. GPT-6.2 Sol had proved 16 and 20 respectively, and went on to prove all 37 either way.</p>
+<p>Comparing the problems on which Luna used <code>lookup</code> to the ones on which it didn’t would give the model some say in which problems went into each group. For instance, it might need help finding a lemma only on the hardest problems. The paired comparison measures the effect of <em>offering</em> the tools.</p>
 </section>
+<section id="what-if-luna-gets-instructions" class="level2">
+<h2>What if Luna gets instructions?</h2>
+<p>A separate experiment assigned the same 36 migrations and 37 proofs twice more with GPT-6 Luna. One run used the original instructions. The other added a <a href="https://github.com/lucaswiman/emend/blob/5070da74f9e2257286732c0d799492c585b2e67d/benchmarks/agent/pi_study.py#L62-L72">short guide</a> to every condition. The guide tells Luna to try <code>rewrite</code> first if available, gives an example and suggests a script or a batch of exact edits otherwise. For Lean it suggests starting with <code>goals</code> when available and using source search and the compiler otherwise.</p>
+<figure>
+<img src="/research/drafts/emend-harness/figures/fig3_guide.svg" alt="Two fresh Luna schedules. Each pair of columns gives results with the original instructions and with a guide, keeping the tool set fixed. Token counts are sums over the tasks. The last column counts sessions that included a call to at least one emend tool." />
+<figcaption aria-hidden="true">Two fresh Luna schedules. Each pair of columns gives results with the original instructions and with a guide, keeping the tool set fixed. Token counts are sums over the tasks. The last column counts sessions that included a call to at least one emend tool.</figcaption>
+</figure>
+<p>The guide changed how Luna looked for lemmas. On the 36 theorems with a complete comparison in both runs, requests for <code>goals</code> went from two sessions to 22, <code>lookup</code> from one to 17 and <code>prove</code> from zero to four. None of the six calls to <code>prove</code> saved a proof. Luna still solved six problems with the full set of tools by editing the file directly.</p>
+<p>On the migrations, requests for <code>rewrite</code> went from zero sessions to three. Two of those three passed. The guide also told Luna how to do the migrations using Pi alone. Did it change the advantage of offering emend?</p>
+<p>With the original instructions Luna solved 25 migrations using Pi and 24 with refactoring. With the guide it solved 27 and 23. The difference went from one fewer to four fewer. The <a href="/research/drafts/emend-harness/data/interactions.csv">95% interval for that change</a> runs from 33 percentage points worse to 14 better. The corresponding difference on the Lean problems was two fewer with all the tools in each run.</p>
 </section>
-<section id="first-answer" class="level2">
-<h2>Do you need to start an agent at all?</h2>
-<p>For most of the programming problems it seemed a bit silly to pay for a whole interactive session if the first thing the model would have written was already correct.</p>
-<p>We tried the following on the recorded runs. Take the single answer with no tools. Run the two public tests. If they pass, use it. Otherwise throw it away, start the agent with <code>rewrite</code> on the <em>original</em> file, and charge for both sessions. Use the private tests to score the result. In particular we don’t get to decide whether to start the agent on the basis of the private tests.</p>
-<p>For Luna on the harder migrations this got <strong>34/36</strong> in 138,802 tokens. Running the agent every time got 33/36 in 365,969 tokens. Eleven of the 36 single answers failed the public tests. The agent fixed nine of those. On one problem the single answer passed and the agent would have got it wrong.</p>
-<p>We came up with this rule after looking at the migrations, so we tried it on some other programs.</p>
-<p>On the original 48 test programs, the comparison with the same version of the tools used in the 855-problem experiment was as follows. “Retries” counts how often the single answer failed the public tests and we started a new session. The first token column includes the single answers and the retries.</p>
-<table style="width:100%;">
-<colgroup>
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: left;">GPT model</th>
-<th style="text-align: right;">One answer</th>
-<th style="text-align: right;">Retries</th>
-<th style="text-align: right;">With retries</th>
-<th style="text-align: right;">Agent alone</th>
-<th style="text-align: right;">Tokens with retries</th>
-<th style="text-align: right;">Tokens, agent alone</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;">6 Luna</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">43</td>
-<td style="text-align: right;">42</td>
-<td style="text-align: right;">117,452</td>
-<td style="text-align: right;">258,974</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.1 Terra</td>
-<td style="text-align: right;">43</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">46</td>
-<td style="text-align: right;">48</td>
-<td style="text-align: right;">54,480</td>
-<td style="text-align: right;">94,434</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.1 Sol</td>
-<td style="text-align: right;">45</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">45</td>
-<td style="text-align: right;">48</td>
-<td style="text-align: right;">47,997</td>
-<td style="text-align: right;">95,989</td>
-</tr>
-<tr>
-<td style="text-align: left;">6.2 Sol</td>
-<td style="text-align: right;">45</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">52,332</td>
-<td style="text-align: right;">103,353</td>
-</tr>
-</tbody>
-</table>
-<p>I thought it was rather funny that on this set of problems the rule for deciding when to start an agent with GPT-6.1 Sol was equivalent to never starting one. All 48 single answers passed the public tests, including all three wrong answers. The agent got all three right.</p>
-<p>On the 44 training examples all four models got 44/44 with the agent, and also if we tried the single answer first. In the latter case we used 70–74% fewer tokens.</p>
-<p>These are <a href="/research/drafts/emend-harness/data/first_answer.csv">estimates from existing sessions</a>. For the original test set we also have a later version of the interactive agent. With that version, Luna got 47/48 either way and the rule saved 37.4% of the tokens. It’s possible for a wrong program to pass both public tests, in which case you’d lose the opportunity to fix it.</p>
+<section id="what-if-the-only-extra-tool-is-rewrite" class="level2">
+<h2>What if the only extra tool is <code>rewrite</code>?</h2>
+<p>A <a href="https://github.com/lucaswiman/emend/blob/2c1d1ed0c8aa219bf2a20cfca03a262711e265b8/benchmarks/agent/PI_STUDY.md#offering-only-the-migration-tool">separate comparison</a> gave Luna the same programming guide and three fresh sessions per migration. One had Pi’s four tools, one added just <code>rewrite</code> and one added all six refactoring tools.</p>
+<p>Luna never used <code>rewrite</code> in the 35 complete comparisons where it was the only extra tool. It used it once with all six available. The counts of passing solutions were 25, 25 and 26.</p>
+<p>Of the 25 problems solved in each condition, only 17 were the same. There were eight problems that Luna solved only with Pi and eight that it solved only with Pi plus a tool it never called. That gives some idea of how much variation to expect from one sample of these tasks. Total tokens fell by 6% with just <code>rewrite</code> available. The interval runs from a 24% increase to a 28% decrease.</p>
 </section>
-<section id="iteration" class="level2">
-<h2>What did changing the prompts do?</h2>
-<p>There are actually two quite different questions you could answer by comparing two versions of the harness. So far I’ve been talking about giving a model more tools. We also ran a bunch of experiments with those tools available <strong>on both sides</strong>, trying to make them more useful to Luna.</p>
-<p>One thing we tried was to suggest naming the arguments to a rewrite by role, trying a boundary case and undoing the last rewrite if it went wrong. On a pilot we went from 120/126 to 125/126. Three experiments with proof hints went 42 → 40 out of 48, 134 → 132 out of 144 and 152 → 149 out of 164. We kept the editing instructions and some fixes to lookup, and backed out the proof hints.</p>
-<p>The revised harness did quite a bit better on the harder problems (25 → 41 out of 73, using 21.7% fewer tokens) and slightly worse on the original ones (817 → 814 out of 855, using 12.6% more tokens). It got five more of the 174 file edits right and eight fewer proofs.</p>
-<p>Did we manage to break something in the prover? We tried replaying each of the two sets of Lean actions against both versions of the tools. On 269 of the 321 problems each set of actions produced exactly the same replies on both versions. That includes eight of the fourteen problems the new version lost and four of the six it gained. On the other 52 the first difference was in the results of a lookup. Obviously this doesn’t tell us how the model would have reacted to getting a different reply.</p>
-<p>We also tried turning reasoning off, keeping the tools fixed. Luna got 813 vs. 807 with low reasoning and used 13.7% <strong>more</strong> tokens. Both intervals include zero change.</p>
-</section>
-<section id="local" class="level2">
-<h2>A model I could run on an 8 GB card</h2>
-<p>Luna’s a rather dubious proxy for a small model. So we also tried <a href="https://huggingface.co/Qwen/Qwen3-1.7B-GGUF">Qwen3-1.7B</a> on an 8 GB RTX 4060 Ti. We used the Q8_0 quantization, turned thinking off and had llama.cpp constrain the output to JSON.</p>
-<p>On the 17 development exercises we tried greedy decoding, sampling, and sampling with fairly strong restrictions on which tool it could call next. E.g. if the editor told it there were repeated calls, and <code>rewrite</code> was available, it <em>had</em> to use <code>rewrite</code> first. On a proof it had to start with <code>goals</code> if available, and follow any request for information with <code>prove</code>. It still had to come up with the arguments. The <a href="https://github.com/lucaswiman/emend/blob/5f14dd9aee8ea0ed7ff4055255c9352184bacf00/benchmarks/local_mcp.py#L75-L128">rules for what to allow</a> use only the task, tool descriptions and replies available to the model.</p>
-<p>With the restrictions we got 0, 2 and 6 correct respectively with one answer, the editor or proof checker, and the extra tools. Three of the six were translations of the same argument swap. This was our best result on the development set. We kept those settings and tried some more problems.</p>
+<section id="does-the-location-of-the-source-files-matter" class="level2">
+<h2>Does the location of the source files matter?</h2>
+<p>A Lean import such as <code>Mathlib.Topology.Basic</code> suggests a path ending in <code>Mathlib/Topology/Basic.lean</code>. The instructions gave the root directory <code>/mathlib</code>. The actual file was <code>/mathlib/Topology/Basic.lean</code>. In 403 of the 444 main Lean sessions at least one request mentioning <code>/mathlib/Mathlib</code> produced an error.</p>
+<p>A <a href="https://github.com/lucaswiman/emend/blob/e1d573bc2656c5ae47c969c5b629a1dde50bf368/benchmarks/agent/PI_STUDY.md#lean-source-layout">second experiment</a> ran Luna on all 37 proofs with each of two directory layouts. Both runs used the same instructions, the same version of the search code and the same order of problems and tool sets. The second layout put the file at <code>/mathlib/Mathlib/Topology/Basic.lean</code>, where the model usually looked.</p>
 <table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">Qwen3-1.7B</th>
-<th style="text-align: right;">One answer</th>
-<th style="text-align: right;">Editor or proof checker</th>
-<th style="text-align: right;">Also <code>rewrite</code> or <code>goals</code></th>
+<th style="text-align: left;">Tool set</th>
+<th style="text-align: right;">Sessions with a path error</th>
+<th style="text-align: right;">Proofs accepted</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">Original test set</td>
-<td style="text-align: right;">0/194</td>
-<td style="text-align: right;">2/194</td>
-<td style="text-align: right;">1/194</td>
+<td style="text-align: left;">Pi</td>
+<td style="text-align: right;">34 → 2</td>
+<td style="text-align: right;">8 → 7</td>
 </tr>
 <tr>
-<td style="text-align: left;">Harder exercises</td>
-<td style="text-align: right;">0/73</td>
-<td style="text-align: right;">0/73</td>
-<td style="text-align: right;">0/73</td>
+<td style="text-align: left;">Pi + refactoring</td>
+<td style="text-align: right;">32 → 13</td>
+<td style="text-align: right;">11 → 4</td>
 </tr>
 <tr>
-<td style="text-align: left;">Sample of training problems</td>
-<td style="text-align: right;">7/56</td>
-<td style="text-align: right;">9/56</td>
-<td style="text-align: right;">6/56</td>
+<td style="text-align: left;">Pi + refactoring + proof tools</td>
+<td style="text-align: right;">33 → 6</td>
+<td style="text-align: right;">9 → 3</td>
 </tr>
 </tbody>
 </table>
-<p>The two were a Python edit and a TypeScript edit. The one was a topology theorem. One mildly reassuring result was that on the twelve standard I/O problems in the training sample, where both versions had exactly the same tools, all 37 turns matched, down to the token counts. Unfortunately they got all twelve wrong.</p>
-<section id="a-fairly-embarrassing-bug" class="level3">
-<h3>A fairly embarrassing bug</h3>
-<p>A suggestion for a rewrite used to look something like this.</p>
-<pre class="text"><code>12 × alarm($A, $B, $C)</code></pre>
-<p>What you’re supposed to put in the pattern field is <code>alarm($A, $B, $C)</code>. What Qwen put in the pattern field on its first try, on <strong>every single one of the 36 problems</strong>, was the whole line, including the count. Of 78 calls to <code>rewrite</code>, 77 included the multiplication sign and only one changed a file.</p>
-<p>I was curious how many problems we’d have solved if we’d just deleted the count. We took each of the original first calls, removed the count, left the replacement alone, and checked the result on the original file. Now 21 of the 36 calls changed the file. <strong>None passed the tests.</strong> We did the same thing on 14 of the original test problems. Six edits, no passes.</p>
-<p>We <a href="https://github.com/lucaswiman/emend/blob/5f14dd9aee8ea0ed7ff4055255c9352184bacf00/benchmarks/agent/LOCAL.md#a-formatting-problem-on-the-challenge">changed the interface</a> to give it one copyable pattern per line in order of frequency. We checked all 259 suggested patterns on the two sets of exercises by using them to rename the function and then undoing the change. We haven’t measured what that does to the model’s success rate. All the results above are from before the change.</p>
-<p>One thing you could do for Qwen is stop it when it’s repeating itself. If the same action or sequence of actions with the same arguments occurred three times in a row, we tried ending the session there and grading the result. On the six interactive runs in the table this would have saved between 56.6% and 85.4% of the tokens, without changing any grades. Which is perhaps less impressive when there are so few grades to change.</p>
+<p>The number of sessions with an error on a request for the prefixed path fell from 99 to 21 out of 111. Luna proved fewer theorems in all three conditions.</p>
+<p>The most surprising change was with the six refactoring tools. They went from three additional proofs to three fewer, a swing of six problems. The <a href="/research/drafts/emend-harness/data/interactions.csv">interval for that change</a> runs from eleven fewer to one fewer. Omitting every problem that required a retry in either layout leaves 26 theorems and reduces the swing to two. With one answer per cell and several such comparisons, the size of the effect is hard to pin down.</p>
 </section>
+<section id="what-would-training-change" class="level2">
+<h2>What would training change?</h2>
+<p>The motivating question is whether a small model could learn a handful of operations that let it do something it otherwise couldn’t manage reliably. In LeanDojo, for example, <a href="https://arxiv.org/abs/2306.15626">ReProver</a> learns to select premises from examples of their use in proofs <span class="citation" data-cites="yang2023leandojo">(K. Yang et al. 2023)</span>. None of the four models here received training on emend as part of this experiment. Luna is a proxy for a smaller model.</p>
+<p>The migration tasks separate two questions. Can the model work out that the alarm should ring at <code>start_ms + delay_s * 1000 - early_ms</code>? Can it turn that formula into the right twelve edits? With <code>rewrite</code>, getting the second step right amounts to expressing the formula as a pattern and replacement. A useful training experiment would grade both steps. Give the model the formula on a random subset of the problems, vary whether <code>rewrite</code> is available and reserve entire API changes for evaluation. A Python version of an exercise seen in Rust would make a poor test of generalization.</p>
+<p>A similar experiment in Lean could supply the name of a useful lemma on some problems and leave it to the model to find on others. The outcome in both cases would be whether Lean accepts the finished proof. Counting calls to <code>lookup</code> would reward precisely the behavior that the prompt experiment found easy to elicit.</p>
 </section>
-<section id="measurement" class="level2">
-<h2>Some details about the experiment</h2>
-<p>The <a href="https://github.com/lucaswiman/emend/pull/302">environment</a> has a reset operation that gives you a problem and a fresh workspace. An action gets you back an observation. At the end a separate grader gives you a reward of zero or one. The intention is that you can use this for reinforcement learning. Quite a few of the training problems are <a href="https://github.com/lucaswiman/emend/blob/5f14dd9aee8ea0ed7ff4055255c9352184bacf00/benchmarks/agent/data/SOURCES.md">adapted</a> from Lean Workbook, OpenEuroLLM Code RLVR, Exercism and Multi-SWE-RL. Some of these are public enough that the model could easily have seen them before.</p>
-<p>We tested the programs on private cases. That’s obviously only as good as the tests. For proofs we ran a separate Lean process with the original statement and allowed only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code> as axioms. The topology and workbook exercises use Lean 4.37.0-rc1. All four GPT models ran at low reasoning for the main comparisons. The other prompt and reasoning experiments were on Luna.</p>
-<p>Each session starts with a new conversation, workspace and tool process. We varied which side of a pair went first, balancing that within groups. The models couldn’t see the grader or the other attempts. The limits were 40 tool calls, 16 proof submissions, 900 seconds and 12,000 output tokens. Pi checks the output budget at message boundaries, so you can go over.</p>
-<p>We counted tokens for every turn, including the ones where the model failed. We added the uncached input, cache reads, cache writes and output that Pi reported. Reasoning tokens are already included in output. If you send the same 1,000 tokens ten times that counts as 10,000 tokens, even if nine of the requests were cache hits. Different tokens can have very different prices.</p>
-<p>We counted wrong answers, timeouts and sessions that hit the token limit. On the notes, that includes one Luna session that ended in an error after 14 rejected proofs and two whole files where it ran out of output tokens. A service error in the paired comparison could trigger a new pair of sessions, at most twice. The 29 <a href="/research/drafts/emend-harness/data/studies.csv">paired experiments</a> contain 11,494 pairs of sessions. We replaced another 46 pairs in this fashion. In the six new experiments with Terra and Sol this happened once. GPT-6.2 Sol got both versions of that problem right on the rerun. We’ve included the reported token counts for superseded attempts in the ledger.</p>
-<p>The original runs used Pi’s existing review settings. For the <a href="/research/drafts/emend-harness/data/reruns.csv">separate reruns</a> we turned Guardian off inside the sandbox. Those reruns are counted where indicated in the first figure and the whole-note table. The other tables keep the original results. The rerun table also gives the total tokens used by both attempts.</p>
-<p>We found two more interruptions in the older Luna experiments and repeated both pairs in the same order on the original builds. On one problem, both agents now proved the theorem, adding one success to the version with <code>goals</code>. On the other, they tried 15 and 16 proofs respectively, all of which failed.</p>
-<p>An independent grader agreed on all 5,568 sessions in the six paired Terra and Sol experiments. It also rejected the same 511 unsuccessful proofs. We also took the recorded actions and ran them again against the same versions of emend. In 5,550 cases we got exactly the same replies, submission and grade. Another 17 matched once we included Pi’s argument checks. Pi had rejected 18 requests before sending them to emend. That leaves the Terra proof where Guardian lost its connection. We could check the grade, but there’s no reply from the tool to reproduce. All six sessions in the three pairs we ran again with Guardian disabled replayed exactly.</p>
-<p>The <a href="/research/drafts/emend-harness/data/local.csv">local runs</a> used a 32,768 token context, no prompt caching, and a seed chosen per task and turn. We replayed all 969 Qwen sessions against the tools and graders. For the <a href="/research/drafts/emend-harness/data/local_limits.csv">shorter runs</a> we kept the original decisions up to the cutoff and regraded the resulting files.</p>
-<p>In the main comparisons we have one retained observation per task and condition. To get some idea how sensitive the answers are to the choice of problems, we resampled whole families of tasks 10,000 times, keeping the two sessions and the different language versions together. The intervals are the middle 95% of the resulting differences in pass rates or ratios of token counts. One family has 120 workbook problems in it. You could reasonably object to how we grouped the problems. In any case these intervals tell us very little about what would happen if we asked the same model to solve the same problems again.</p>
-<p>The <a href="/research/drafts/emend-harness/DATA.md">data and replay instructions</a> say which parts of this you can reproduce from the published files. Replaying a recording checks what the tools returned and whether the answer worked. Pinning a seed for the order of the problems doesn’t make a hosted model give you the same answers.</p>
-</section>
-<section id="what-id-like-to-try-next" class="level2">
-<h2>What I’d like to try next</h2>
-<p>I’m still interested in training a small model to do this, particularly given the enormous difference in how much code Terra had to write. I’d start by asking two much easier questions.</p>
-<p>If I give it the <em>replacement</em>, can it pick out the right calls to change? If I give it the <em>pattern</em>, can it work out what to replace them with?</p>
-<p>For the alarm clock example, I’d be quite interested in how often it could get the units and order of operations right given <code>alarm($START, $DELAY, $EARLY)</code>. I could generate a fairly large number of tests for that at very little cost, including e.g. expressions with a sum where the delay goes. I’d keep entire API changes out of the training set, across all the languages. I’d also include problems where the right answer is that you can’t safely do the migration with a single rewrite. Consider <code>read_clock()</code> again.</p>
-<p>If I can’t get it to do these two things separately, I suspect giving it a zero every time it fails to do both of them at once is going to be a fairly inefficient way of teaching it.</p>
-</section>
-<section id="references" class="level2 unnumbered">
-<h2 class="unnumbered">References</h2>
+<section id="checks-and-limitations" class="level2">
+<h2>Checks and limitations</h2>
+<p>Each run started with fresh files, tool processes and a new conversation. Each schedule calls for one complete comparison per problem. The <a href="https://github.com/lucaswiman/emend/blob/5070da74f9e2257286732c0d799492c585b2e67d/benchmarks/agent/PI_STUDY.md">main protocol</a> fixes the instructions and order, balances the order of tool sets within each language and allows 40 calls, 12,000 output tokens checked after each response and 15 minutes. The grader scores the final file even when a limit stops the session.</p>
+<p>The thirteen schedules called for 1,932 sessions. If a request was interrupted, the runner repeated every condition on that problem in fresh sessions, at most twice. It never retried a wrong answer. All 1,236 sessions in the main comparison have scores. One theorem in the prompt comparison and one migration in the three-way comparison exhausted their retries. For the theorem, the analysis omits all three tool sets under both prompts. For the migration it omits all three tool sets. That leaves 1,923 matched sessions. Excluding every problem that needed a retry left all the main differences in numbers of passes unchanged.</p>
+<p>The programming grader restores the fixtures and runs hidden cases. On migrations it also checks the twelve direct calls and limits edits to the specified bodies. The Lean grader checks the proposed proof against the original theorem, recompiles it and audits its axioms. The reference solutions passed and the unchanged starters failed. Pi’s system prompt also displayed its launcher’s working directory. The tools ran in <code>/project</code> in all conditions, as specified in the task instructions. The discrepancy could affect requests involving paths. The <a href="/research/drafts/emend-harness/data/tools.json">tool descriptions</a> and linked revisions are the ones used in these comparisons. The current wrapper includes more guidance in the argument descriptions. Its token overhead may differ.</p>
+<p>The intervals resample related tasks together, e.g. the three translations of a migration. They hold the model’s answers fixed. Running the agent again can change the result even on exactly the same task. Several models already passed nearly everything with Pi alone. These problems were used during development. Measuring generalization would take a fresh set. The <a href="/research/drafts/emend-harness/DATA.md">data and reproduction notes</a> give the sampling procedure and checks.</p>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
 <div id="ref-yang2024swe" class="csl-entry" role="listitem">
 Yang, John, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir Press. 2024. <span>“<span class="nocase">SWE-agent</span>: Agent-Computer Interfaces Enable Automated Software Engineering.”</span> arXiv. <a href="https://doi.org/10.48550/arXiv.2405.15793">https://doi.org/10.48550/arXiv.2405.15793</a>.

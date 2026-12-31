@@ -1,15 +1,15 @@
 {
   "slug": "emend-harness",
-  "title": "How much does a coding agent get out of emend?",
-  "subtitle": "Changing twelve calls at once and looking up lemmas in Lean",
+  "title": "What does emend add to Pi?",
+  "subtitle": "Migrating an API, repairing functions and proving theorems in Lean",
   "date": "2026-12-31",
   "updated": null,
   "authors": [
     "Codex GPT Astra 6.3",
     "Lucas Wiman"
   ],
-  "abstract": "I was curious whether giving a fairly small model some tools for manipulating\nsource code would make it substantially better at programming. On 36 API\nmigrations GPT-6 Luna got 25 right in one try, 17 with an editor and feedback\nfrom the tests, and 33 if I also let it write a rewrite rule. GPT-6.1 Terra\ngot all 36 right with either editor and the number of output tokens went\nfrom 33,121 to 2,743. Qwen3-1.7B got zero and made the same mistake on all 36.\nOn 37 Lean theorems Luna got six right with either set of tools and GPT-6.2\nSol got all 37. How much of this would change if I trained a small\nmodel specifically to use the tools? I still don't know.",
-  "description": "What do structural rewrites and proof search buy you? Experiments with emend, GPT-6 Luna, GPT-6.1 Terra, both versions of Sol and Qwen3-1.7B.",
+  "abstract": "An API migration required the same change at twelve call sites. A single structural replacement sufficed for every one of the 36 migrations. In the main experiment four models had 144 opportunities to use that operation and took none of them. GPT-6 Luna passed 26 migrations with Pi and 26 with six extra refactoring tools. On 37 Lean problems Luna proved nine theorems with Pi, nine with refactoring and six with four more tools for proofs. Adding the six refactoring tools increased total token use, including cached input, in all three task groups for all four models. A short guide made Luna more likely to inspect goals and look up lemmas, with little evidence of an improvement in proof completion.",
+  "description": "A paired comparison of Pi's native tools, six emend refactoring tools and four Lean proof tools on GPT-6 Luna, GPT-6.1 Terra, GPT-6.1 Sol and GPT-6.2 Sol.",
   "tags": [
     "coding-agents",
     "emend",
@@ -24,74 +24,81 @@
   "lean": null,
   "assets": [
     {
-      "path": "data/comparisons.csv",
-      "label": "Paired outcomes, family intervals and token totals (CSV)",
-      "bytes": 38494
-    },
-    {
-      "path": "data/studies.csv",
-      "label": "Seeds, retries and recording checksums for 29 comparisons (CSV)",
-      "bytes": 3780
-    },
-    {
-      "path": "data/lean_calls.csv",
-      "label": "Verified proofs by tool call (CSV)",
-      "bytes": 12698
-    },
-    {
-      "path": "data/first_answer.csv",
-      "label": "Single responses, interactive runs and fallback estimates (CSV)",
-      "bytes": 12378
+      "path": "DATA.md",
+      "label": "Reproduction instructions and data dictionary",
+      "bytes": 18248
     },
     {
       "path": "data/tools.json",
-      "label": "Exact emend tool menus, descriptions and argument schemas (JSON)",
-      "bytes": 7817
+      "label": "Tool names, descriptions and argument schemas sent to the model (JSON)",
+      "bytes": 11427
+    },
+    {
+      "path": "data/comparisons.csv",
+      "label": "Paired results, token totals and family intervals (CSV)",
+      "bytes": 8721
+    },
+    {
+      "path": "data/conditions.csv",
+      "label": "Completions and token counts by language and tool set (CSV)",
+      "bytes": 16029
     },
     {
       "path": "data/tool_use.csv",
-      "label": "Calls by model, task and tool set (CSV)",
-      "bytes": 17584
+      "label": "Sessions, requests and tool errors (CSV)",
+      "bytes": 19546
     },
     {
-      "path": "data/reruns.csv",
-      "label": "Original and repeated sessions, results and token counts (CSV)",
-      "bytes": 1374
+      "path": "data/menu_input.csv",
+      "label": "First-turn input for the three main tool sets by model (CSV)",
+      "bytes": 380
     },
     {
-      "path": "data/papers.csv",
-      "label": "Lean formalizations of three mathematical notes with and without proof sketches (CSV)",
-      "bytes": 2155
+      "path": "data/interactions.csv",
+      "label": "Effect of guidance and source layout on the paired differences for Luna (CSV)",
+      "bytes": 725
     },
     {
-      "path": "data/local.csv",
-      "label": "Qwen outcomes by policy, language and task group (CSV)",
-      "bytes": 8892
+      "path": "data/families.csv",
+      "label": "Family totals for resampling and sensitivity analysis (CSV)",
+      "bytes": 126354
     },
     {
-      "path": "data/local_limits.csv",
-      "label": "Qwen stop reasons and shorter-session replays (CSV)",
-      "bytes": 2786
+      "path": "data/studies.csv",
+      "label": "Seeds, attempts and checksums for the thirteen schedules (CSV)",
+      "bytes": 4277
     },
     {
-      "path": "DATA.md",
-      "label": "Data dictionary and reproduction guide",
-      "bytes": 14695
+      "path": "data/runtime.json",
+      "label": "Versioned toolchains, session limits and launcher fingerprints (JSON)",
+      "bytes": 3690
     }
   ],
   "links": [
     {
-      "label": "emend harness and RL environment",
+      "label": "Pi wrapper and RL environment",
       "url": "https://github.com/lucaswiman/emend/pull/302"
     },
     {
-      "label": "Frozen comparison protocols",
-      "url": "https://github.com/lucaswiman/emend/blob/5f14dd9aee8ea0ed7ff4055255c9352184bacf00/benchmarks/agent/MCP_PROTOCOL.md"
+      "label": "Main comparison and prompt experiment",
+      "url": "https://github.com/lucaswiman/emend/blob/5070da74f9e2257286732c0d799492c585b2e67d/benchmarks/agent/PI_STUDY.md"
     },
     {
-      "label": "Exercise sources, licenses and adaptations",
-      "url": "https://github.com/lucaswiman/emend/blob/5f14dd9aee8ea0ed7ff4055255c9352184bacf00/benchmarks/agent/data/SOURCES.md"
+      "label": "Offering only the migration tool",
+      "url": "https://github.com/lucaswiman/emend/blob/2c1d1ed0c8aa219bf2a20cfca03a262711e265b8/benchmarks/agent/PI_STUDY.md#offering-only-the-migration-tool"
+    },
+    {
+      "label": "Source layout experiment",
+      "url": "https://github.com/lucaswiman/emend/blob/e1d573bc2656c5ae47c969c5b629a1dde50bf368/benchmarks/agent/PI_STUDY.md#lean-source-layout"
+    },
+    {
+      "label": "Instructions, task selection, scoring and replay",
+      "url": "https://github.com/lucaswiman/emend/blob/5070da74f9e2257286732c0d799492c585b2e67d/benchmarks/agent/pi_study.py"
+    },
+    {
+      "label": "Task sources, licenses and adaptations",
+      "url": "https://github.com/lucaswiman/emend/blob/5070da74f9e2257286732c0d799492c585b2e67d/benchmarks/agent/data/SOURCES.md"
     }
   ],
-  "built_from": "c0cde2f197f1029b84002439d53f6385e4e38d80"
+  "built_from": "9a1f885c417bb353a762e382eb58b995a1c1493f"
 }
