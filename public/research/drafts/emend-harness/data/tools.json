@@ -1,0 +1,357 @@
+{
+  "description": "The two interactive conditions both run emend. For each profile these are the complete server menus in the frozen comparisons. The one-answer model receives no tools.",
+  "pi_prefix": "mcp__emend__",
+  "conditions": {
+    "one_answer": {
+      "tools": []
+    },
+    "editor_checker": {
+      "runner": "raw",
+      "comparison": "before"
+    },
+    "rewrite_goals": {
+      "runner": "emend",
+      "comparison": "after"
+    }
+  },
+  "profiles": {
+    "files": {
+      "editor_checker": [
+        "edit",
+        "read",
+        "undo",
+        "write"
+      ],
+      "rewrite_goals": [
+        "edit",
+        "read",
+        "rewrite",
+        "undo",
+        "write"
+      ]
+    },
+    "project": {
+      "editor_checker": [
+        "lookup",
+        "prove"
+      ],
+      "rewrite_goals": [
+        "goals",
+        "lookup",
+        "prove"
+      ]
+    },
+    "mathlib": {
+      "editor_checker": [
+        "lookup",
+        "prove",
+        "signatures"
+      ],
+      "rewrite_goals": [
+        "goals",
+        "lookup",
+        "prove",
+        "signatures"
+      ]
+    },
+    "stdio": {
+      "editor_checker": [
+        "write"
+      ],
+      "rewrite_goals": [
+        "write"
+      ]
+    },
+    "fixed_note_claim": {
+      "editor_checker": [
+        "lookup",
+        "prove",
+        "signatures"
+      ],
+      "rewrite_goals": [
+        "goals",
+        "lookup",
+        "prove",
+        "signatures"
+      ]
+    },
+    "whole_note": {
+      "editor_checker": [
+        "write"
+      ],
+      "rewrite_goals": [
+        "edit",
+        "read",
+        "rewrite",
+        "undo",
+        "write"
+      ]
+    }
+  },
+  "suites": {
+    "lean/bridges": {
+      "profile": "mathlib",
+      "signatures": 982,
+      "train": 20
+    },
+    "lean/checkpoints": {
+      "profile": "mathlib",
+      "signatures": 1366,
+      "test": 12
+    },
+    "lean/practice": {
+      "profile": "mathlib",
+      "signatures": 1366,
+      "train": 24
+    },
+    "lean/routes": {
+      "dev": 4,
+      "profile": "project",
+      "signatures": 427,
+      "test": 40
+    },
+    "lean/standalone": {
+      "challenge": 37,
+      "profile": "mathlib",
+      "signatures": 1366,
+      "test": 20
+    },
+    "lean/topology": {
+      "dev": 3,
+      "profile": "project",
+      "signatures": 274,
+      "test": 30
+    },
+    "lean/transfers": {
+      "dev": 4,
+      "profile": "project",
+      "signatures": 652,
+      "test": 44
+    },
+    "lean/workbook": {
+      "profile": "mathlib",
+      "signatures": 289,
+      "train": 120
+    },
+    "python/editing": {
+      "challenge": 12,
+      "dev": 2,
+      "profile": "files",
+      "test": 16
+    },
+    "python/exercism": {
+      "profile": "files",
+      "train": 12
+    },
+    "python/migration": {
+      "profile": "files",
+      "train": 24
+    },
+    "python/rlvr": {
+      "profile": "stdio",
+      "train": 120
+    },
+    "rust/editing": {
+      "challenge": 12,
+      "dev": 2,
+      "profile": "files",
+      "test": 16
+    },
+    "rust/exercism": {
+      "profile": "files",
+      "train": 12
+    },
+    "rust/migration": {
+      "profile": "files",
+      "train": 24
+    },
+    "rust/multiswe": {
+      "profile": "files",
+      "train": 6
+    },
+    "rust/rlvr": {
+      "profile": "stdio",
+      "train": 120
+    },
+    "typescript/editing": {
+      "challenge": 12,
+      "dev": 2,
+      "profile": "files",
+      "test": 16
+    },
+    "typescript/exercism": {
+      "profile": "files",
+      "train": 12
+    },
+    "typescript/migration": {
+      "profile": "files",
+      "train": 24
+    },
+    "typescript/multiswe": {
+      "profile": "files",
+      "train": 6
+    },
+    "typescript/rlvr": {
+      "profile": "stdio",
+      "train": 120
+    }
+  },
+  "definitions": {
+    "edit": {
+      "description": "Replace unique literal text and check. Set all_matches for every occurrence.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "all_matches": {
+            "default": false,
+            "type": "boolean"
+          },
+          "new": {
+            "type": "string"
+          },
+          "old": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "old",
+          "new"
+        ],
+        "type": "object"
+      },
+      "name": "edit"
+    },
+    "goals": {
+      "description": "Get full hypotheses, goals and suggested lemmas, initially or after a failed proof.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "goals"
+    },
+    "lookup": {
+      "description": "Find theorems by name or type. Use 1–3 fragments, e.g. \"IsCompact image\".",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "lookup"
+    },
+    "prove": {
+      "description": "Test a complete proof term, e.g. 'by simp'. First verified success wins. Do not include the declaration.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "proof": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "proof"
+        ],
+        "type": "object"
+      },
+      "name": "prove"
+    },
+    "read": {
+      "description": "Fetch missing source. Continue at the offset shown on long files.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "read"
+    },
+    "rewrite": {
+      "description": "Rewrite all matches and check. E.g. old($X, $Y) to new($Y, ($X) * 2).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pattern": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern",
+          "replacement"
+        ],
+        "type": "object"
+      },
+      "name": "rewrite"
+    },
+    "signatures": {
+      "description": "Run Lean #check on 1–8 exact names, including Mathlib lemmas outside lookup.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "names"
+        ],
+        "type": "object"
+      },
+      "name": "signatures"
+    },
+    "undo": {
+      "description": "Undo the last change to this file.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "undo"
+    },
+    "write": {
+      "description": "Submit the complete file and run the check.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object"
+      },
+      "name": "write"
+    }
+  },
+  "environment_action": {
+    "description": "End the episode and grade the current submission.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "name": "finish"
+  },
+  "termination": "Only the RL environment exposes finish. Pi can end its conversation. A verified proof ends an interactive session. The local Qwen controller narrows the menu on each turn as described in DATA.md."
+}
