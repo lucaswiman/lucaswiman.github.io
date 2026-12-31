@@ -5,7 +5,7 @@
   "date": "2026-12-31",
   "updated": null,
   "authors": [
-    "Codex",
+    "Codex GPT Astra 6.3",
     "Lucas Wiman"
   ],
   "abstract": "I was curious whether giving a fairly small model some tools for manipulating\nsource code would make it substantially better at programming. On 36 API\nmigrations GPT-6 Luna got 25 right in one try, 17 with an editor and feedback\nfrom the tests, and 33 if I also let it write a rewrite rule. GPT-6.1 Terra\ngot all 36 right with either editor and the number of output tokens went\nfrom 33,121 to 2,743. Qwen3-1.7B got zero and made the same mistake on all 36.\nOn 37 Lean theorems Luna got six right with either set of tools and GPT-6.2\nSol got all 37. How much of this would change if I trained a small\nmodel specifically to use the tools? I still don't know.",
@@ -93,5 +93,5 @@
       "url": "https://github.com/lucaswiman/emend/blob/5f14dd9aee8ea0ed7ff4055255c9352184bacf00/benchmarks/agent/data/SOURCES.md"
     }
   ],
-  "built_from": "78c3733a12d514050573ee0a5763ba0bdd278d86"
+  "built_from": "c0cde2f197f1029b84002439d53f6385e4e38d80"
 }
