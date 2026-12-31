@@ -45,7 +45,7 @@
     },
     {
       "path": "data/papers.csv",
-      "label": "CarveLean paper controls with and without proof sketches (CSV)",
+      "label": "Lean formalizations of three mathematical notes with and without proof sketches (CSV)",
       "bytes": 447
     },
     {
@@ -61,7 +61,7 @@
     {
       "path": "DATA.md",
       "label": "Data dictionary and reproduction guide",
-      "bytes": 9281
+      "bytes": 9280
     }
   ],
   "links": [
@@ -78,5 +78,5 @@
       "url": "https://github.com/lucaswiman/emend/blob/a68584acc5431e8908f4842895047f399c7f19e8/benchmarks/agent/data/SOURCES.md"
     }
   ],
-  "built_from": "c6dfd9fa03f798e284cd908d09388469a976b1a9"
+  "built_from": "afc5c84cbc6b2a1e3f13dd41f765b6eb6c88f210"
 }
