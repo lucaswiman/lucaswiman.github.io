@@ -1,0 +1,9 @@
+split,group,tools,tasks,direct,direct_tokens,interactive,interactive_tokens,fallbacks,public_only,staged,staged_tokens,saved_lo,saved_hi
+challenge,programs,basic,36,25,61089,17,385392,11,0,30,216944,27.17,62.89
+challenge,lean,basic,37,0,34759,6,3203343,,,,,,
+challenge,programs,assisted,36,25,61089,33,365969,11,0,34,138802,42.87,72.7
+challenge,lean,assisted,37,0,34759,6,3622315,,,,,,
+test,programs,assisted,48,40,47840,47,248592,8,0,47,155661,15.76,69.76
+test,lean,assisted,146,2,143970,121,3169835,,,,,,
+train,programs,assisted,44,43,17287,44,88335,1,0,44,18760,72.26,83.54
+train,lean,assisted,12,4,4111,9,279617,,,,,,

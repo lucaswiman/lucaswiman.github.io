@@ -1,0 +1,300 @@
+<nav class="report-toc" id="TOC" role="doc-toc">
+<h2 class="report-toc-heading">Contents</h2>
+<ul>
+<li><a href="#twelve-chances-to-get-the-units-right" id="toc-twelve-chances-to-get-the-units-right">Twelve chances to get the units right</a></li>
+<li><a href="#what-the-comparison-measures" id="toc-what-the-comparison-measures">What the comparison measures</a></li>
+<li><a href="#challenge" id="toc-challenge">Harder migrations and proofs</a></li>
+<li><a href="#mix" id="toc-mix">How the same idea saved half the tokens</a></li>
+<li><a href="#budget" id="toc-budget">Four calls would give a different impression</a></li>
+<li><a href="#papers" id="toc-papers">What if we give the model the argument?</a></li>
+<li><a href="#first-answer" id="toc-first-answer">Try one program first</a></li>
+<li><a href="#iteration" id="toc-iteration">What changed when we tuned the harness?</a></li>
+<li><a href="#local" id="toc-local">A much smaller model</a></li>
+<li><a href="#measurement" id="toc-measurement">How we measured and checked the results</a></li>
+<li><a href="#what-we-would-test-next" id="toc-what-we-would-test-next">What we would test next</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</nav>
+<section id="twelve-chances-to-get-the-units-right" class="level2">
+<h2>Twelve chances to get the units right</h2>
+<p>A timer API used to take a start time in milliseconds, a delay in seconds and an amount to subtract in milliseconds. Its replacement takes the wake-up time and the original start time. One call is easy to translate. Now do it twelve times, with a different arithmetic expression in every argument.</p>
+<p>Here is one way to give a coding agent that job. Let it read the file, replace a unique piece of text or write a new copy of the whole file. Run two public tests after every change. The agent can read the result, undo a mistake and try again.</p>
+<p>Here is another way. Give it all those tools, show it which calls recur, and let it describe the change once.</p>
+<pre class="text"><code>Match     alarm($START, $DELAY, $EARLY)
+Replace   wake(($START) + 1000 * ($DELAY) - ($EARLY), $START)</code></pre>
+<p><a href="https://github.com/lucaswiman/emend">Emend</a> matches the syntax of a call. Each name beginning with <code>$</code> stands for a whole expression, even if it contains another call with commas of its own. The parentheses around the delay matter when the delay is a sum. This particular rewrite is safe because the exercise promises pure arguments. A start expression that read a clock would run twice.</p>
+<p>We checked this example on the Python, Rust and TypeScript versions of the exercise. The same rewrite changed all 12 sites and passed the independent grader in each language. The agent still has to figure out the conversion, the sign and the argument order. Once it does, a tool can take care of keeping twelve edits consistent.</p>
+<p>How often does that make the difference between a working program and a failed attempt? And is there a counterpart for a mathematical proof, where doing the same thing twelve times might be the least of the prover’s problems?</p>
+</section>
+<section id="what-the-comparison-measures" class="level2">
+<h2>What the comparison measures</h2>
+<p>We ran the same model, GPT-6 Luna, in fresh sessions on both sides of each task. We used the low reasoning setting unless specified. Our main comparison holds the revision of emend, system prompt, starter file or theorem, grading rules and budget fixed. <strong>Both agents already use emend through the Model Context Protocol (MCP).</strong> The difference is what the agent can see and do.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">Basic tools</th>
+<th style="text-align: left;">What assistance adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Edit a file</td>
+<td style="text-align: left;">Read, literal edit, whole-file write, undo, public tests</td>
+<td style="text-align: left;">Structural rewrites and a summary of repeated calls</td>
+</tr>
+<tr>
+<td style="text-align: left;">Prove a theorem</td>
+<td style="text-align: left;">Submit a proof, get compiler diagnostics, search a supplied catalog</td>
+<td style="text-align: left;">Inspect the proof state and retrieve candidate lemmas</td>
+</tr>
+<tr>
+<td style="text-align: left;">Write a complete program from an I/O specification</td>
+<td style="text-align: left;">Write the program and run public tests</td>
+<td style="text-align: left;">Nothing. This is a control.</td>
+</tr>
+</tbody>
+</table>
+<p>On proofs with only the Mathlib library available, both agents can also check exact names. Assistance expands search to imported declarations. The specialized tools and the information shown alongside them change together. We measured their combined effect. We also measured <a href="#first-answer">one answer without tools</a> in separate sessions.</p>
+<p>The design follows two ideas from prior work. SWE-agent studies how an agent’s editing and navigation interface changes its performance <span class="citation" data-cites="yang2024swe">(J. Yang et al. 2024)</span>. LeanDojo’s ReProver retrieves premises to help a prover choose from a large library <span class="citation" data-cites="yang2023leandojo">(K. Yang et al. 2023)</span>. Here we can give two agents the same compiler feedback, then ask what a structural editor or a premise search adds.</p>
+</section>
+<section id="challenge" class="level2">
+<h2>Harder migrations and proofs</h2>
+<p>After developing on an earlier curriculum, we set aside <strong>12 new API changes</strong> and implemented each in three languages. Like the timer example, every change takes three old arguments to two new ones at twelve sites. The changes test signed offsets, inclusive endpoints and conversions of units. The tasks share a client layout and use pure integer expressions. This is a deliberately narrow model of migration work.</p>
+<p>We also selected <strong>37 theorems</strong> from separate modules of David MacIver’s <a href="https://github.com/DRMacIver/topology-by-example/tree/de360b1492ced1ef4763ee28d87023365a06d488">Topology by Example</a>. We kept the mathematical context, hid the proof and theorem name, and excluded the compiled project. Lean could use Mathlib. For example, <a href="https://github.com/DRMacIver/topology-by-example/blob/de360b1492ced1ef4763ee28d87023365a06d488/lean/TopologyByExample/Theorems/BanachCK/DiscreteBoundary.lean#L34">one theorem</a> asks whether the image of a dense embedding from a discrete space into a T₁ space consists of precisely the isolated points. Two simple tactic baselines, <code>exact?</code> and <code>grind</code>, proved none of the 37 on their own.</p>
+<figure>
+<img src="/research/drafts/emend-harness/figures/fig1_pairs.svg" alt="Luna’s paired outcomes. On migrations, 19 passed only with assistance and three only with basic tools. On theorems, two passed only on each side and 29 failed on both." />
+<figcaption aria-hidden="true">Luna’s paired outcomes. On migrations, 19 passed only with assistance and three only with basic tools. On theorems, two passed only on each side and 29 failed on both.</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Challenge</th>
+<th style="text-align: right;">Basic</th>
+<th style="text-align: right;">Assisted</th>
+<th style="text-align: right;">Change in pass rate, percentage points</th>
+<th style="text-align: right;">Change in total tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Python</td>
+<td style="text-align: right;">6/12</td>
+<td style="text-align: right;">11/12</td>
+<td style="text-align: right;">+41.7</td>
+<td style="text-align: right;">−26.5%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rust</td>
+<td style="text-align: right;">5/12</td>
+<td style="text-align: right;">10/12</td>
+<td style="text-align: right;">+41.7</td>
+<td style="text-align: right;">+66.1%</td>
+</tr>
+<tr>
+<td style="text-align: left;">TypeScript</td>
+<td style="text-align: right;">6/12</td>
+<td style="text-align: right;">12/12</td>
+<td style="text-align: right;">+50.0</td>
+<td style="text-align: right;">−39.1%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>All migrations</strong></td>
+<td style="text-align: right;"><strong>17/36</strong></td>
+<td style="text-align: right;"><strong>33/36</strong></td>
+<td style="text-align: right;"><strong>+44.4</strong></td>
+<td style="text-align: right;"><strong>−5.0%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Lean proofs</td>
+<td style="text-align: right;">6/37</td>
+<td style="text-align: right;">6/37</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">+13.1%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>All tasks</strong></td>
+<td style="text-align: right;"><strong>23/73</strong></td>
+<td style="text-align: right;"><strong>39/73</strong></td>
+<td style="text-align: right;"><strong>+21.9</strong></td>
+<td style="text-align: right;"><strong>+11.1%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>All 36 assisted coding sessions tried a structural rewrite. We grouped the three translations of each API change into a family. Across the 12 families, eight gained solves, three tied and one lost. Dropping any single family left a gain of 39 to 55 percentage points on the other 33 programs. The <a href="#measurement">paired family bootstrap</a> gave a 95% interval of +13.9 to +72.2 points.</p>
+<p>The evidence for cheaper editing is weaker. The 36 programs cost 385,392 tokens with basic tools and 365,969 with assistance. The interval for the 5% saving ranges from <strong>58% more</strong> tokens to <strong>45% fewer</strong>. The Rust tasks alone cost about 73,000 tokens more.</p>
+<p>On Lean the two agents proved four theorems in common. The pass-rate difference has a 95% interval of −10.8 to +10.8 points. Even a modest change in proof-search cost matters to the combined result. The assisted agent spent 3.62 million of its 3.99 million tokens on Lean. Across all 73 tasks we got 16 more verified results, spent 11% more tokens and cut tokens per verified result from 156,032 to 102,264. All the net additional results came from programming.</p>
+</section>
+<section id="mix" class="level2">
+<h2>How the same idea saved half the tokens</h2>
+<p>The original curriculum had 855 tasks. It included 644 training exercises, 17 for development and 194 for testing. We used these sets repeatedly while designing the harness. The split names describe how we organized the environment for reinforcement learning. We did no weight updates in these experiments.</p>
+<p>On this familiar mix, an earlier comparison of basic and assisted tools went from <strong>786 to 815 verified tasks</strong> and from 10,597,685 to 5,206,871 tokens. The paired interval for the gain was +1.8 to +5.8 points. For the 50.9% token saving it was 37.2% to 63.1%. Yet the median token saving per task was <strong>zero</strong>. Only 420 of the 855 sessions got cheaper.</p>
+<figure>
+<img src="/research/drafts/emend-harness/figures/fig2_mix.svg" alt="How the net effects split across the original curriculum. The 92 constructed routes and transfers contributed 15 of 29 extra solves and 4.64 million of 5.39 million saved tokens." />
+<figcaption aria-hidden="true">How the net effects split across the original curriculum. The 92 constructed routes and transfers contributed 15 of 29 extra solves and 4.64 million of 5.39 million saved tokens.</figcaption>
+</figure>
+<p>A <em>route</em> asks the model to string together implications between properties of a space. A <em>transfer</em> can require applying results about a map between spaces. In these exercises the definitions and lemmas are available from the compiled project. The goal tool can suggest an ordered list of ingredients. Luna has to turn those ingredients into a proof that Lean accepts.</p>
+<p>On those 92 tasks Luna went from 77 to 92 proofs. <strong>Every one of the 92 used fewer tokens with assistance.</strong> The project matters here. In a <a href="https://github.com/lucaswiman/emend/blob/a68584acc5431e8908f4842895047f399c7f19e8/benchmarks/agent/RESULTS.md#how-much-did-the-model-contribute">separate check</a>, a script that rendered the plan as Lean proved all 40 test routes and 40 of 44 test transfers. A correction to the script after the study took the latter to 44. An agent can get much better at this benchmark because a tool already knows how to solve much of it.</p>
+<p>We made this breakdown after seeing the results. Excluding the 92 routes and transfers and the 111 migration exercises leaves 652 tasks. On those Luna went from 611 to 618 successes, with a 5.7% token saving (95% interval −10.1% to +18.9%). The 360 I/O programs provide a check on background variation. Both sides had exactly the same tools and prompts, solved all 360 and differed by 254 tokens in total.</p>
+<p>For a closer comparison with unfamiliar mathematics, consider the 196 original-curriculum proofs that could use only Mathlib. Luna improved from 156 to 162, a gain of 3.1 points (−1.1 to +11.8). That group includes 120 workbook exercises. The <a href="#challenge">37 additional theorems</a> put more weight on the harder end of the distribution.</p>
+</section>
+<section id="budget" class="level2">
+<h2>Four calls would give a different impression</h2>
+<figure>
+<img src="/research/drafts/emend-harness/figures/fig3_calls.svg" alt="On the original 321 Lean tasks, assisted Luna had verified 244 proofs by call four and 287 at the end. Basic tools caught up from 155 to 266." />
+<figcaption aria-hidden="true">On the original 321 Lean tasks, assisted Luna had verified 244 proofs by call four and 287 at the end. Basic tools caught up from 155 to 266.</figcaption>
+</figure>
+<p>The first call favored basic tools, 104 proofs to 79. By call two the assisted agent led 211 to 119. A call to retrieve lemmas costs one turn. A correct proposal on the next call can repay that investment quickly.</p>
+<p>At four calls, assistance looked worth 89 extra proofs. By the end the advantage was 21. Basic tools found another 111 proofs after the fourth call, assistance another 43. These are checkpoints along <a href="/research/drafts/emend-harness/data/lean_calls.csv">the same trajectories</a>. An agent told it has only four calls might choose differently.</p>
+<p>Additional turns can also achieve very little. In a separate experiment on 56 topology proofs we offered Luna a single reminder to continue after it had stopped on a rejected proof with budget remaining. Fourteen sessions continued. They used another 40 calls and 384,845 tokens, including 26 further proposals. <strong>None verified.</strong> Across all 56 pairs the solve count changed from 28 to 26. We left the reminder off.</p>
+</section>
+<section id="papers" class="level2">
+<h2>What if we give the model the argument?</h2>
+<p>It is hard to tell whether a failure in Lean reflects missing mathematics, difficulty finding a lemma or trouble expressing an argument formally. In a separate control we gave Luna three short notes from CarveLean. One concerns a least fixed point for two operations on a finite set. Another proves properties of mediants in the Stern–Brocot tree. The third bounds the number of steps needed to find all reachable vertices in a finite graph.</p>
+<p>We asked two questions. Could Luna formalize an entire note, starting with an empty Lean file? And if we supplied the definitions and statements, could it prove the claims individually? For each question we ran one session with the full note and one with all explicit proof blocks removed, keeping the abstracts, definitions and other prose. We repeated this with three tool settings.</p>
+<p><strong>No whole-note session produced a faithful formalization.</strong> Of 18 final files, three compiled. Two contained no declarations. One proved only part of a note. Giving a reward for compilation alone would have counted all three.</p>
+<p>For the second question we wrote 11 formal statements, each with a checked reference proof that the agent never saw. A later claim could assume earlier ones. To see what we could actually assemble, we also required those earlier claims to be proved by the same policy under the same input condition. We call those results <em>closed</em>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Fixed goals</th>
+<th style="text-align: right;">No tools</th>
+<th style="text-align: right;">Basic</th>
+<th style="text-align: right;">Assisted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Proof blocks removed</td>
+<td style="text-align: right;">2/11</td>
+<td style="text-align: right;">6/11</td>
+<td style="text-align: right;">6/11</td>
+</tr>
+<tr>
+<td style="text-align: left;">Full paper</td>
+<td style="text-align: right;">2/11</td>
+<td style="text-align: right;">7/11</td>
+<td style="text-align: right;">8/11</td>
+</tr>
+<tr>
+<td style="text-align: left;">Closed, proof blocks removed</td>
+<td style="text-align: right;">1/11</td>
+<td style="text-align: right;">4/11</td>
+<td style="text-align: right;">4/11</td>
+</tr>
+<tr>
+<td style="text-align: left;">Closed, full paper</td>
+<td style="text-align: right;">1/11</td>
+<td style="text-align: right;">5/11</td>
+<td style="text-align: right;">7/11</td>
+</tr>
+</tbody>
+</table>
+<p>These proofs used Lean 4.37.1 with its core library alone. Both interactive agents could check names and submit proofs. Assistance added goal inspection and search over imported declarations. With the full notes, assistance cost 293,297 tokens across the 11 goals, compared with 327,600 for basic tools. Removing the arguments reversed the cost comparison, to 538,344 versus 482,244.</p>
+<p>Eight claims had their own informal proof. On these eight, supplying the paper took the assisted agent from four proofs to six and the basic agent from four to five. Neither setting got either of the two finite stabilization bounds. Assisted Luna did prove all four mediant-tree claims. The assembled file passed Lean, with all prerequisites discharged. Those four sessions used 31 calls and <strong>25 proof proposals</strong> in total. A single whole-note session had one budget and also had to choose representations and write statements. This experiment leaves the value of decomposition at equal cost open.</p>
+<p>CarveLean supplied the notes. All 84 sessions above used Luna. In an earlier CarveLean experiment, a compressed model and its original teacher each scored 0/3 on the whole notes under a different controller with four 3,072-token steps per note. We have no matched fixed-statement results for those models. With three related notes and one draw per condition, the extra assisted proof is a reason to investigate further.</p>
+</section>
+<section id="first-answer" class="level2">
+<h2>Try one program first</h2>
+<p>On the harder migrations, a single unaided response got <strong>25/36</strong> correct. That is eight more than the basic interactive agent managed, at less than a sixth of its token use. Even the specialized agent used six times as many tokens as the single response. We asked how often a cheap check could save the cost of invoking it.</p>
+<p>We tried a rule on the recorded sessions. Take the first response if the two public checks pass. Otherwise, run the assisted agent on a fresh copy of the original starter. Charge both sessions when the second one is needed. Only the public tests influence that choice. The final score still comes from the private tests.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Programs</th>
+<th style="text-align: right;">One answer</th>
+<th style="text-align: right;">Always assisted</th>
+<th style="text-align: right;">Fallbacks</th>
+<th style="text-align: right;">One answer then assistance</th>
+<th style="text-align: right;">Tokens saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Harder migrations</td>
+<td style="text-align: right;">25/36</td>
+<td style="text-align: right;">33/36</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">34/36</td>
+<td style="text-align: right;">62.1%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Original tests</td>
+<td style="text-align: right;">40/48</td>
+<td style="text-align: right;">47/48</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">47/48</td>
+<td style="text-align: right;">37.4%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Training sample</td>
+<td style="text-align: right;">43/44</td>
+<td style="text-align: right;">44/44</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">44/44</td>
+<td style="text-align: right;">78.8%</td>
+</tr>
+</tbody>
+</table>
+<p>We chose the rule after seeing the harder migrations, then applied it unchanged to the other two samples. On the original tests, the estimated bill fell from 248,592 to 155,661 tokens (95% interval for savings 15.8% to 69.8%). The <a href="/research/drafts/emend-harness/data/first_answer.csv">underlying comparisons</a> use sessions collected at different times. The fallback can spend two full model budgets. A public test that accepts a wrong answer would block a chance to fix it. We saw no such case in these samples.</p>
+<p>This is the programming policy we would test next in a live experiment. For a proof of a fixed theorem, Lean already provides a much stronger check of the first attempt. For an entire paper, the empty files illustrate how far that check can fall short.</p>
+</section>
+<section id="iteration" class="level2">
+<h2>What changed when we tuned the harness?</h2>
+<p>We tried to make the editor easier to use by asking Luna to name captures by role, check a boundary case and undo a bad rewrite before retrying. An initial pilot went from 120 to 125 successes out of 126. Three attempts to improve proof hints gave 42 → 40 out of 48, 134 → 132 out of 144 and 152 → 149 out of 164. We retained the editing instructions and fixes for imported declarations and overlapping lookup terms, and reverted the experimental proof hints.</p>
+<p>This compares revisions <strong>with specialized tools on both sides</strong>. On the 73 harder tasks, the revision went from 25 to 41 solves with 21.7% fewer tokens. On the original 855, it went from 817 to 814 with 12.6% more tokens. File edits improved from 168 to 173 out of 174. Proofs went from 290 to 282.</p>
+<p>We replayed the two recorded proof attempts for each task against both builds. For 269 of 321 tasks, each attempt received the same feedback on both builds. These account for eight of 14 lost proofs and four of six gains. On the other 52 tasks, the first difference was always in library lookup. Replay can tell us which observations changed. It cannot tell us what an agent would have done after seeing a different observation.</p>
+<p>We also tried turning reasoning off with the tools held fixed. Luna solved 813 instead of 807 out of 855 and used 13.7% more tokens. Both intervals include zero change. The provider’s reasoning setting is an unreliable guide to the total cost of repeatedly sending the context.</p>
+</section>
+<section id="local" class="level2">
+<h2>A much smaller model</h2>
+<p>We used Luna as a proxy for a small coding model. To check that assumption we ran <a href="https://huggingface.co/Qwen/Qwen3-1.7B-GGUF">Qwen3-1.7B</a> in Q8_0 on an 8 GB RTX 4060 Ti. A single llama.cpp slot served three workers with a 32,768-token context and prompt caching disabled. Every action had to fit a JSON schema. We did no training.</p>
+<p>On 17 development tasks, greedy decoding gave two basic solves and zero assisted. Sampling gave one each. We kept sampling, then narrowed the available actions using only the public state. For example, if the tool advertised a repeated call, the guide required a rewrite first. The model still had to generate the pattern and replacement. When goal inspection was available, the guide required it before the first proposal.</p>
+<p>That gave <strong>0/17</strong> with one answer, <strong>2/17</strong> with basic tools and <strong>6/17</strong> with assistance. Three assisted successes were translations of a single argument swap. We selected the policy on total interactive successes. The guide and tools form a single intervention here.</p>
+<p>The locked evaluation uses all 194 original test tasks, the 73 harder tasks and a separate 56-task training sample. The development results above are for selection only. Evaluation and independent replay are in progress.</p>
+</section>
+<section id="measurement" class="level2">
+<h2>How we measured and checked the results</h2>
+<p><strong>Environment.</strong> The <a href="https://github.com/lucaswiman/emend/pull/302">emend harness</a> runs a Pi agent or exposes the same tasks as an environment for reinforcement learning. A reset supplies a new workspace and the permitted tools. Each step returns an observation. Independent grading gives a final reward of zero or one. The tests include <a href="https://github.com/lucaswiman/emend/blob/a68584acc5431e8908f4842895047f399c7f19e8/benchmarks/agent/data/SOURCES.md">adaptations</a> of Lean Workbook, OpenEuroLLM Code RLVR, Exercism and Multi-SWE-RL. Some tasks are translations or small reproductions of a single behavior. Public problems could have appeared in model training.</p>
+<p><strong>Verification.</strong> An offline worker ran code against private tests or compiled the submitted proof with the original statement and checked its axiom dependencies. The gym used Lean 4.37.0-rc1. Passing a finite test suite is evidence about the covered cases. Checking a theorem still leaves the question of whether it formalizes the intended claim. We reviewed the compiling whole-note submissions for that separately.</p>
+<p><strong>Isolation.</strong> Each side started with a fresh history, workspace, tool process and grading worker. We rotated order within groups. The seed pins task selection and order. Hosted model responses can vary. A normal failure, a timeout or a capped run stayed in the results. For paired Luna runs an infrastructure error could trigger a new pair, with at most two replacements. The 23 studies in the <a href="/research/drafts/emend-harness/data/studies.csv">ledger</a> contain 8,710 retained pairs and 45 replacements. They reuse tasks. On the 73-task tool comparison, scoring only first attempts also gave 23 and 39. Including superseded usage raises the token cost increase from 11.1% to 13.8%.</p>
+<p><strong>Budgets.</strong> An interactive episode allowed 40 tool calls, at most 16 proof submissions and 900 seconds. Pi checked a 12,000-output-token limit at message boundaries. A verified proof ended the session. Program tasks in Pi required normal completion. We counted provider input, cache reads and writes, and output on every retained turn including failures. The token count measures context use. It does not measure wall time or the dollar bill.</p>
+<p><strong>Uncertainty.</strong> Each comparison uses one recorded session per policy and task. We resampled whole families 10,000 times with replacement, keeping both sides and all translations together. We recomputed the difference in pass rates and the ratio of total tokens for each draw. The reported 95% intervals are percentile intervals. Families vary in size, including one family of 120 workbook problems. The intervals describe sensitivity to task mix. They cannot account for drift in the hosted model, repeated tuning on familiar tasks or selection across many comparisons.</p>
+<p><strong>Reproduction.</strong> The <a href="/research/drafts/emend-harness/DATA.md">data guide</a> describes the aggregate tables, the available archives and the differences between replaying a run and sampling a new one. The figures rebuild from the tables alone. We are keeping the new private records and the paper inputs out of the report.</p>
+</section>
+<section id="what-we-would-test-next" class="level2">
+<h2>What we would test next</h2>
+<p>An interface seems particularly valuable when the model can specify a transformation once and the tool can apply it reliably. In the Lean experiments, the biggest savings came where a deterministic searcher could already do most of the job. We would put that searcher in the baseline for any training experiment, report the full score, and measure the additional problems a learned policy solves after the searcher fails.</p>
+<p>For migrations, the next useful test is a new set of client layouts with mixed old and new calls, multiple versions of the API and arguments with side effects. For paper formalization, we would give a whole-file agent and an agent working claim by claim the same total budget, and separately check their choice of statements. Either comparison would say more about the value of the harness than another pass over the existing exercises.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-yang2024swe" class="csl-entry" role="listitem">
+Yang, John, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir Press. 2024. <span>“<span class="nocase">SWE-agent</span>: Agent-Computer Interfaces Enable Automated Software Engineering.”</span> arXiv. <a href="https://doi.org/10.48550/arXiv.2405.15793">https://doi.org/10.48550/arXiv.2405.15793</a>.
+</div>
+<div id="ref-yang2023leandojo" class="csl-entry" role="listitem">
+Yang, Kaiyu, Aidan M. Swope, Alex Gu, Rahul Chalamala, Peiyang Song, Shixing Yu, Saad Godil, Ryan Prenger, and Anima Anandkumar. 2023. <span>“<span>LeanDojo</span>: Theorem Proving with Retrieval-Augmented Language Models.”</span> arXiv. <a href="https://doi.org/10.48550/arXiv.2306.15626">https://doi.org/10.48550/arXiv.2306.15626</a>.
+</div>
+</div>
+</section>

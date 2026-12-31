@@ -1,0 +1,7 @@
+view,policy,goals,proved,closed,with_own_sketch,own_proved,proof_calls,proof_tokens,whole_notes,compiled,faithful,whole_calls,whole_tokens
+statement,one-answer,11,2,1,8,0,0,17155,3,0,0,0,6483
+statement,basic,11,6,4,8,4,90,482244,3,0,0,7,45930
+statement,assisted,11,6,4,8,4,118,538344,3,0,0,10,42435
+paper,one-answer,11,2,1,8,0,0,18501,3,2,0,0,5880
+paper,basic,11,7,5,8,5,70,327600,3,1,0,6,32039
+paper,assisted,11,8,7,8,6,74,293297,3,0,0,23,255127

@@ -1,0 +1,82 @@
+{
+  "slug": "emend-harness",
+  "title": "When do specialized tools help a coding agent?",
+  "subtitle": "Paired trials of emend on API migrations and Lean proofs",
+  "date": "2026-12-31",
+  "updated": null,
+  "authors": [
+    "Codex",
+    "Lucas Wiman"
+  ],
+  "abstract": "We gave the same coding model two ways to edit programs and check proofs.\nBoth supplied feedback. The richer interface added structural rewrites,\nsummaries of repeated calls and retrieval of relevant Lean declarations.\nOn 36 API migrations, GPT-6 Luna passed 17 tasks with basic tools and 33\nwith assistance. On 37 original Lean theorems it proved six each way.\nIn a separate 855-task experiment, assistance cut total token use by 51%.\nJust 92 constructed proof exercises accounted for 86% of that saving.\nWe examine how much these results depend on the choice of tasks,\nthe stopping rule and the model.",
+  "description": "What changes when a coding agent can rewrite many calls at once or retrieve likely proof ingredients? A paired evaluation with verified outcomes and token costs.",
+  "tags": [
+    "coding-agents",
+    "emend",
+    "lean",
+    "mcp",
+    "evaluation"
+  ],
+  "draft": true,
+  "toc": true,
+  "pdf": null,
+  "source": "emend-harness-source.tar.gz",
+  "lean": null,
+  "assets": [
+    {
+      "path": "data/comparisons.csv",
+      "label": "Luna paired outcomes, family intervals and token totals (CSV)",
+      "bytes": 14500
+    },
+    {
+      "path": "data/studies.csv",
+      "label": "Seeds, retries and recording checksums for 23 comparisons (CSV)",
+      "bytes": 2733
+    },
+    {
+      "path": "data/lean_calls.csv",
+      "label": "Verified proofs by tool call (CSV)",
+      "bytes": 2131
+    },
+    {
+      "path": "data/first_answer.csv",
+      "label": "Single responses, interactive runs and fallback estimates (CSV)",
+      "bytes": 622
+    },
+    {
+      "path": "data/papers.csv",
+      "label": "CarveLean paper controls with and without proof sketches (CSV)",
+      "bytes": 447
+    },
+    {
+      "path": "data/local.csv",
+      "label": "Qwen outcomes by policy, language and task group (CSV)",
+      "bytes": 4336
+    },
+    {
+      "path": "data/local_limits.csv",
+      "label": "Qwen stop reasons and shorter-session replays (CSV)",
+      "bytes": 1340
+    },
+    {
+      "path": "DATA.md",
+      "label": "Data dictionary and reproduction guide",
+      "bytes": 8334
+    }
+  ],
+  "links": [
+    {
+      "label": "emend harness and RL environment",
+      "url": "https://github.com/lucaswiman/emend/pull/302"
+    },
+    {
+      "label": "Frozen comparison protocols",
+      "url": "https://github.com/lucaswiman/emend/blob/a68584acc5431e8908f4842895047f399c7f19e8/benchmarks/agent/MCP_PROTOCOL.md"
+    },
+    {
+      "label": "Exercise sources, licenses and adaptations",
+      "url": "https://github.com/lucaswiman/emend/blob/a68584acc5431e8908f4842895047f399c7f19e8/benchmarks/agent/data/SOURCES.md"
+    }
+  ],
+  "built_from": "10083be823bfec76a23b8edcfd921895e227f155"
+}
