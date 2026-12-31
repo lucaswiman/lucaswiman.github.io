@@ -1,0 +1,64 @@
+---
+// Opens footnotes in a modal: a centred card on desktop, a bottom sheet on
+// phones. The notes stay at the end of the page, and without JS the reference
+// links simply jump there.
+---
+<dialog class="footnote-modal" aria-labelledby="footnote-modal-title" data-footnote-modal>
+  <div class="footnote-modal-inner">
+    <header class="footnote-modal-header">
+      <h2 id="footnote-modal-title"></h2>
+      <button type="button" class="footnote-modal-close" aria-label="Close footnote">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" /></svg>
+      </button>
+    </header>
+    <div class="footnote-modal-body"></div>
+    <footer class="footnote-modal-footer"><a>View at end of page</a></footer>
+  </div>
+</dialog>
+
+<script>
+  import { FOOTNOTE_REF_SELECTOR, footnoteContent, footnoteLabel, footnoteTarget } from '../lib/footnotes';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-footnote-modal]');
+  const refs = document.querySelectorAll<HTMLAnchorElement>(FOOTNOTE_REF_SELECTOR);
+
+  if (dialog && refs.length > 0 && typeof dialog.showModal === 'function') {
+    const title = dialog.querySelector<HTMLElement>('h2')!;
+    const body = dialog.querySelector<HTMLElement>('.footnote-modal-body')!;
+    const endLink = dialog.querySelector<HTMLAnchorElement>('.footnote-modal-footer a')!;
+
+    for (const ref of refs) ref.setAttribute('aria-haspopup', 'dialog');
+
+    document.addEventListener('click', (event) => {
+      // Leave open-in-new-tab and friends alone.
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const ref = (event.target as Element).closest<HTMLAnchorElement>(FOOTNOTE_REF_SELECTOR);
+      const note = ref && footnoteTarget(ref);
+      if (!note) return;
+      event.preventDefault();
+      title.textContent = `Footnote ${footnoteLabel(ref)}`;
+      body.replaceChildren(footnoteContent(note));
+      endLink.href = ref.getAttribute('href')!;
+      if (!dialog.open) dialog.showModal();
+      body.scrollTop = 0;
+    });
+
+    // Close on a backdrop click, but not when a text selection that started
+    // inside the note is released over the backdrop.
+    let pressedBackdrop = false;
+    dialog.addEventListener('pointerdown', (event) => {
+      pressedBackdrop = event.target === dialog;
+    });
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if ((target === dialog && pressedBackdrop) || target.closest('.footnote-modal-close')) {
+        dialog.close();
+        return;
+      }
+      // In-page links (end of page, citations) need the modal out of the way.
+      // Closing first lets the browser then scroll to the link's target.
+      const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (link && !link.matches(FOOTNOTE_REF_SELECTOR)) dialog.close();
+    });
+  }
+</script>

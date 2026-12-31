@@ -12,6 +12,10 @@ A personal blog built with **Astro 5** and deployed to GitHub Pages via
 The build is a plain `npx astro build` producing static HTML in `dist/`
 which is uploaded as the Pages artifact.
 
+Footnotes open in a modal (`src/components/FootnoteModal.astro`, included by
+`BaseLayout`) as well as appearing at the end of the page. The selectors for
+the Markdown, pandoc, and hand-written markups are in `src/lib/footnotes.ts`.
+
 ## Subprojects
 
 ### `/nn-chess` — neural-network chess that learns from your gameplay

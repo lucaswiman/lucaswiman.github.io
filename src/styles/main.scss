@@ -171,6 +171,129 @@ li { margin-bottom: 0.25rem; }
   }
 }
 
+// Wide tables, equations and URLs must not widen the page itself: on phones
+// that shrinks the text and pushes the footnote modal off-screen.
+// position: relative keeps KaTeX's absolutely-positioned MathML in the scroller.
+.page-content { overflow-wrap: break-word; }
+
+.katex-display {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media (max-width: 1099px) {
+  .page-content table { display: block; position: relative; overflow-x: auto; }
+}
+
+// ======================
+// Footnote modal (src/components/FootnoteModal.astro)
+// ======================
+
+// The reference numbers are tiny; give fingers a bigger target. Mostly
+// rightwards/vertical, since the preceding text is often itself a link.
+@media (pointer: coarse) {
+  a[data-footnote-ref], a.footnote-ref, sup > a[href^="#fn-"] {
+    position: relative;
+    &::after { content: ""; position: absolute; inset: -0.7em -0.8em -0.7em -0.3em; }
+  }
+}
+
+// Lock page scroll while open, without a layout shift from the scrollbar.
+html:has(.footnote-modal[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.footnote-modal {
+  width: min(36rem, calc(100vw - 3rem));
+  max-width: none;
+  max-height: min(70vh, 40rem);
+  padding: 0;
+  overflow: hidden;
+  color: $text;
+  background: color.adjust($bg, $lightness: 3%);
+  border: 1px solid color.adjust($border, $lightness: 10%);
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+
+  &[open] { display: flex; animation: footnote-modal-in 0.15s ease-out; }
+  &::backdrop { background: rgba(0, 0, 0, 0.55); }
+
+  :focus-visible { outline: 2px solid $link-hover; outline-offset: 2px; border-radius: 2px; }
+}
+
+.footnote-modal-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.footnote-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0.5rem 0.25rem 1.25rem;
+  border-bottom: 1px solid $border;
+
+  h2 { margin: 0; font-size: 1rem; }
+}
+
+.footnote-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: $text-muted;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:hover { color: $link-hover; }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+}
+
+.footnote-modal-body {
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: break-word;
+
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+  pre, .katex-display, .math.display { overflow-x: auto; overflow-y: hidden; }
+}
+
+.footnote-modal-footer {
+  padding: 0.6rem 1.25rem;
+  border-top: 1px solid $border;
+  font-size: 0.85rem;
+}
+
+@keyframes footnote-modal-in {
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+// Phones: a bottom sheet, within thumb's reach.
+@media (max-width: 600px) {
+  .footnote-modal {
+    width: 100%;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .footnote-modal-footer { padding-bottom: calc(0.6rem + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footnote-modal[open] { animation: none; }
+}
+
 // ======================
 // Research reports (src/pages/research, src/layouts/ReportLayout.astro)
 // ======================
@@ -283,7 +406,7 @@ li { margin-bottom: 0.25rem; }
     > p:last-child::after { content: "∎"; float: right; color: $text-muted; }
   }
 
-  .math.display { display: block; overflow-x: auto; overflow-y: hidden; }
+  .math.display { display: block; position: relative; overflow-x: auto; overflow-y: hidden; }
 
   .references, #refs {
     margin-top: 2.5rem;
