@@ -268,10 +268,65 @@ Replace   wake(($START) + 1000 * ($DELAY) - ($EARLY), $START)</code></pre>
 </section>
 <section id="local" class="level2">
 <h2>A much smaller model</h2>
-<p>We used Luna as a proxy for a small coding model. To check that assumption we ran <a href="https://huggingface.co/Qwen/Qwen3-1.7B-GGUF">Qwen3-1.7B</a> in Q8_0 on an 8 GB RTX 4060 Ti. A single llama.cpp slot served three workers with a 32,768-token context and prompt caching disabled. Every action had to fit a JSON schema. We did no training.</p>
-<p>On 17 development tasks, greedy decoding gave two basic solves and zero assisted. Sampling gave one each. We kept sampling, then narrowed the available actions using only the public state. For example, if the tool advertised a repeated call, the guide required a rewrite first. The model still had to generate the pattern and replacement. When goal inspection was available, the guide required it before the first proposal.</p>
-<p>That gave <strong>0/17</strong> with one answer, <strong>2/17</strong> with basic tools and <strong>6/17</strong> with assistance. Three assisted successes were translations of a single argument swap. We selected the policy on total interactive successes. The guide and tools form a single intervention here.</p>
-<p>The locked evaluation uses all 194 original test tasks, the 73 harder tasks and a separate 56-task training sample. The development results above are for selection only. Evaluation and independent replay are in progress.</p>
+<p>Would a much smaller model benefit more from the same tools? We ran <a href="https://huggingface.co/Qwen/Qwen3-1.7B-GGUF">Qwen3-1.7B</a> in Q8_0 with thinking disabled on an 8 GB RTX 4060 Ti. A single llama.cpp slot served three workers with a 32,768-token context and prompt caching disabled. Every action had to fit a JSON schema. We did no training.</p>
+<p>On 17 development tasks, greedy decoding gave two basic solves and zero assisted. Sampling gave one each, with fewer incomplete replies. We kept those sampling settings and tried a controller that restricted the next action using only the public observations and action history. When the editor advertised a repeated call, the controller required a rewrite first. When goal inspection was available, it required that before the first proof. The model still had to supply the arguments.</p>
+<p>That gave <strong>0/17</strong> with one answer, <strong>2/17</strong> with basic tools and <strong>6/17</strong> with assistance. Three assisted successes were translations of a single argument swap. We chose the policy with the highest combined number of successes across both interactive arms, then froze it for all three sets below. The comparison measures the combined effect of guidance and specialized tools.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Qwen sample</th>
+<th style="text-align: right;">Tasks</th>
+<th style="text-align: right;">One answer</th>
+<th style="text-align: right;">Basic</th>
+<th style="text-align: right;">Assisted</th>
+<th style="text-align: right;">Token change, basic to assisted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Primary test</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">−17.6%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Harder challenge</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">+186.7%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Training sample</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+99.4%</td>
+</tr>
+</tbody>
+</table>
+<p>On the primary test the development gain disappeared. Qwen made two successful literal edits, one in Python and one in TypeScript. With assistance it proved one topology theorem after inspecting the goal. No two policies passed the same task. Assistance reduced usage from 13.57 million to 11.19 million tokens. The 95% interval for the 17.6% saving ran from 5.3% more tokens to 34.7% fewer. The difference in pass rates was −0.52 percentage points (−2.42 to +1.08).</p>
+<p>We drew four training tasks from each combination of language and suite. All six assisted successes were migrations. Basic tools solved eight of the 12 migrations and one Exercism exercise. On the 12 standard I/O problems, where the two interactive arms have the same interface, all 37 turns matched exactly, down to the token counts. Neither arm solved any of those problems.</p>
+<p>All three primary successes took two calls. Regrading after four replies preserved all three and saved 89.7% of basic and 86.7% of assisted tokens on that set. The same cutoff lost one assisted solve on the training sample. Luna found <a href="#budget">111 basic and 43 assisted proofs after call four</a> on the original curriculum.</p>
+<p>We also tried stopping when the same action or sequence of actions occurred three times in a row with identical arguments. <a href="/research/drafts/emend-harness/data/local_limits.csv">Replaying those decisions</a> saved 56.6% to 85.4% of tokens across the six interactive groups and preserved every grade. These are retrospective estimates. A policy aware of the limit could behave differently.</p>
+<section id="when-a-suggestion-is-hard-to-copy" class="level3">
+<h3>When a suggestion is hard to copy</h3>
+<p>On the harder migrations Qwen exposed a problem with the interface. The editor showed how often each pattern occurred. For example, it might display <code>12 × alarm($A, $B, $C)</code>. The pattern field expects <code>alarm($A, $B, $C)</code>. On <strong>all 36 first attempts</strong> Qwen copied a whole suggestion, count and all. The editor rejected it. Of 78 rewrite calls across those sessions, 77 included the count separator. Only one changed a file.</p>
+<p>How much did that explain? We removed the count from each of those 36 first actions and tried the model’s original replacement on a fresh starter. Now 21 changed a file. <strong>None passed the public checks or the independent grader.</strong> On the primary test the same check let six of 14 affected first actions change a file, again with no passes.</p>
+<p>We <a href="https://github.com/lucaswiman/emend/blob/61d17fcf3554a1d6782285173c7cfe99e9f76b20/benchmarks/agent/LOCAL.md#a-formatting-problem-on-the-challenge">changed the editor</a> to show one copyable pattern per line, ordered by frequency. Of 210 file exercises across the two curricula, 148 produced suggestions. All 259 suggestions worked as patterns for renaming a callee. Undo restored each starter. All model scores here use the original interface. Whether the change helps a model choose a correct replacement remains open.</p>
+</section>
 </section>
 <section id="measurement" class="level2">
 <h2>How we measured and checked the results</h2>
@@ -279,12 +334,14 @@ Replace   wake(($START) + 1000 * ($DELAY) - ($EARLY), $START)</code></pre>
 <p><strong>Verification.</strong> An offline worker ran code against private tests or compiled the submitted proof with the original statement and checked its axiom dependencies. The gym used Lean 4.37.0-rc1. Passing a finite test suite is evidence about the covered cases. Checking a theorem still leaves the question of whether it formalizes the intended claim. We reviewed the compiling whole-note submissions for that separately.</p>
 <p><strong>Isolation.</strong> Each side started with a fresh history, workspace, tool process and grading worker. We rotated order within groups. The seed pins task selection and order. Hosted model responses can vary. A normal failure, a timeout or a capped run stayed in the results. For paired Luna runs an infrastructure error could trigger a new pair, with at most two replacements. The 23 studies in the <a href="/research/drafts/emend-harness/data/studies.csv">ledger</a> contain 8,710 retained pairs and 45 replacements. They reuse tasks. On the 73-task tool comparison, scoring only first attempts also gave 23 and 39. Including superseded usage raises the token cost increase from 11.1% to 13.8%.</p>
 <p><strong>Budgets.</strong> An interactive episode allowed 40 tool calls, at most 16 proof submissions and 900 seconds. Pi checked a 12,000-output-token limit at message boundaries. A verified proof ended the session. Program tasks in Pi required normal completion. We counted provider input, cache reads and writes, and output on every retained turn including failures. The token count measures context use. It does not measure wall time or the dollar bill.</p>
+<p><strong>Local runs.</strong> We paired Qwen’s random seed by task and turn. Its controller capped each request at the remaining output allowance. An incomplete action ended a session. We counted the tokens in late replies and discarded their actions. We replayed all 969 <a href="/research/drafts/emend-harness/data/local.csv">evaluation sessions</a> in fresh sandboxes and checked the observations, actions, submissions and rewards. None required a retry. The shorter sessions used the same decisions up to each cutoff, with fresh grading of shortened programs.</p>
 <p><strong>Uncertainty.</strong> Each comparison uses one recorded session per policy and task. We resampled whole families 10,000 times with replacement, keeping both sides and all translations together. We recomputed the difference in pass rates and the ratio of total tokens for each draw. The reported 95% intervals are percentile intervals. Families vary in size, including one family of 120 workbook problems. The intervals describe sensitivity to task mix. They cannot account for drift in the hosted model, repeated tuning on familiar tasks or selection across many comparisons.</p>
 <p><strong>Reproduction.</strong> The <a href="/research/drafts/emend-harness/DATA.md">data guide</a> describes the aggregate tables, the available archives and the differences between replaying a run and sampling a new one. The figures rebuild from the tables alone. We are keeping the new private records and the paper inputs out of the report.</p>
 </section>
 <section id="what-we-would-test-next" class="level2">
 <h2>What we would test next</h2>
 <p>An interface seems particularly valuable when the model can specify a transformation once and the tool can apply it reliably. In the Lean experiments, the biggest savings came where a deterministic searcher could already do most of the job. We would put that searcher in the baseline for any training experiment, report the full score, and measure the additional problems a learned policy solves after the searcher fails.</p>
+<p>For a smaller model, we would split the migration task in two. Given a correct replacement, can the model select the right call pattern on a new file? Given the right pattern, can it construct a correct replacement? A zero reward on the whole exercise leaves those failures indistinguishable. Qwen got no training on this interface. How much a trained policy would benefit remains open.</p>
 <p>For migrations, the next useful test is a new set of client layouts with mixed old and new calls, multiple versions of the API and arguments with side effects. For paper formalization, we would give a whole-file agent and an agent working claim by claim the same total budget, and separately check their choice of statements. Either comparison would say more about the value of the harness than another pass over the existing exercises.</p>
 </section>
 <section id="references" class="level2 unnumbered">

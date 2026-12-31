@@ -8,7 +8,7 @@
     "Codex",
     "Lucas Wiman"
   ],
-  "abstract": "We gave the same coding model two ways to edit programs and check proofs.\nBoth supplied feedback. The richer interface added structural rewrites,\nsummaries of repeated calls and retrieval of relevant Lean declarations.\nOn 36 API migrations, GPT-6 Luna passed 17 tasks with basic tools and 33\nwith assistance. On 37 original Lean theorems it proved six each way.\nIn a separate 855-task experiment, assistance cut total token use by 51%.\nJust 92 constructed proof exercises accounted for 86% of that saving.\nWe examine how much these results depend on the choice of tasks,\nthe stopping rule and the model.",
+  "abstract": "We gave coding agents two ways to edit programs and check proofs.\nBoth supplied test or compiler feedback. The richer interface added\nstructural rewrites, summaries of repeated calls and retrieval of\nrelevant Lean declarations.\nOn 36 API migrations, GPT-6 Luna passed 17 tasks with basic tools and 33\nwith assistance. On 37 original Lean theorems it proved six each way.\nIn a separate 855-task experiment, assistance cut total token use by 51%.\nJust 92 constructed proof exercises accounted for 86% of that saving.\nQwen3-1.7B solved none of the 36 migrations in either setting. On its\nfirst assisted attempt at each migration it copied the match count into\nthe pattern. Removing the count let 21 edits go through, but none passed\nthe tests.",
   "description": "What changes when a coding agent can rewrite many calls at once or retrieve likely proof ingredients? A paired evaluation with verified outcomes and token costs.",
   "tags": [
     "coding-agents",
@@ -51,17 +51,17 @@
     {
       "path": "data/local.csv",
       "label": "Qwen outcomes by policy, language and task group (CSV)",
-      "bytes": 4336
+      "bytes": 8810
     },
     {
       "path": "data/local_limits.csv",
       "label": "Qwen stop reasons and shorter-session replays (CSV)",
-      "bytes": 1340
+      "bytes": 2534
     },
     {
       "path": "DATA.md",
       "label": "Data dictionary and reproduction guide",
-      "bytes": 8334
+      "bytes": 9281
     }
   ],
   "links": [
@@ -78,5 +78,5 @@
       "url": "https://github.com/lucaswiman/emend/blob/a68584acc5431e8908f4842895047f399c7f19e8/benchmarks/agent/data/SOURCES.md"
     }
   ],
-  "built_from": "10083be823bfec76a23b8edcfd921895e227f155"
+  "built_from": "c6dfd9fa03f798e284cd908d09388469a976b1a9"
 }
