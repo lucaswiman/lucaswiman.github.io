@@ -1,0 +1,41 @@
+{
+  "model": "gpt-6-luna",
+  "provider": "openai",
+  "thinking": "low",
+  "no_guardian": true,
+  "budgets": {
+    "pi_lean_12": {
+      "max_calls": 40,
+      "max_output": 12000,
+      "timeout": 900
+    },
+    "rl_gym": {
+      "timeout": 900,
+      "max_output": 12000,
+      "max_calls": 40,
+      "attempts": 16
+    }
+  },
+  "seeds": {
+    "pi_lean_12": 123040,
+    "rl_gym": 610
+  },
+  "counts": {
+    "pi_lean_12_sessions": 24,
+    "rl_gym_episodes": 270
+  },
+  "toolchains": {
+    "lean": "Lean (version 4.37.0-rc1, aarch64-unknown-linux-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)",
+    "python": "Python 3.12.3",
+    "node": "v24.19.0",
+    "tsc": "Version 5.9.3",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "bubblewrap": "bubblewrap 0.9.0"
+  },
+  "lsp_backends": {
+    "lean": "lean --server (persistent LSP) + normalized inverted index over 195,812 imported Mathlib declarations",
+    "python": "ty server (LSP pull diagnostics + hover)",
+    "typescript": "tsserver (Node TypeScript language server, semanticDiag + quickinfo)",
+    "rust": "rustc --edition=2021 --crate-type=lib --emit=metadata (metadata/borrow check skipping linking)"
+  }
+}

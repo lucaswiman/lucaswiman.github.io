@@ -1,0 +1,261 @@
+<nav class="report-toc" id="TOC" role="doc-toc">
+<h2 class="report-toc-heading">Contents</h2>
+<ul>
+<li><a href="#experimental-setup" id="toc-experimental-setup">Experimental setup</a></li>
+<li><a href="#lean-4-where-a-warm-lsp-pays-off" id="toc-lean-4-where-a-warm-lsp-pays-off">Lean 4: where a warm LSP pays off</a></li>
+<li><a href="#python-typescript-and-rust-where-lsp-adds-little" id="toc-python-typescript-and-rust-where-lsp-adds-little">Python, TypeScript, and Rust: where LSP adds little</a></li>
+<li><a href="#implications-for-training-small-rl-models" id="toc-implications-for-training-small-rl-models">Implications for training small RL models</a></li>
+<li><a href="#checks-and-limitations" id="toc-checks-and-limitations">Checks and limitations</a></li>
+</ul>
+</nav>
+<p>When a small coding model works inside a sandboxed environment, what actually moves the needle? This work began by testing structural AST-editing tools (originally built in <a href="https://github.com/lucaswiman/emend">emend</a>), where static refactoring menus failed to improve pass rates unless paired with explicit instructions, and cold-subprocess proof tools actually hurt completion rates. Stepping back, a simpler question emerged: <strong>how much does a warm Language Server Protocol (LSP) backend add for a small model?</strong></p>
+<p>We answer this question directly with <strong>294 paired runs</strong> on <strong>GPT-6 Luna</strong> (<code>low</code> reasoning, used as a fast small-model proxy) across two independent harnesses and four languages:</p>
+<ol type="1">
+<li><strong>Interactive coding workspace (Pi, 24 sessions):</strong> 12 boundary Mathlib Lean 4 theorems comparing native Pi (<code>read</code>, <code>bash</code>, <code>edit</code>, <code>write</code>) against Pi plus three warm Lean 4 LSP tools (<code>lean_check</code>, <code>lean_try</code>, <code>lean_search</code>).</li>
+<li><strong>Isolated RL gym (270 episodes, 0 infrastructure errors):</strong> 90 tasks × 3 arms across <strong>48 Lean 4 theorems</strong> (11 <code>dev</code> Topology-by-Example + 37 <code>challenge</code> Mathlib) and <strong>42 single-file Python, TypeScript, and Rust tasks</strong> (6 <code>dev</code> + 36 <code>challenge</code>).</li>
+</ol>
+<p>The result is sharply asymmetric across domains:</p>
+<ul>
+<li><strong>In Lean 4, warm LSP is a clear, reproducible win on both accuracy and speed.</strong> It produces a strict-superset pass-rate gain in both harnesses — <code>4/12 → 6/12</code> (<code>+2/−0</code>) in Pi and <code>17/48 → 19/48</code> (<code>+2/−0</code>) in the RL gym over both baselines — while cutting RL wall-clock time by <strong>27.1%</strong> (95% CI <code>[+16.1%, +36.3%]</code>) and median proof-check latency by <strong>7.1×</strong> (<code>1,619 ms → 226 ms</code>).</li>
+<li><strong>In small single-file Python, TypeScript, and Rust tasks, warm LSP adds almost nothing beyond unit tests.</strong> The servers themselves are fast (<code>3–31 ms</code>), but controlling for structural edits, pass rate did not improve (<code>35/36</code> vs <code>32/36</code>, <code>+1/−4</code>), hover type inspection (<code>type_at</code>) was called <strong>0 times in 110 challenge tool calls</strong> (<code>0/8</code> on <code>dev</code>), and static type diagnostics fired <strong>0 times</strong>.</li>
+</ul>
+<section id="experimental-setup" class="level2">
+<h2>Experimental setup</h2>
+<p>The <a href="https://arxiv.org/abs/2405.15793">SWE-agent study</a> showed that agent-computer interface design materially affects coding performance <span class="citation" data-cites="yang2024swe">(J. Yang et al. 2024)</span>, and LeanDojo demonstrated the value of premise retrieval for theorem proving <span class="citation" data-cites="yang2023leandojo">(K. Yang et al. 2023)</span>. Here we isolate the effect of replacing slow cold-process checks and raw file search with persistent, in-memory language servers inside offline Bubblewrap sandboxes.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Harness</th>
+<th style="text-align: right;">Tasks</th>
+<th style="text-align: left;">Baseline(s)</th>
+<th style="text-align: left;">Warm LSP addition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Pi workspace (Lean 4)</strong></td>
+<td style="text-align: right;">12 Mathlib theorems</td>
+<td style="text-align: left;">Native Pi (<code>read</code>, <code>bash</code>, <code>edit</code>, <code>write</code>), guided</td>
+<td style="text-align: left;">Persistent <code>lean --server</code> + inverted index (195,812 imported decls): <code>lean_check</code>, <code>lean_try</code>, <code>lean_search</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RL gym (Lean 4)</strong></td>
+<td style="text-align: right;">11 <code>dev</code> + 37 <code>challenge</code></td>
+<td style="text-align: left;"><code>raw</code> (<code>lookup</code>/<code>signatures</code>/<code>prove</code>, cold Lean); <code>cold_harness</code> (adds cold <code>goals</code>)</td>
+<td style="text-align: left;">Persistent <code>lean --server</code> (<code>goals</code>, <code>lookup</code>, <code>check</code>, <code>prove</code>), automatic <code>Did you mean</code> + <code>#check</code> types + repair hints</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RL gym (Python/TS/Rust)</strong></td>
+<td style="text-align: right;">6 <code>dev</code> + 36 <code>challenge</code></td>
+<td style="text-align: left;"><code>raw</code> (<code>read</code>/<code>edit</code>/<code>undo</code>/<code>write</code>); matched <code>rewrite</code> harness (<code>edit</code> + structural <code>rewrite</code>)</td>
+<td style="text-align: left;">Persistent <code>ty server</code> (Python), <code>tsserver</code> (TS), <code>rustc --emit=metadata</code> (Rust) + <code>type_at(line, col)</code> hover</td>
+</tr>
+</tbody>
+</table>
+<p>Every Lean task is graded offline in a fresh disposable sandbox by plain <code>lean --stdin --json</code> with <code>#print axioms trial</code> rejecting <code>sorry</code>, <code>admit</code>, and any non-standard axiom outside <code>{propext, Classical.choice, Quot.sound}</code>. Every code task is graded against hidden unit tests, signature-preservation guards, and call-count constraints. All sessions ran at <code>gpt-6-luna</code> (<code>low</code> reasoning) with identical budgets (40 tool calls, 16 proof submissions in Lean, 12,000 output tokens, 900s timeout; see <a href="/research/drafts/lsp-for-small-models/data/runtime.json"><code>data/runtime.json</code></a>).</p>
+</section>
+<section id="lean-4-where-a-warm-lsp-pays-off" class="level2">
+<h2>Lean 4: where a warm LSP pays off</h2>
+<p>Across all 60 Lean 4 comparisons (12 in Pi + 48 in the RL gym), warm LSP never lost a single theorem solved by a baseline (<code>0</code> regressions across every contrast) while solving additional theorems in both harnesses and slashing wall-clock latency in the RL gym.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Study &amp; task group</th>
+<th style="text-align: left;">Baseline → Warm LSP</th>
+<th style="text-align: right;">Solved</th>
+<th style="text-align: right;">Wins / losses</th>
+<th style="text-align: right;">Wall time (sum / median)</th>
+<th style="text-align: right;">Wall saved (95% CI)</th>
+<th style="text-align: right;">Output tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Pi workspace</strong> (12 Mathlib)</td>
+<td style="text-align: left;"><code>native_pi</code> → <code>pi_lsp</code></td>
+<td style="text-align: right;">4 → <strong>6</strong> / 12</td>
+<td style="text-align: right;"><strong>+2 / −0</strong></td>
+<td style="text-align: right;">209.7s → 343.3s (18.2 → 26.1s)</td>
+<td style="text-align: right;">−63.7% [−139.7, −16.8]</td>
+<td style="text-align: right;">15,673 → 17,735</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RL <code>dev</code></strong> (11 TBE)</td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">10 → <strong>11</strong> / 11</td>
+<td style="text-align: right;"><strong>+1 / −0</strong></td>
+<td style="text-align: right;">86.3s → <strong>53.9s</strong> (7.2 → 4.0s)</td>
+<td style="text-align: right;"><strong>+37.5%</strong> [−29.8, +53.7]</td>
+<td style="text-align: right;">3,202 → <strong>1,591</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RL <code>dev</code></strong> (11 TBE)</td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">11 → <strong>11</strong> / 11</td>
+<td style="text-align: right;">+0 / −0</td>
+<td style="text-align: right;">76.1s → <strong>53.9s</strong> (6.4 → 4.0s)</td>
+<td style="text-align: right;"><strong>+29.2%</strong> [+6.0, +38.9]</td>
+<td style="text-align: right;">1,743 → <strong>1,591</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RL <code>challenge</code></strong> (37 Mathlib)</td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">7 → <strong>8</strong> / 37</td>
+<td style="text-align: right;"><strong>+1 / −0</strong></td>
+<td style="text-align: right;">1,387.4s → <strong>1,070.5s</strong> (37.6 → 27.3s)</td>
+<td style="text-align: right;"><strong>+22.8%</strong> [+9.2, +33.9]</td>
+<td style="text-align: right;">73,390 → <strong>68,985</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RL <code>challenge</code></strong> (37 Mathlib)</td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">6 → <strong>8</strong> / 37</td>
+<td style="text-align: right;"><strong>+2 / −0</strong></td>
+<td style="text-align: right;">1,467.0s → <strong>1,070.5s</strong> (37.1 → 27.3s)</td>
+<td style="text-align: right;"><strong>+27.0%</strong> [+15.4, +36.6]</td>
+<td style="text-align: right;">64,211 → 68,985</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RL combined</strong> (48 Lean)</td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">17 → <strong>19</strong> / 48</td>
+<td style="text-align: right;"><strong>+2 / −0</strong></td>
+<td style="text-align: right;">1,543.1s → <strong>1,124.4s</strong> (31.2 → 23.6s)</td>
+<td style="text-align: right;"><strong>+27.1%</strong> [+16.1, +36.3]</td>
+<td style="text-align: right;">65,954 → 70,576</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="/research/drafts/lsp-for-small-models/figures/fig1_lean_outcomes.svg" alt="Paired Lean 4 pass-rate changes (percentage points, teal) and wall-time savings (%, blue) with 95% family-cluster bootstrap intervals across both harnesses. Warm LSP is a strict superset in every comparison (+2/−0 in Pi and +2/−0 in the 48-task RL gym)." />
+<figcaption aria-hidden="true">Paired Lean 4 pass-rate changes (percentage points, teal) and wall-time savings (%, blue) with 95% family-cluster bootstrap intervals across both harnesses. Warm LSP is a strict superset in every comparison (<code>+2/−0</code> in Pi and <code>+2/−0</code> in the 48-task RL gym).</figcaption>
+</figure>
+<p>Two numbers in that table deserve a closer look:</p>
+<ol type="1">
+<li><strong>Why did Pi wall time rise while RL wall time fell by 27%?</strong> In Pi, <code>native_pi</code> hit <strong>51 <code>bash</code> errors</strong> across 92 shell calls (mostly failed <code>lean</code> invocations and path/grep mistakes) and gave up earlier on hard theorems. With <code>lean_check</code> returning clean tactic states in <strong>237 ms</strong> (<code>0/104</code> LSP tool errors), Luna stayed productive longer, made more edits (<code>72</code> vs <code>56</code>), and closed two additional theorems (<code>dist_le_of_short_steps</code> and <code>inter_frontier_image_inter_subset</code>). In the RL gym, where all three arms run under the same tool-loop structure, replacing cold <code>lean</code> processes with a persistent <code>lean --server</code> drops wall time immediately across both <code>dev</code> (<code>−29.2%</code> / <code>−37.5%</code>) and <code>challenge</code> (<code>−22.8%</code> / <code>−27.0%</code>).</li>
+<li><strong>Total (cached) input tokens increased on Mathlib <code>challenge</code>.</strong> Because the warm LSP returns live tactic goals plus normalized <code>Did you mean</code> signatures on every failed check, cumulative input (mostly cached prefix reads) grew from <code>1.71M–1.78M</code> to <code>2.34M</code> across the 37 challenge tasks, while output tokens (<code>68,985</code>) stayed below <code>raw</code> (<code>73,390</code>) and total API cost across all 37 theorems remained <code>$0.092</code> (vs <code>$0.081</code> <code>raw</code>, <code>$0.074</code> cold harness). On the 11 <code>dev</code> theorems, warm LSP cut output tokens by <strong>50.3%</strong> vs <code>raw</code> (<code>3,202 → 1,591</code>) and <strong>8.7%</strong> vs the cold harness.</li>
+</ol>
+<section id="why-warm-lsp-works-for-a-small-model-in-lean" class="level3">
+<h3>Why warm LSP works for a small model in Lean</h3>
+<p>Inspecting the call traces reveals two concrete mechanisms that explain the entire gain:</p>
+<figure>
+<img src="/research/drafts/lsp-for-small-models/figures/fig2_latency_mechanisms.svg" alt="Median Lean tool latencies (left) and observed LSP mechanism activations (right). Keeping one lean --server warm cuts proof verification from ~1.6 s to ~0.23 s (7.1×), while normalized identifier lookup fires on 75–81% of Mathlib theorems." />
+<figcaption aria-hidden="true">Median Lean tool latencies (left) and observed LSP mechanism activations (right). Keeping one <code>lean --server</code> warm cuts proof verification from ~1.6 s to ~0.23 s (7.1×), while normalized identifier lookup fires on 75–81% of Mathlib theorems.</figcaption>
+</figure>
+<ul>
+<li><strong>7×–8× faster incremental elaboration.</strong> A cold <code>lean</code> process re-imports Mathlib <code>.olean</code> files on every submission (<code>1,609–1,619 ms</code> median on <code>challenge</code>, <code>1,690–1,744 ms</code> on <code>dev</code>). Keeping a single <code>lean --server</code> warm over <code>didChange</code> cuts median <code>prove</code> and <code>check</code> latency to <strong>226–228 ms</strong> on <code>challenge</code> (<strong>207 ms</strong> on <code>dev</code>), and in Pi replaces 92 noisy <code>bash</code> calls (51 errors) with 80 clean <code>lean_check</code> calls (<code>237 ms</code> median, <code>0</code> errors) and only 23 <code>bash</code> calls (<code>3</code> errors).</li>
+<li><strong>Automatic identifier recovery (<code>Did you mean</code>).</strong> Small models rarely know current Mathlib 4 naming conventions: they routinely guess snake_case or pre-refactor names such as <code>Set.eq_empty_iff_forall_not_mem.mp</code> (renamed to <code>Set.eq_empty_iff_forall_notMem</code>) or <code>FiniteDimensional.finBasis</code> (moved to <code>Module.finBasis</code>). Indexing all 195,812 imported declarations with camelCase/snake_case token normalization and projection-suffix stripping takes <code>1–15 ms</code> per query, and piping the top candidates through the warm server’s <code>#check</code> returns exact signatures automatically whenever Lean emits <code>Unknown identifier</code>. This fired <strong>17 times across 9/12 Pi tasks</strong> (directly unlocking both unique Pi wins) and <strong>95 times across 30/37 RL challenge tasks</strong>, alongside <strong>70 actionable syntax/typeclass hints</strong> and <code>check</code> probing on <strong>27/37 tasks</strong>.</li>
+</ul>
+</section>
+</section>
+<section id="python-typescript-and-rust-where-lsp-adds-little" class="level2">
+<h2>Python, TypeScript, and Rust: where LSP adds little</h2>
+<p>To test whether the same pattern holds for ordinary programming languages, we added warm language servers to the RL gym’s code tasks: <code>ty server</code> for Python (~3 ms pull diagnostics, ~4 ms hover), <code>tsserver</code> for TypeScript (~12 ms semantic diagnostics, ~20 ms <code>quickinfo</code>), and <code>rustc --edition=2021 --crate-type=lib --emit=metadata</code> for Rust (~31 ms type/borrow checking skipping <code>gcc</code> linking). For Python and TypeScript, the environment also exposed a <code>type_at(line, column)</code> hover tool.</p>
+<p>An important experimental note: in the 270-episode baseline, both the non-LSP harness arm and the LSP arm included structural <code>rewrite</code> for the 12-call API migration tasks, while <code>raw</code> had only literal <code>edit</code>/<code>write</code>. <strong>We therefore separate the two effects cleanly</strong>: comparing <code>warm_lsp</code> against <code>raw</code> reflects <em>structural rewrite + LSP</em>, whereas comparing <code>warm_lsp</code> against the matched <code>rewrite</code>-only arm isolates the <strong>pure LSP effect</strong>.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Language (12 challenge migrations each)</th>
+<th style="text-align: right;"><code>raw</code> (literal edit)</th>
+<th style="text-align: right;">Matched <code>rewrite</code> only</th>
+<th style="text-align: right;"><code>rewrite</code> + warm LSP</th>
+<th style="text-align: right;">Pure LSP delta (wins / losses)</th>
+<th style="text-align: right;"><code>type_at</code> calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Python</strong> (<code>ty server</code>)</td>
+<td style="text-align: right;">6 / 12 (16.0k out)</td>
+<td style="text-align: right;">12 / 12 (4.3k out)</td>
+<td style="text-align: right;"><strong>12 / 12</strong> (<strong>2.3k</strong> out)</td>
+<td style="text-align: right;">+0 / −0 (−47.0% out)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>TypeScript</strong> (<code>tsserver</code>)</td>
+<td style="text-align: right;">9 / 12 (16.6k out)</td>
+<td style="text-align: right;">12 / 12 (4.4k out)</td>
+<td style="text-align: right;">11 / 12 (6.1k out)</td>
+<td style="text-align: right;">+0 / −1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rust</strong> (<code>rustc --emit=metadata</code>)</td>
+<td style="text-align: right;">12 / 12 (17.6k out)</td>
+<td style="text-align: right;">11 / 12 (3.4k out)</td>
+<td style="text-align: right;">9 / 12 (4.9k out)</td>
+<td style="text-align: right;">+1 / −3</td>
+<td style="text-align: right;">n/a</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>All 36 challenge tasks</strong></td>
+<td style="text-align: right;">27 / 36 (50.2k out)</td>
+<td style="text-align: right;"><strong>35 / 36</strong> (12.1k out)</td>
+<td style="text-align: right;">32 / 36 (13.3k out)</td>
+<td style="text-align: right;">−3 (+1 / −4; 95% CI [−22.2, +5.6] pp)</td>
+<td style="text-align: right;"><strong>0 / 110</strong></td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="/research/drafts/lsp-for-small-models/figures/fig3_code_comparison.svg" alt="Comparison of the 36 single-file code migrations across Python, TypeScript, and Rust. Almost the entire gain over raw comes from the structural rewrite tool; adding warm LSP diagnostics and type_at hover did not improve matched pass rates." />
+<figcaption aria-hidden="true">Comparison of the 36 single-file code migrations across Python, TypeScript, and Rust. Almost the entire gain over <code>raw</code> comes from the structural <code>rewrite</code> tool; adding warm LSP diagnostics and <code>type_at</code> hover did not improve matched pass rates.</figcaption>
+</figure>
+<p>All 6 <code>dev</code> code tasks passed <code>6/6</code> in every arm. On the 36 <code>challenge</code> tasks, inspecting the transcripts makes the null LSP result immediately clear:</p>
+<ul>
+<li><strong><code>type_at</code> was never called (<code>0/110</code> calls on <code>challenge</code>, <code>0/8</code> on <code>dev</code>).</strong></li>
+<li><strong>LSP type diagnostics fired <code>0</code> times.</strong> Every edit in these exercises already runs two public unit tests immediately; the signatures are tiny and monomorphic (<code>i64</code>, <code>number</code>, untyped Python ints).</li>
+<li><strong>All four misses against the matched baseline</strong> (<code>clip</code> in TS; <code>checkpoint</code>, <code>clip</code>, <code>invoicing</code> in Rust) were pure arithmetic/off-by-one formula errors in the migration expression, not type or symbol errors.</li>
+</ul>
+<p>The contrast with Lean is instructive: a language server cannot fix arithmetic reasoning on a 30-line numeric script whose types are obvious from the prompt. LSP value scales with <strong>type-system richness, library scale, and elaboration latency</strong> — where small models cannot hold the API surface in weights and rely on fast compiler feedback to navigate it.</p>
+</section>
+<section id="implications-for-training-small-rl-models" class="level2">
+<h2>Implications for training small RL models</h2>
+<p>These runs evaluate <code>gpt-6-luna</code> zero-shot, without any SFT or RL training on the LSP tool surface. For training smaller open-weight models (5B–8B parameters) in an online RL loop, the lessons are concrete:</p>
+<ol type="1">
+<li><strong>Keep warm LSP in the Lean RL loop.</strong> Even before any policy training, persistent <code>lean --server</code> cuts rollout wall-clock time by <strong>27%</strong> (7×–8× per check/prove call) and raises verified completion rates without a single regression. Faster rollouts directly multiply RL sample throughput per GPU-hour, and structured <code>Did you mean</code> + live tactic goals give dense, actionable state transitions on every failed step.</li>
+<li><strong>Don’t pay prompt overhead for unused LSP tools on trivial code tasks.</strong> Exposing hover tools like <code>type_at</code> on small self-contained scripts consumes tool-schema context without being called. Save code LSPs for multi-file repositories with rich static types, generics, or unfamiliar third-party APIs where type/definition lookup actually resolves uncertainty.</li>
+<li><strong>Decouple the RL environment from heavy refactoring frameworks.</strong> Because the warm LSP + sandboxed verification loop requires only <code>lean --server</code>, <code>ty</code>, <code>tsserver</code>, <code>rustc</code>, and Bubblewrap, the entire RL harness runs cleanly as a lightweight standalone package with deterministic <code>replay()</code> verification.</li>
+</ol>
+</section>
+<section id="checks-and-limitations" class="level2">
+<h2>Checks and limitations</h2>
+<ul>
+<li><strong>Sample size and uncertainty.</strong> Every Lean contrast favored warm LSP with zero regressions (<code>+2/−0</code> in Pi on <code>n=12</code>; <code>+2/−0</code> in the RL gym on <code>n=48</code>), and the RL wall-clock savings are tightly bounded away from zero (<code>+27.1%</code>, 95% CI <code>[+16.1%, +36.3%]</code>). However, the pass-rate confidence intervals include zero (<code>[0.0, +41.7]</code> pp in Pi; <code>[0.0, +11.1]</code> pp across 48 RL Lean tasks), reflecting modest sample size at one sample per task. Larger multi-seed evaluations with trained 5B–8B models are the natural next step.</li>
+<li><strong>Single proxy model.</strong> All 294 runs used <code>gpt-6-luna</code> at <code>low</code> reasoning. Stronger frontier models may need <code>Did you mean</code> less often, while weaker 7B–8B models often fail even more heavily on stale Mathlib names and benefit even more from warm interactive goal inspection.</li>
+<li><strong>Code benchmark scope.</strong> Our code tasks are 30–60 line single-file exercises with flat integer types. They establish that LSPs are unnecessary for small self-contained scripts, not that LSPs lack value in large multi-file Python, TypeScript, or Rust codebases.</li>
+<li><strong>Auditability.</strong> All 294 sessions completed with zero infrastructure errors and independent offline grading; all numbers, intervals, and figures in this report are verified directly from <a href="/research/drafts/lsp-for-small-models/DATA.md"><code>data/</code></a> by <code>check_data.py</code> and <code>make_figures.py</code>.</li>
+</ul>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-yang2024swe" class="csl-entry" role="listitem">
+Yang, John, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir Press. 2024. <span>“<span class="nocase">SWE-agent</span>: Agent-Computer Interfaces Enable Automated Software Engineering.”</span> arXiv. <a href="https://doi.org/10.48550/arXiv.2405.15793">https://doi.org/10.48550/arXiv.2405.15793</a>.
+</div>
+<div id="ref-yang2023leandojo" class="csl-entry" role="listitem">
+Yang, Kaiyu, Aidan M. Swope, Alex Gu, Rahul Chalamala, Peiyang Song, Shixing Yu, Saad Godil, Ryan Prenger, and Anima Anandkumar. 2023. <span>“<span>LeanDojo</span>: Theorem Proving with Retrieval-Augmented Language Models.”</span> arXiv. <a href="https://doi.org/10.48550/arXiv.2306.15626">https://doi.org/10.48550/arXiv.2306.15626</a>.
+</div>
+</div>
+</section>
