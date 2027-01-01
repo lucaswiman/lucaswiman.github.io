@@ -30,12 +30,157 @@
     "node": "v24.19.0",
     "tsc": "Version 5.9.3",
     "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
-    "bubblewrap": "bubblewrap 0.9.0"
+    "bubblewrap": "bubblewrap 0.9.0",
+    "pi": "1.12.0"
   },
   "lsp_backends": {
     "lean": "lean --server (persistent LSP) + normalized inverted index over 195,812 imported Mathlib declarations",
     "python": "ty server (LSP pull diagnostics + hover)",
     "typescript": "tsserver (Node TypeScript language server, semanticDiag + quickinfo)",
     "rust": "rustc --edition=2021 --crate-type=lib --emit=metadata (metadata/borrow check skipping linking)"
+  },
+  "upstream_pins": {
+    "topology_by_example": "de360b1492ced1ef4763ee28d87023365a06d488",
+    "mathlib4": "d747d5237e0ed5c590edf2e8a9bf17702373c0a4",
+    "lean_workbook": "2e066e310b2c6d2c27616927ae131f82901c8f1c",
+    "curriculum_release_base": "6fc868f5d01b41a39d6109e52871c2b5309a0e8d1d116da715f0b3b3ad3ced0e",
+    "curriculum_release_challenge": "a06c77075d9eb3eda17601b8c83525dfcd16f574aeca16224453643afee9425d",
+    "harness_repo_branch": "gemini/lsp-xhigh-eval",
+    "harness_base_commit": "2da0ae3cea052d87d0b9277329b096f2dec0b0e5"
+  },
+  "xhigh_study": {
+    "model": "gpt-6-luna",
+    "provider": "openai-codex",
+    "auth_mode": "oauth_account",
+    "thinking": "xhigh",
+    "replicates": 3,
+    "arm_ordering": "balanced_50_50_per_task_interleaved",
+    "budgets": {
+      "pi_lean_12": {
+        "max_calls": 40,
+        "max_output": 128000,
+        "timeout": 1200
+      },
+      "rl_gym": {
+        "max_calls": 40,
+        "max_output": 128000,
+        "timeout": 1200,
+        "attempts": 16
+      }
+    },
+    "seeds": {
+      "pi_lean_12": [
+        123040,
+        123041,
+        123042
+      ],
+      "rl_lean_dev": [
+        610,
+        611,
+        612
+      ],
+      "rl_lean_challenge": [
+        610,
+        611,
+        612
+      ]
+    },
+    "counts": {
+      "pi_lean_12_sessions": 108,
+      "rl_lean_dev_episodes": 66,
+      "rl_lean_challenge_episodes": 444,
+      "total_xhigh_runs": 618
+    },
+    "arms": {
+      "pi_lean_12": {
+        "native_pi": "read, bash, edit, write (+ /mathlib read-only mount)",
+        "pi_lsp": "adds warm lean --server + normalized 195k-decl index (lean_check, lean_try, lean_search)",
+        "pi_lsp_v2": "IDF+namespace lean_search + automatic warm lean_check on .lean edit/write; drops unused lean_try"
+      },
+      "rl_lean_dev": {
+        "raw": "standalone prove only (cold lean --stdin --json; no lookup/goals/signatures)",
+        "lsp": "warm lean --server (goals, lookup, check, prove, automatic Did you mean)"
+      },
+      "rl_lean_challenge": {
+        "raw": "standalone prove only (cold lean --stdin --json; no lookup/goals/signatures)",
+        "cold_lookup": "v2 IDF+namespace lookup (cold lean --stdin #check) + cold prove; no warm server, no goals, no check, no Did you mean",
+        "lsp": "warm lean --server (goals, lookup v1, check, prove, automatic Did you mean)",
+        "lsp_v2": "warm lean --server + v2 IDF+namespace lookup (removes stale checkpoints.jsonl hijacking on Mathlib-only tasks)"
+      }
+    },
+    "pricing_equivalence": {
+      "note": "openai-codex OAuth runs emit exact 4-tier equivalent usage.cost.total with cache_write=0",
+      "input_per_1m_usd": 0.1,
+      "cache_read_per_1m_usd": 0.01,
+      "cache_write_per_1m_usd": 0.125,
+      "output_per_1m_usd": 0.5
+    },
+    "prompts_and_tools": {
+      "pi_lean_12/native_pi": {
+        "system": "You are a coding agent working in /project, an isolated offline workspace. Use up to 40 tool calls. Save your solution in the requested file. Check your work, fix errors and finish with a brief summary. Only the final file is graded. Do not change the tests.\nApproach the proof incrementally using `have` steps and `sorry` placeholders if needed.\nIf `lean_check` is available, ALWAYS use `lean_check()` instead of `bash(\"lean Task.lean\")` \u2014 it runs in ~0.2s on a warm server, prints tactic goals at errors and `sorry`, and auto-suggests renamed Mathlib lemmas with types.\nIf `lean_try` is available, use `lean_try(line=N, tactic=\"exact?\")` (or `\"apply?\"`, `\"simp?\"`, `\"grind\"`) on small inner `sorry` subgoals (not the top-level theorem) to discover closing lemmas in ~0.3s without editing the file.\nIf `lean_search` is available, search imported theorems/definitions by 1-3 fragments or comma-separated exact names to get full types in ~0.2s.\nWithout Lean tools, read Task.lean, use `rg` in `/mathlib/Mathlib`, check names with `#check`, edit Task.lean, and run `lean Task.lean`.\nDo not give up early \u2014 inspect the goals and fix each error until Task.lean compiles cleanly with no `sorry`.",
+        "request": "Replace only the proof of trial in Task.lean, keeping the statement and imports unchanged. Use ordinary Lean proofs without sorry, admit, native_decide, commands, IO or new axioms. Run lean Task.lean to check your work. Mathlib sources are searchable in /mathlib. The compiler can accept sorry with a warning, but the grader rejects it.",
+        "tools": [
+          "read",
+          "bash",
+          "edit",
+          "write"
+        ]
+      },
+      "pi_lean_12/pi_lsp": {
+        "system": "You are a coding agent working in /project, an isolated offline workspace. Use up to 40 tool calls. Save your solution in the requested file. Check your work, fix errors and finish with a brief summary. Only the final file is graded. Do not change the tests.\nApproach the proof incrementally using `have` steps and `sorry` placeholders if needed.\nIf `lean_check` is available, ALWAYS use `lean_check()` instead of `bash(\"lean Task.lean\")` \u2014 it runs in ~0.2s on a warm server, prints tactic goals at errors and `sorry`, and auto-suggests renamed Mathlib lemmas with types.\nIf `lean_try` is available, use `lean_try(line=N, tactic=\"exact?\")` (or `\"apply?\"`, `\"simp?\"`, `\"grind\"`) on small inner `sorry` subgoals (not the top-level theorem) to discover closing lemmas in ~0.3s without editing the file.\nIf `lean_search` is available, search imported theorems/definitions by 1-3 fragments or comma-separated exact names to get full types in ~0.2s.\nWithout Lean tools, read Task.lean, use `rg` in `/mathlib/Mathlib`, check names with `#check`, edit Task.lean, and run `lean Task.lean`.\nDo not give up early \u2014 inspect the goals and fix each error until Task.lean compiles cleanly with no `sorry`.",
+        "request": "Replace only the proof of trial in Task.lean, keeping the statement and imports unchanged. Use ordinary Lean proofs without sorry, admit, native_decide, commands, IO or new axioms. Run lean Task.lean to check your work. Mathlib sources are searchable in /mathlib. The compiler can accept sorry with a warning, but the grader rejects it.",
+        "tools": [
+          "read",
+          "bash",
+          "edit",
+          "write",
+          "lean_check",
+          "lean_try",
+          "lean_search"
+        ]
+      },
+      "pi_lean_12/pi_lsp_v2": {
+        "system": "You are a coding agent working in /project, an isolated offline workspace. Use up to 40 tool calls. Save your solution in the requested file. Check your work, fix errors and finish with a brief summary. Only the final file is graded. Do not change the tests.\nApproach the proof incrementally using `have` steps and `sorry` placeholders if needed.\n`edit` and `write` on `.lean` files automatically run warm `lean_check` (~0.2s) and return compiler errors, tactic goals at errors/`sorry`, and `Did you mean` Mathlib lemma suggestions in the same turn \u2014 do NOT call `lean_check()` again right after an edit.\nUse `lean_check(line=N)` only to inspect goals before editing or at a specific line.\nUse `lean_search` to search imported Mathlib theorems/definitions by 1-3 fragments or comma-separated exact names (~0.2s) instead of `bash(\"rg ...\")`.\nDo not give up early \u2014 inspect the goals and fix each error until Task.lean compiles cleanly with no `sorry`.",
+        "request": "Replace only the proof of trial in Task.lean, keeping the statement and imports unchanged. Use ordinary Lean proofs without sorry, admit, native_decide, commands, IO or new axioms. Run lean Task.lean to check your work. Mathlib sources are searchable in /mathlib. The compiler can accept sorry with a warning, but the grader rejects it.",
+        "tools": [
+          "read",
+          "bash",
+          "edit",
+          "write",
+          "lean_check",
+          "lean_search"
+        ]
+      },
+      "rl_lean_dev/raw/topology": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the proof. You have 16 proof submissions. Use only ordinary Lean proofs.\nNo sorry, admit, native_decide, commands, declarations, external IO or new axioms.\nFind public signatures with the available search tools. Prefer goal-based retrieval if available.\nUse intermediate facts as local instances with have : Class X := lemmaName.\nDo not pass implicit {arguments} positionally. Use (X := X) if needed.\nUse prove with the entire proof beginning with by. Stop on VERIFIED."
+      },
+      "rl_lean_dev/raw/routes": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the proof. You have 16 proof submissions. Use only ordinary Lean proofs.\nNo sorry, admit, native_decide, commands, declarations, external IO or new axioms.\nFind public signatures with the available search tools. Prefer goal-based retrieval if available.\nUse intermediate facts as local instances with have : Class X := lemmaName.\nDo not pass implicit {arguments} positionally. Use (X := X) if needed.\nUse prove with the entire proof beginning with by. Stop on VERIFIED.\nStart with goals if available. Otherwise look up fragments of the desired conclusion\nand work backwards, checking each missing hypothesis. Prefer a short chain of existing\ntheorems to unfolding definitions. Use each step in order. Write have, not haveI or letI.\nFor a negation use intro, then derive a contradiction with the negative hypothesis.\nIf a search misses, try one short fragment of a different name."
+      },
+      "rl_lean_dev/raw/transfers": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the proof. You have 16 proof submissions. Use only ordinary Lean proofs.\nNo sorry, admit, native_decide, commands, declarations, external IO or new axioms.\nFind public signatures with the available search tools. Prefer goal-based retrieval if available.\nUse intermediate facts as local instances with have : Class X := lemmaName.\nDo not pass implicit {arguments} positionally. Use (X := X) if needed.\nUse prove with the entire proof beginning with by. Stop on VERIFIED.\nStart with goals if available. Otherwise look up fragments of the desired conclusion\nand work backwards, checking each missing hypothesis. Prefer a short chain of existing\ntheorems to unfolding definitions. Use each step in order. Write have, not haveI or letI.\nFor a negation use intro, then derive a contradiction with the negative hypothesis.\nIf a search misses, try one short fragment of a different name.\nFor a map, derive the property on its original space, use the transfer theorem with the\nexplicit map hypotheses in order, then derive the consequences on the other space.\nFor paired goals establish the common facts once and finish with exact \u27e8..., ...\u27e9.\nFor a negative goal introduce the missing instance, derive the forbidden conclusion, then\napply the negative hypothesis. Check both the type and direction of each map."
+      },
+      "rl_lean_dev/lsp/topology": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the proof. You have 16 proof submissions. Use only ordinary Lean proofs.\nNo sorry, admit, native_decide, commands, declarations, external IO or new axioms.\nFind public signatures with the available search tools. Prefer goal-based retrieval if available.\nUse intermediate facts as local instances with have : Class X := lemmaName.\nDo not pass implicit {arguments} positionally. Use (X := X) if needed.\nUse prove with the entire proof beginning with by. Stop on VERIFIED.\nUse check(proof=...) to test partial proofs (sorry, ?_, exact?, apply?, simp?) in ~0.2s without spending an attempt. Failed checks/proofs include live tactic goals and Did-you-mean lemma suggestions with types."
+      },
+      "rl_lean_dev/lsp/routes": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the proof. You have 16 proof submissions. Use only ordinary Lean proofs.\nNo sorry, admit, native_decide, commands, declarations, external IO or new axioms.\nFind public signatures with the available search tools. Prefer goal-based retrieval if available.\nUse intermediate facts as local instances with have : Class X := lemmaName.\nDo not pass implicit {arguments} positionally. Use (X := X) if needed.\nUse prove with the entire proof beginning with by. Stop on VERIFIED.\nStart with goals if available. Otherwise look up fragments of the desired conclusion\nand work backwards, checking each missing hypothesis. Prefer a short chain of existing\ntheorems to unfolding definitions. Use each step in order. Write have, not haveI or letI.\nFor a negation use intro, then derive a contradiction with the negative hypothesis.\nIf a search misses, try one short fragment of a different name.\nUse check(proof=...) to test partial proofs (sorry, ?_, exact?, apply?, simp?) in ~0.2s without spending an attempt. Failed checks/proofs include live tactic goals and Did-you-mean lemma suggestions with types."
+      },
+      "rl_lean_dev/lsp/transfers": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the proof. You have 16 proof submissions. Use only ordinary Lean proofs.\nNo sorry, admit, native_decide, commands, declarations, external IO or new axioms.\nFind public signatures with the available search tools. Prefer goal-based retrieval if available.\nUse intermediate facts as local instances with have : Class X := lemmaName.\nDo not pass implicit {arguments} positionally. Use (X := X) if needed.\nUse prove with the entire proof beginning with by. Stop on VERIFIED.\nStart with goals if available. Otherwise look up fragments of the desired conclusion\nand work backwards, checking each missing hypothesis. Prefer a short chain of existing\ntheorems to unfolding definitions. Use each step in order. Write have, not haveI or letI.\nFor a negation use intro, then derive a contradiction with the negative hypothesis.\nIf a search misses, try one short fragment of a different name.\nFor a map, derive the property on its original space, use the transfer theorem with the\nexplicit map hypotheses in order, then derive the consequences on the other space.\nFor paired goals establish the common facts once and finish with exact \u27e8..., ...\u27e9.\nFor a negative goal introduce the missing instance, derive the forbidden conclusion, then\napply the negative hypothesis. Check both the type and direction of each map.\nUse check(proof=...) to test partial proofs (sorry, ?_, exact?, apply?, simp?) in ~0.2s without spending an attempt. Failed checks/proofs include live tactic goals and Did-you-mean lemma suggestions with types."
+      },
+      "rl_lean_challenge/raw/standalone": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the Lean proof. Up to 16 submissions.\nUse goals if available. Use lookup for fragments of names or types, or comma-separated exact names.\nTranslate the goal into smaller claims. For a witness construct it with refine and solve each\nobligation. Use the compiler's local context and errors to repair your proof. When stuck try a\ngenuinely different strategy. No sorry, admit, native_decide, commands, declarations, IO or extra\naxioms. Use prove with your entire proof beginning with by. Stop on VERIFIED.\nIf a direct proof is apparent, try it now. Otherwise inspect goals if available.\nUse lookup for two short fragments together, e.g. \"IsCompact image\".\nSearch by names of mathematical concepts. If a name is unknown, look it up\nbefore guessing a new spelling. When stuck prove a smaller intermediate fact."
+      },
+      "rl_lean_challenge/cold_lookup/standalone": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the Lean proof. Up to 16 submissions.\nUse goals if available. Use lookup for fragments of names or types, or comma-separated exact names.\nTranslate the goal into smaller claims. For a witness construct it with refine and solve each\nobligation. Use the compiler's local context and errors to repair your proof. When stuck try a\ngenuinely different strategy. No sorry, admit, native_decide, commands, declarations, IO or extra\naxioms. Use prove with your entire proof beginning with by. Stop on VERIFIED.\nIf a direct proof is apparent, try it now. Otherwise inspect goals if available.\nUse lookup for two short fragments together, e.g. \"IsCompact image\".\nSearch by names of mathematical concepts. If a name is unknown, look it up\nbefore guessing a new spelling. When stuck prove a smaller intermediate fact."
+      },
+      "rl_lean_challenge/lsp/standalone": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the Lean proof. Up to 16 submissions.\nUse goals if available. Use lookup for fragments of names or types, or comma-separated exact names.\nTranslate the goal into smaller claims. For a witness construct it with refine and solve each\nobligation. Use the compiler's local context and errors to repair your proof. When stuck try a\ngenuinely different strategy. No sorry, admit, native_decide, commands, declarations, IO or extra\naxioms. Use prove with your entire proof beginning with by. Stop on VERIFIED.\nIf a direct proof is apparent, try it now. Otherwise inspect goals if available.\nUse lookup for two short fragments together, e.g. \"IsCompact image\".\nSearch by names of mathematical concepts. If a name is unknown, look it up\nbefore guessing a new spelling. When stuck prove a smaller intermediate fact.\nUse check(proof=...) to test partial proofs (sorry, ?_, exact?, apply?, simp?) in ~0.2s without spending an attempt. Failed checks/proofs include live tactic goals and Did-you-mean lemma suggestions with types."
+      },
+      "rl_lean_challenge/lsp_v2/standalone": {
+        "system": "You are the coding agent in a fresh private workspace. Work through the available tools.\nYou have 40 tool calls total. Submit your solution with the tools, not in chat.\nRead errors and correct failed submissions. When done, stop immediately with one sentence.\nReplace just the Lean proof. Up to 16 submissions.\nUse goals if available. Use lookup for fragments of names or types, or comma-separated exact names.\nTranslate the goal into smaller claims. For a witness construct it with refine and solve each\nobligation. Use the compiler's local context and errors to repair your proof. When stuck try a\ngenuinely different strategy. No sorry, admit, native_decide, commands, declarations, IO or extra\naxioms. Use prove with your entire proof beginning with by. Stop on VERIFIED.\nIf a direct proof is apparent, try it now. Otherwise inspect goals if available.\nUse lookup for two short fragments together, e.g. \"IsCompact image\".\nSearch by names of mathematical concepts. If a name is unknown, look it up\nbefore guessing a new spelling. When stuck prove a smaller intermediate fact.\nUse check(proof=...) to test partial proofs (sorry, ?_, exact?, apply?, simp?) in ~0.2s without spending an attempt. Failed checks/proofs include live tactic goals and Did-you-mean lemma suggestions with types."
+      }
+    }
   }
 }

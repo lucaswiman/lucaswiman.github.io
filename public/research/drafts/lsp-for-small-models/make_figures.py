@@ -17,6 +17,7 @@ FIGS.mkdir(exist_ok=True)
 
 INK, MUTED, RULE = "#182f40", "#485e6c", "#d5e0e6"
 TEAL, BLUE, AMBER, SLATE, CREAM = "#006f65", "#2d56a1", "#b45309", "#64748b", "#eef3f5"
+ROSE = "#9f1239"
 
 RATE_IN = 0.10e-6
 RATE_CACHE_READ = 0.01e-6
@@ -36,14 +37,14 @@ def load(name: str) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def panel(height: float, width: float = 1140.0):
-    fig = plt.figure(figsize=(11.2, 11.2 * height / width))
+def panel(height: float, width: float = 1260.0):
+    fig = plt.figure(figsize=(11.4, 11.4 * height / width))
     ax = fig.add_axes([0, 0, 1, 1], xlim=(0, width), ylim=(height, 0))
     ax.axis("off")
     return fig, ax
 
 
-def text(ax, x: float, y: float, value: str, size: float = 11.0, *, side: str = "left", bold: bool = False, color: str = INK):
+def text(ax, x: float, y: float, value: str, size: float = 10.5, *, side: str = "left", bold: bool = False, color: str = INK):
     ax.text(x, y, value, fontsize=size, color=color, ha=side, va="center", fontweight="bold" if bold else "normal")
 
 
@@ -54,202 +55,236 @@ def save(fig, name: str, title: str) -> None:
 
 
 def signed(val: float, digits: int = 1) -> str:
-    if val == 0:
+    if abs(val) < 1e-9:
         return "0"
     return f"{val:+.{digits}f}".replace("-", "−")
 
 
 def fig1_lean_outcomes() -> None:
-    """Paired pass-rate and cache-adjusted API cost changes across Lean 4 comparisons."""
-    stats = {(r["study"], r["group"], r["before"]): r for r in load("statistical_tests")}
-    rows = [
-        ("Pi workspace: 12 challenge theorems", "subset of 37; vs native Pi (bash/edit)", stats["pi_lean_12", "lean_challenge_12", "native_pi"]),
-        ("RL harness: 11 dev theorems", "3 dev suites; vs raw compiler", stats["rl_gym", "lean_dev", "raw"]),
-        ("RL harness: 11 dev theorems", "3 dev suites; vs cold-subprocess harness", stats["rl_gym", "lean_dev", "cold_harness"]),
-        ("RL harness: 37 challenge theorems", "Topology by Example; vs raw compiler", stats["rl_gym", "lean_challenge", "raw"]),
-        ("RL harness: 37 challenge theorems", "Topology by Example; vs cold-subprocess harness", stats["rl_gym", "lean_challenge", "cold_harness"]),
-        ("RL harness: all 48 Lean theorems", "vs raw compiler", stats["rl_gym", "lean_all", "raw"]),
-        ("RL harness: all 48 Lean theorems", "vs cold-subprocess harness", stats["rl_gym", "lean_all", "cold_harness"]),
+    """Paired Lean 4 pass-rate and API cost changes across low and xhigh (R=3) reasoning levels."""
+    low = {(r["study"], r["group"], r["before"], r["after"]): r for r in load("statistical_tests")}
+    xh = {(r["study"], r["group"], r["before"], r["after"]): r for r in load("xhigh_statistical_tests")}
+
+    sections = [
+        ("Low reasoning (R = 1, single seed — baseline)", [
+            ("Pi workspace (12): native → pi_lsp", "both search /mathlib", low["pi_lean_12", "lean_challenge_12", "native_pi", "warm_lsp" if ("pi_lean_12", "lean_challenge_12", "native_pi", "warm_lsp") in low else "pi_lsp"], False),
+            ("RL challenge (37): cold_harness → warm_lsp", "both have lookup + goals", low["rl_gym", "lean_challenge", "cold_harness", "warm_lsp"], False),
+        ]),
+        ("xhigh reasoning (R = 3, balanced arm order — main + ablations)", [
+            ("Pi workspace (36): native → pi_lsp", "replaces bash/rg with lean_search/check", xh["pi_lean_12_xhigh", "lean_challenge_12_r3", "native_pi", "pi_lsp"], True),
+            ("Pi workspace (36): pi_lsp → pi_lsp_v2", "auto-check on edit + IDF search", xh["pi_lean_12_xhigh", "lean_challenge_12_r3", "pi_lsp", "pi_lsp_v2"], False),
+            ("RL challenge (111): raw → cold_lookup", "adds v2 Mathlib search only (no LSP)", xh["rl_gym_xhigh", "lean_challenge_r3", "raw", "cold_lookup"], True),
+            ("RL challenge (111): raw → lsp_v2", "adds search + warm LSP (goals/check/DYM)", xh["rl_gym_xhigh", "lean_challenge_r3", "raw", "lsp_v2"], False),
+            ("RL challenge (111): cold_lookup → lsp_v2", "pure warm LSP on identical v2 search", xh["rl_gym_xhigh", "lean_challenge_r3", "cold_lookup", "lsp_v2"], True),
+            ("RL challenge (111): lsp v1 → lsp_v2", "IDF + namespace retrieval fix only", xh["rl_gym_xhigh", "lean_challenge_r3", "lsp", "lsp_v2"], False),
+        ]),
     ]
 
-    fig, ax = panel(515, width=1250)
-    text(ax, 14, 24, "Lean 4 comparison (GPT-6 Luna)", 11.4, bold=True)
-    text(ax, 425, 24, "Solved", 10.8, side="center", bold=True)
-    text(ax, 535, 24, "Wins / losses", 10.8, side="center", bold=True)
-    text(ax, 725, 18, "Pass rate change (pp)", 10.8, side="center", bold=True, color=TEAL)
-    text(ax, 1055, 18, "API cost change (%)", 10.8, side="center", bold=True, color=AMBER)
+    fig, ax = panel(620, width=1280)
+    text(ax, 14, 24, "Lean 4 paired contrast (GPT-6 Luna)", 11.4, bold=True)
+    text(ax, 442, 24, "Solved", 10.6, side="center", bold=True)
+    text(ax, 550, 24, "Wins / losses", 10.6, side="center", bold=True)
+    text(ax, 772, 18, "Pass rate Δ (pp, 95% CI)", 10.6, side="center", bold=True, color=TEAL)
+    text(ax, 1088, 18, "API cost Δ (%, 95% CI)", 10.6, side="center", bold=True, color=AMBER)
 
-    g_lo, g_hi = -10.0, 45.0
-    c_lo, c_hi = -65.0, 90.0
+    g_lo, g_hi = -10.0, 50.0
+    c_lo, c_hi = -55.0, 90.0
 
     def gx(v: float) -> float:
-        return 615 + 185 * (v - g_lo) / (g_hi - g_lo)
+        return 650 + 185 * (v - g_lo) / (g_hi - g_lo)
 
     def cx(v: float) -> float:
-        return 910 + 215 * (v - c_lo) / (c_hi - c_lo)
+        return 938 + 218 * (v - c_lo) / (c_hi - c_lo)
 
     for v in (0, 20, 40):
-        text(ax, gx(v), 46, signed(v, 0), 9.4, side="center", color=MUTED)
-        ax.plot([gx(v)] * 2, [58, 464], color="#899ca9" if v == 0 else RULE, lw=0.9, zorder=0)
-    for v in (-50, 0, 50):
-        text(ax, cx(v), 46, signed(v, 0) + "%", 9.4, side="center", color=MUTED)
-        ax.plot([cx(v)] * 2, [58, 464], color="#899ca9" if v == 0 else RULE, lw=0.9, zorder=0)
+        text(ax, gx(v), 44, signed(v, 0), 9.2, side="center", color=MUTED)
+        ax.plot([gx(v)] * 2, [56, 566], color="#899ca9" if v == 0 else RULE, lw=0.9, zorder=0)
+    for v in (-40, 0, 40, 80):
+        text(ax, cx(v), 44, signed(v, 0) + "%", 9.2, side="center", color=MUTED)
+        ax.plot([cx(v)] * 2, [56, 566], color="#899ca9" if v == 0 else RULE, lw=0.9, zorder=0)
 
-    for i, (label, sub, r) in enumerate(rows):
-        y = 84 + i * 56
-        if i in (0, 5, 6):
-            ax.add_patch(Rectangle((0, y - 24), 1250, 48, fc=CREAM, ec="none", zorder=-1))
-        text(ax, 14, y - 7, label, 10.4, bold=(i in (0, 5, 6)))
-        text(ax, 14, y + 11, sub, 9.3, color=MUTED)
-        text(ax, 425, y, f"{r['before_passed']} → {r['after_passed']} / {r['n']}", 10.2, side="center", bold=True)
-        text(ax, 535, y, f"+{r['after_only']} / −{r['before_only']}", 10.2, side="center",
-             color=TEAL if int(r["after_only"]) > 0 else MUTED, bold=True)
+    y = 74.0
+    for sec_title, items in sections:
+        text(ax, 14, y, sec_title, 9.8, bold=True, color=BLUE)
+        ax.plot([14, 1266], [y + 13, y + 13], color=RULE, lw=0.9)
+        y += 38.0
+        for label, sub, r, highlight in items:
+            if highlight:
+                ax.add_patch(Rectangle((0, y - 24), 1280, 48, fc=CREAM, ec="none", zorder=-1))
+            text(ax, 14, y - 7, label, 10.0, bold=highlight)
+            text(ax, 14, y + 10, sub, 8.9, color=MUTED)
+            text(ax, 442, y, f"{r['before_passed']} → {r['after_passed']} / {r['n']}", 9.8, side="center", bold=highlight)
+            a_only, b_only = int(r["after_only"]), int(r["before_only"])
+            wl_col = TEAL if a_only > b_only else (ROSE if b_only > a_only else MUTED)
+            text(ax, 550, y, f"+{a_only} / −{b_only}", 9.8, side="center", color=wl_col, bold=True)
 
-        gp = float(r["gain_pp"])
-        glo, ghi = float(r["gain_pp_lo"]), float(r["gain_pp_hi"])
-        ax.plot([gx(glo), gx(ghi)], [y, y], lw=2.3, color=TEAL, solid_capstyle="round")
-        ax.scatter([gx(gp)], [y], s=40, color=TEAL, zorder=3)
-        text(ax, 862, y, signed(gp, 1), 10.0, side="right", color=TEAL, bold=True)
+            gp = float(r["gain_pp"])
+            glo = max(g_lo, float(r["gain_pp_lo"]))
+            ghi = min(g_hi, float(r["gain_pp_hi"]))
+            ax.plot([gx(glo), gx(ghi)], [y, y], lw=2.3, color=TEAL, solid_capstyle="round")
+            ax.scatter([gx(gp)], [y], s=38, color=TEAL, zorder=3)
+            text(ax, 896, y, signed(gp, 1), 9.6, side="right", color=TEAL, bold=True)
 
-        cp = float(r["usd_change_pct"])
-        clo, chi = max(c_lo, float(r["usd_change_pct_lo"])), min(c_hi, float(r["usd_change_pct_hi"]))
-        ax.plot([cx(clo), cx(chi)], [y - 6, y - 6], lw=2.3, color=AMBER, solid_capstyle="round")
-        ax.scatter([cx(cp)], [y - 6], s=38, color=AMBER, zorder=3)
-        text(ax, 1236, y - 6, signed(cp, 1) + "%", 9.8, side="right", color=AMBER, bold=True)
+            cp = float(r["usd_change_pct"])
+            clo = max(c_lo, float(r["usd_change_pct_lo"]))
+            chi = min(c_hi, float(r["usd_change_pct_hi"]))
+            ax.plot([cx(clo), cx(chi)], [y - 6, y - 6], lw=2.2, color=AMBER, solid_capstyle="round")
+            ax.scatter([cx(cp)], [y - 6], s=36, color=AMBER, zorder=3)
+            text(ax, 1266, y - 6, signed(cp, 1) + "%", 9.5, side="right", color=AMBER, bold=True)
 
-        np_v = float(r["norm_usd_change_pct"])
-        nlo, nhi = max(c_lo, float(r["norm_usd_change_pct_lo"])), min(c_hi, float(r["norm_usd_change_pct_hi"]))
-        ax.plot([cx(nlo), cx(nhi)], [y + 9, y + 9], lw=1.4, color=BLUE, alpha=0.8, solid_capstyle="round")
-        ax.scatter([cx(np_v)], [y + 9], s=26, marker="D", color=BLUE, zorder=3)
-        text(ax, 1236, y + 9, signed(np_v, 1) + "%", 9.0, side="right", color=BLUE)
+            np_v = float(r["norm_usd_change_pct"])
+            nlo = max(c_lo, float(r["norm_usd_change_pct_lo"]))
+            nhi = min(c_hi, float(r["norm_usd_change_pct_hi"]))
+            ax.plot([cx(nlo), cx(nhi)], [y + 9, y + 9], lw=1.4, color=BLUE, alpha=0.82, solid_capstyle="round")
+            ax.scatter([cx(np_v)], [y + 9], s=24, marker="D", color=BLUE, zorder=3)
+            text(ax, 1266, y + 9, signed(np_v, 1) + "%", 8.8, side="right", color=BLUE)
+            y += 55.0
+        y += 14.0
 
     # Legend
-    ax.scatter([680], [492], s=36, color=AMBER)
-    text(ax, 694, 492, "Actual API cost change (95% CI)", 9.4, color=AMBER, bold=True)
-    ax.scatter([982], [492], s=26, marker="D", color=BLUE)
-    text(ax, 996, 492, "Cache-normalized (95% CI)", 9.4, color=BLUE)
+    ax.scatter([650], [594], s=34, color=TEAL)
+    text(ax, 664, 594, "Pass rate Δ (pp)", 9.2, color=TEAL, bold=True)
+    ax.scatter([825], [594], s=34, color=AMBER)
+    text(ax, 839, 594, "Actual API cost Δ (%)", 9.2, color=AMBER, bold=True)
+    ax.scatter([1030], [594], s=24, marker="D", color=BLUE)
+    text(ax, 1044, 594, "Cache-normalized cost Δ (%)", 9.2, color=BLUE)
 
-    save(fig, "fig1_lean_outcomes", "Lean 4 completion-rate and cache-adjusted API cost changes with 95% family intervals")
+    save(fig, "fig1_lean_outcomes", "Lean 4 completion-rate and cache-adjusted API cost changes at low and xhigh reasoning")
 
 
 def fig2_cost_and_stopping() -> None:
-    """Stacked API cost breakdown by billing tier and Lean episode stopping/reasoning audit."""
-    recon = {(r["study"], r["arm"]): r for r in load("reconciliation")}
-    bars = [
-        ("Pi Lean (12): native_pi", ("pi_lean_12", "native_pi"), False),
-        ("Pi Lean (12): pi_lsp", ("pi_lean_12", "pi_lsp"), True),
-        ("RL Lean (37): raw", ("rl_lean_challenge", "raw"), False),
-        ("RL Lean (37): cold_harness", ("rl_lean_challenge", "cold_harness"), False),
-        ("RL Lean (37): warm_lsp", ("rl_lean_challenge", "warm_lsp"), True),
-        ("RL Code (36): raw", ("rl_code_challenge", "raw"), False),
-        ("RL Code (36): rewrite only", ("rl_code_challenge", "cold_harness"), False),
-        ("RL Code (36): rewrite + checker", ("rl_code_challenge", "warm_lsp"), True),
+    """Four-arm RL challenge ablation and three-arm Pi workspace breakdown at xhigh (R=3)."""
+    xh = {(r["study"], r["arm"]): r for r in load("xhigh_reconciliation")}
+    low = {(r["study"], r["arm"]): r for r in load("reconciliation")}
+
+    fig, ax = panel(518, width=1360)
+    text(ax, 14, 22, "RL Lean challenge (xhigh, R = 3, n = 111 / arm)", 11.2, bold=True)
+    text(ax, 748, 22, "Pi workspace (xhigh, R = 3, n = 36 / arm)", 11.2, bold=True)
+
+    # Left top: Pass rate bars for the 4 RL challenge arms
+    rl_arms = [
+        ("raw (prove only)", "raw", SLATE, False),
+        ("cold_lookup (v2 search)", "cold_lookup", BLUE, True),
+        ("lsp v1 (warm LSP)", "lsp", AMBER, False),
+        ("lsp_v2 (warm + v2)", "lsp_v2", TEAL, True),
     ]
+    px0, px1 = 236.0, 546.0
+    text(ax, px0, 50, "Verified completion (out of 111 episodes)", 9.4, color=MUTED, bold=True)
+    for tick in (0, 25, 50, 75, 100):
+        tx = px0 + (px1 - px0) * tick / 100.0
+        ax.plot([tx, tx], [64, 204], color=RULE, lw=0.85, zorder=0)
+        text(ax, tx, 217, f"{tick}%", 8.8, side="center", color=MUTED)
 
-    fig, ax = panel(482, width=1260)
-    text(ax, 14, 22, "API cost by token billing tier ($)", 11.4, bold=True)
-    text(ax, 712, 22, "How Lean challenge runs ended", 11.4, bold=True)
+    for i, (label, arm, col, bold) in enumerate(rl_arms):
+        y = 82 + i * 33
+        r = xh["rl_lean_challenge", arm]
+        pct = float(r["pass_rate_pct"])
+        w = (px1 - px0) * pct / 100.0
+        text(ax, 14, y, label, 9.6, bold=bold)
+        ax.add_patch(Rectangle((px0, y - 9.5), w, 19, fc=col, ec="none", alpha=0.88))
+        text(ax, px0 + w + 8, y, f"{r['passed']}/111 ({pct:.1f}%)", 9.2, bold=bold, color=col)
 
-    # Left panel: stacked cost bars
-    x0, x1 = 294.0, 604.0
-    max_usd = 0.10
-    for tick in (0.00, 0.02, 0.04, 0.06, 0.08, 0.10):
-        tx = x0 + (x1 - x0) * tick / max_usd
-        ax.plot([tx, tx], [46, 390], color=RULE, lw=0.85, zorder=0)
-        text(ax, tx, 405, f"${tick:.2f}", 9.0, side="center", color=MUTED)
+    # Left bottom: Stacked API cost by billing tier for the 4 RL challenge arms
+    cx0, cx1 = 236.0, 546.0
+    max_rl_usd = 0.90
+    text(ax, cx0, 250, "Total API cost by billing tier ($, 111 episodes)", 9.4, color=MUTED, bold=True)
+    for tick in (0.0, 0.2, 0.4, 0.6, 0.8):
+        tx = cx0 + (cx1 - cx0) * tick / max_rl_usd
+        ax.plot([tx, tx], [264, 404], color=RULE, lw=0.85, zorder=0)
+        text(ax, tx, 417, f"${tick:.2f}", 8.8, side="center", color=MUTED)
 
-    y_pos = [68, 102, 152, 186, 220, 270, 304, 338]
-    for (label, key, bold), y in zip(bars, y_pos):
-        r = recon[key]
+    for i, (label, arm, _col, bold) in enumerate(rl_arms):
+        y = 282 + i * 33
+        r = xh["rl_lean_challenge", arm]
         c_out = int(r["output_tokens"]) * RATE_OUT
-        c_cw = int(r["cache_write"]) * RATE_CACHE_WRITE
-        c_cr = int(r["cache_read"]) * RATE_CACHE_READ
         c_in = int(r["uncached_input"]) * RATE_IN
+        c_cr = int(r["cache_read"]) * RATE_CACHE_READ
         tot = float(r["usd"])
         text(ax, 14, y, label, 9.6, bold=bold)
-        cur = x0
-        for val, col in ((c_out, TEAL), (c_cw, AMBER), (c_cr, BLUE), (c_in, SLATE)):
-            w = (x1 - x0) * val / max_usd
+        cur = cx0
+        for val, col in ((c_out, TEAL), (c_in, SLATE), (c_cr, BLUE)):
+            w = (cx1 - cx0) * val / max_rl_usd
             if w > 0.3:
-                ax.add_patch(Rectangle((cur, y - 10), w, 20, fc=col, ec="none", alpha=0.9))
+                ax.add_patch(Rectangle((cur, y - 9.5), w, 19, fc=col, ec="none", alpha=0.9))
             cur += w
-        text(ax, cur + 7, y, f"${tot:.4f}", 9.4, bold=bold, color=INK)
+        tot_m = int(r["total_tokens"]) / 1e6
+        text(ax, cur + 8, y, f"${tot:.4f} ({tot_m:.1f}M)", 9.1, bold=bold, color=INK)
 
-    # Left 2x2 legend
-    legend_items = [
-        (24, 434, TEAL, "Output ($0.50 / 1M)"),
-        (280, 434, AMBER, "Cache write ($0.125 / 1M)"),
-        (24, 458, BLUE, "Cache read ($0.01 / 1M)"),
-        (280, 458, SLATE, "Uncached input ($0.10 / 1M)"),
-    ]
-    for lx, ly, col, lbl in legend_items:
-        ax.add_patch(Rectangle((lx, ly - 6), 12, 12, fc=col, ec="none"))
-        text(ax, lx + 18, ly, lbl, 9.1, color=INK)
+    # Tier legend along bottom left
+    for lx, col, lbl in (
+        (14, TEAL, "Output ($0.50/1M)"),
+        (190, SLATE, "Uncached input ($0.10/1M)"),
+        (420, BLUE, "Cache read ($0.01/1M)"),
+    ):
+        ax.add_patch(Rectangle((lx, 448), 12, 12, fc=col, ec="none"))
+        text(ax, lx + 17, 454, lbl, 9.0, color=INK)
+    text(ax, 14, 484, "Note: openai-codex OAuth runs have cache_write = 0; output tokens drive 58–74% of xhigh cost.", 8.8, color=MUTED)
 
-    # Right top: stopping breakdown on Lean challenge studies (100% normalized width)
-    stop_rows = [
-        ("Pi (12): native_pi", recon["pi_lean_12", "native_pi"]),
-        ("Pi (12): pi_lsp", recon["pi_lean_12", "pi_lsp"]),
-        ("RL (37): raw", recon["rl_lean_challenge", "raw"]),
-        ("RL (37): cold_harness", recon["rl_lean_challenge", "cold_harness"]),
-        ("RL (37): warm_lsp", recon["rl_lean_challenge", "warm_lsp"]),
+    # Right top: Pi workspace xhigh API cost + total tokens (3 arms, all 36/36 solved)
+    pi_arms = [
+        ("native_pi (36/36)", "native_pi", False, "247 bash (46 err)"),
+        ("pi_lsp (36/36)", "pi_lsp", True, "4 bash; 164 search, 98 chk"),
+        ("pi_lsp_v2 (36/36)", "pi_lsp_v2", False, "43 bash; 216 search, 7 chk"),
     ]
-    sx0, sx1 = 882.0, 1242.0
-    for i, (lbl, r) in enumerate(stop_rows):
-        y = 68 + i * 36
-        n = int(r["episodes"])
-        p = int(r["passed"])
-        vf = int(r["voluntary_stop_failures"])
-        hf = int(r["hard_stop_failures"])
-        text(ax, 712, y, lbl, 9.6, bold=("lsp" in lbl))
-        cur = sx0
-        for cnt, col in ((p, TEAL), (vf, AMBER), (hf, SLATE)):
-            w = (sx1 - sx0) * cnt / n
-            if w > 0:
-                ax.add_patch(Rectangle((cur, y - 10), w, 20, fc=col, ec="none", alpha=0.88))
-                if w >= 24:
-                    text(ax, cur + w / 2, y, str(cnt), 9.0, side="center", bold=True, color="#ffffff")
+    rx0, rx1 = 964.0, 1208.0
+    max_pi_usd = 0.16
+    text(ax, rx0, 50, "Total API cost ($, 36 sessions) & tokens", 9.4, color=MUTED, bold=True)
+    for tick in (0.00, 0.05, 0.10, 0.15):
+        tx = rx0 + (rx1 - rx0) * tick / max_pi_usd
+        ax.plot([tx, tx], [64, 194], color=RULE, lw=0.85, zorder=0)
+        text(ax, tx, 207, f"${tick:.2f}", 8.8, side="center", color=MUTED)
+
+    for i, (label, arm, bold, note) in enumerate(pi_arms):
+        y = 86 + i * 42
+        r = xh["pi_lean_12", arm]
+        c_out = int(r["output_tokens"]) * RATE_OUT
+        c_in = int(r["uncached_input"]) * RATE_IN
+        c_cr = int(r["cache_read"]) * RATE_CACHE_READ
+        tot = float(r["usd"])
+        tot_m = int(r["total_tokens"]) / 1e6
+        text(ax, 748, y - 6, label, 9.6, bold=bold)
+        text(ax, 748, y + 10, note, 8.6, color=MUTED)
+        cur = rx0
+        for val, col in ((c_out, TEAL), (c_in, SLATE), (c_cr, BLUE)):
+            w = (rx1 - rx0) * val / max_pi_usd
+            if w > 0.3:
+                ax.add_patch(Rectangle((cur, y - 9.5), w, 19, fc=col, ec="none", alpha=0.9))
             cur += w
+        text(ax, cur + 8, y, f"${tot:.4f} ({tot_m:.2f}M)", 9.0, bold=bold, color=INK)
 
-    # Right legend
-    for rx, col, lbl in ((712, TEAL, "Solved"), (824, AMBER, "Voluntary early stop"), (1026, SLATE, "Hard 16-attempt cap")):
-        ax.add_patch(Rectangle((rx, 246), 12, 12, fc=col, ec="none"))
-        text(ax, rx + 17, 252, lbl, 9.1, color=INK)
-
-    # Right bottom diagnostic card (100% derived from reconciliation.csv & raw tables)
-    rl_raw = recon["rl_lean_challenge", "raw"]
-    rl_cold = recon["rl_lean_challenge", "cold_harness"]
-    rl_warm = recon["rl_lean_challenge", "warm_lsp"]
-    pi_nat = recon["pi_lean_12", "native_pi"]
-    pi_lsp = recon["pi_lean_12", "pi_lsp"]
-
-    ax.add_patch(Rectangle((712, 282), 532, 180, fc=CREAM, ec="none"))
-    ax.add_patch(Rectangle((712, 282), 4, 180, fc=AMBER, ec="none"))
-    text(ax, 728, 303, "Stopping, reasoning, and cache summary", 10.4, bold=True, color=AMBER)
+    # Right bottom diagnostic card comparing low vs xhigh mechanisms
+    ax.add_patch(Rectangle((748, 246), 598, 248, fc=CREAM, ec="none"))
+    ax.add_patch(Rectangle((748, 246), 4, 248, fc=TEAL, ec="none"))
+    text(ax, 766, 268, "Low vs. xhigh mechanisms & intervention takeaways", 10.2, bold=True, color=TEAL)
+    low_warm = low["rl_lean_challenge", "warm_lsp"]
     bullets = [
-        "• 6/6 discordant Lean baseline failures ended by voluntary early stop",
-        "  (turns = calls + 1, after 7–35 calls; none hit a budget limit).",
-        "• RL warm_lsp solved 0/48 theorems outside raw ∪ cold_harness.",
-        f"• Zero reasoning tokens: {rl_warm['zero_reasoning_episodes']}/37 warm_lsp, {rl_raw['zero_reasoning_episodes']}/37 raw, {rl_cold['zero_reasoning_episodes']}/37 cold.",
-        f"• Turn-1 uncached rows (≥500 tok): {rl_raw['uncached_turn1_episodes']}/37 raw & cold vs {rl_warm['uncached_turn1_episodes']}/37 warm",
-        f"  (Pi: {pi_nat['uncached_turn1_episodes']}/12 native vs {pi_lsp['uncached_turn1_episodes']}/12 pi_lsp) — motivating cache-normalized cost.",
+        f"• Reasoning effort: zero-reasoning runs dropped from {low_warm['zero_reasoning_episodes']}/37 (89%)",
+        "  in low RL warm_lsp to 0/618 (0%) across all xhigh runs.",
+        "• Stopping behavior: voluntary early stops dropped from 6/6 discordant",
+        "  low misses to 0/474 across all xhigh search/LSP runs (only 7/111 raw).",
+        "• Search vs. warm LSP: cold_lookup (106/111, $0.6610) matched warm",
+        "  lsp_v2 (105/111, $0.6505; −1.6% cost, p = 1.00 on completion).",
+        "• Retrieval fix (lsp v1 → v2): IDF + namespace ranking cut total",
+        "  tokens 11.2% (95% CI [+0.3%, +23.3%]) and API cost 5.7%.",
+        "• Pi auto-check (pi_lsp → v2): cut lean_check 98→7, but 43 bash checks",
+        r"  returned, leaving API cost flat (+4.2%, \$0.1077 → \$0.1122).",
     ]
     for j, b in enumerate(bullets):
-        text(ax, 728, 328 + j * 22, b, 9.1, color=INK)
+        text(ax, 766, 294 + j * 19.5, b, 8.85, color=INK)
 
-    save(fig, "fig2_cost_and_stopping", "Cache-adjusted API cost by token billing tier and Lean stopping/reasoning diagnostics")
+    save(fig, "fig2_cost_and_stopping", "xhigh R=3 RL challenge ablation ladder and Pi workspace cost/token breakdown")
 
 
 def fig3_code_comparison() -> None:
-    """Single-file Python, TypeScript, and Rust challenge results: completion and cache-adjusted API cost."""
+    """Single-file Python, TypeScript, and Rust challenge results (low reasoning): completion and API cost."""
     eps = [r for r in load("rl_episodes") if r["domain"] == "code" and r["split"] == "challenge"]
     langs = [("python", "Python (ty server)"), ("typescript", "TypeScript (tsserver)"), ("rust", "Rust (rustc metadata)")]
     arms = [("raw", "Raw editor", MUTED), ("cold_harness", "Rewrite only", BLUE), ("warm_lsp", "Rewrite + checker", TEAL)]
 
     fig, ax = panel(315, width=1140)
-    text(ax, 14, 22, "Language & checker", 11.4, bold=True)
-    text(ax, 400, 22, "Passed (out of 12 migrations)", 11.0, side="center", bold=True)
-    text(ax, 845, 22, "API cost ($) and output tokens", 11.0, side="center", bold=True)
+    text(ax, 14, 22, "Code migrations (low)", 11.2, bold=True)
+    text(ax, 400, 22, "Passed (out of 12 migrations)", 10.8, side="center", bold=True)
+    text(ax, 845, 22, "API cost ($) and output tokens", 10.8, side="center", bold=True)
 
     lx = 600
     for _, label, color in arms:

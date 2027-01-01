@@ -1,14 +1,14 @@
 {
   "slug": "lsp-for-small-models",
   "title": "How much does an LSP add for a small model?",
-  "subtitle": "Completion rates, tokens, and cache-adjusted API cost in Lean 4 and multi-language code editing",
-  "date": "2026-12-31",
+  "subtitle": "Completion rates, tokens, and cache-adjusted API cost across low and xhigh reasoning in Lean 4 and code editing",
+  "date": "2027-01-01",
   "updated": null,
   "authors": [
     "Lucas Wiman"
   ],
-  "abstract": "Across 294 zero-shot runs of GPT-6 Luna (low reasoning) on 48 Lean 4 theorems and 42 single-file Python, TypeScript, and Rust tasks, warm LSP tools did not reliably improve completion rates and raised both tokens and cache-adjusted API cost. In Lean 4, pass rates rose by two tasks per contrast (4/12 to 6/12 in Pi; 17/48 to 19/48 vs each RL baseline; all p >= 0.50), with no RL solves beyond the baselines' union and every discordant baseline failure stopping early; total tokens rose 36% and API cost rose 19%-25% (24%-30% cache-normalized). On 36 code migrations, structural rewrite cut API cost 59% (27/36 to 35/36, p = 0.022), while adding static checkers and type_at fired zero diagnostics, 0/73 hover calls, fell to 32/36, and raised cost 12.5%.",
-  "description": "Evaluation of warm language servers for GPT-6 Luna (low reasoning) by task completion, tokens, and cache-adjusted API cost across Lean 4 and Python, TypeScript, and Rust.",
+  "abstract": "Across 912 zero-shot runs of GPT-6 Luna (294 low-reasoning baseline runs in Lean 4 and Python/TypeScript/Rust, plus 618 multi-seed xhigh Lean 4 runs and mechanism ablations), targeted declaration search and structural-edit tools drove nearly all gains in completion and cache-adjusted API cost, while persistent language servers added little on top. At low reasoning, warm LSP tools failed to improve completion reliably and raised API cost 19%-30% in Lean 4 (while structural rewrite drove +22.2 pp and -59.3% cost in code, with passive static checkers adding 0 diagnostics and +12.5% cost). At xhigh reasoning (R=3), Pi workspace saturated at 36/36 on every arm and compact lean_search/lean_check cut total tokens 36.9% and API cost 28.0% over bash/rg. In RL Lean challenge (n=111/arm), cold indexed declaration search alone lifted completion from 73/111 (65.8%) to 106/111 (95.5%) and cut cache-normalized API cost 23.1%; adding a persistent warm LSP (goals, check, Did you mean) on top of identical search was statistically null on both completion (106/111 to 105/111, p=1.00) and API cost (-1.6%, 95% CI [-12.0%, +10.1%]), whereas fixing retrieval ranking bugs alone cut total tokens 11.2%.",
+  "description": "Evaluation of warm language servers vs. indexed declaration search and structural editing for GPT-6 Luna across 912 runs (low and xhigh reasoning) by completion, tokens, and cache-adjusted API cost.",
   "tags": [
     "coding-agents",
     "lsp",
@@ -25,67 +25,97 @@
     {
       "path": "lsp-for-small-models.zip",
       "label": "Complete bundle: data, scripts, figures, source, and SHA256SUMS (ZIP)",
-      "bytes": 206439
+      "bytes": 261697
     },
     {
       "path": "DATA.md",
       "label": "Data dictionary, verification rules, and reproducibility manifest (Markdown)",
-      "bytes": 7585
+      "bytes": 6881
+    },
+    {
+      "path": "data/xhigh_statistical_tests.csv",
+      "label": "xhigh (R=3) paired statistical tests and 95% family-cluster CIs across 10 contrasts (CSV)",
+      "bytes": 2661
+    },
+    {
+      "path": "data/xhigh_reconciliation.csv",
+      "label": "xhigh (R=3) per-study, per-arm token tiers, stopping modes, and zero-gap reconciliation (CSV)",
+      "bytes": 1743
+    },
+    {
+      "path": "data/xhigh_lean_task_matrix.csv",
+      "label": "xhigh (R=3) per-theorem outcome, token, and cost matrix across all 48 Lean 4 theorems (CSV)",
+      "bytes": 8042
+    },
+    {
+      "path": "data/xhigh_pi_lean_tasks.csv",
+      "label": "Raw per-session records for all 108 xhigh Pi workspace sessions (CSV)",
+      "bytes": 20977
+    },
+    {
+      "path": "data/xhigh_rl_episodes.csv",
+      "label": "Raw per-episode records for all 510 xhigh RL Lean episodes (CSV)",
+      "bytes": 109252
+    },
+    {
+      "path": "data/xhigh_tool_latencies.csv",
+      "label": "xhigh per-tool call counts, error counts, payload sizes, and timings (CSV)",
+      "bytes": 1744
     },
     {
       "path": "data/comparisons.csv",
-      "label": "Paired comparisons with 95% family-cluster bootstrap intervals (CSV)",
+      "label": "Low-reasoning paired comparisons with 95% family-cluster bootstrap intervals (CSV)",
       "bytes": 3638
     },
     {
       "path": "data/statistical_tests.csv",
-      "label": "Exact McNemar tests, cache-adjusted and cache-normalized cost CIs across 18 contrasts (CSV)",
+      "label": "Low-reasoning exact McNemar tests and cost CIs across 18 contrasts (CSV)",
       "bytes": 4263
     },
     {
       "path": "data/reconciliation.csv",
-      "label": "Per-study, per-arm token tiers, stopping modes, reasoning counts, and API cost (CSV)",
+      "label": "Low-reasoning per-study, per-arm audit reconciliation (CSV)",
       "bytes": 2080
     },
     {
       "path": "data/lean_task_matrix.csv",
-      "label": "Per-theorem outcome, token, cost, and mechanism matrix across all 48 Lean 4 theorems (CSV)",
+      "label": "Low-reasoning per-theorem matrix across all 48 Lean 4 theorems (CSV)",
       "bytes": 7179
     },
     {
       "path": "data/code_task_matrix.csv",
-      "label": "Per-task outcome, token, cost, and checker matrix across all 42 code tasks (CSV)",
+      "label": "Low-reasoning per-task matrix across all 42 code tasks (CSV)",
       "bytes": 4437
     },
     {
       "path": "data/pi_lean_tasks.csv",
-      "label": "Raw per-session records for the 12-theorem Pi workspace comparison (CSV)",
+      "label": "Low-reasoning raw per-session records for the 24 Pi workspace sessions (CSV)",
       "bytes": 3674
     },
     {
       "path": "data/rl_episodes.csv",
-      "label": "Raw per-episode records for all 270 isolated RL rollout episodes (CSV)",
+      "label": "Low-reasoning raw per-episode records for all 270 RL episodes (CSV)",
       "bytes": 36027
     },
     {
       "path": "data/tool_latencies.csv",
-      "label": "Per-tool call counts, error counts, and median/p90 timings (CSV)",
+      "label": "Low-reasoning per-tool call counts, error counts, and timings (CSV)",
       "bytes": 2348
     },
     {
       "path": "data/runtime.json",
-      "label": "Model settings, budgets, seeds, toolchains, and checker backends (JSON)",
-      "bytes": 1189
+      "label": "Model settings, budgets, seeds, upstream pins, prompts, toolchains, and backends (JSON)",
+      "bytes": 22284
     },
     {
       "path": "check_data.py",
       "label": "Verification, pricing/reconciliation, and derived-table script (Python 3.12+, stdlib only)",
-      "bytes": 25345
+      "bytes": 36529
     },
     {
       "path": "make_figures.py",
       "label": "Publication figure rendering script (Python)",
-      "bytes": 14253
+      "bytes": 16407
     },
     {
       "path": "make_bundle.py",
@@ -117,5 +147,5 @@
       "url": "https://pi.dev/"
     }
   ],
-  "built_from": "bd7c139081965b2911807eee740cb0eda34489f5"
+  "built_from": "65450c3d927f244ef4d3fc9d91edcbdf316452e1"
 }

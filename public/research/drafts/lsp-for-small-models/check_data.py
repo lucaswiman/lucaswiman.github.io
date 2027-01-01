@@ -537,12 +537,224 @@ def validate_and_derive() -> dict[str, list[dict]]:
         })
     assert len(code_matrix) == 42
 
+    # --- Verify & derive xhigh R=3 study (618 runs: 108 Pi + 510 RL) ---
+    xh_pi = read_csv("xhigh_pi_lean_tasks")
+    xh_rl = read_csv("xhigh_rl_episodes")
+    xh_lat = read_csv("xhigh_tool_latencies")
+
+    xh_meta = runtime["xhigh_study"]
+    assert xh_meta["model"] == "gpt-6-luna" and xh_meta["thinking"] == "xhigh"
+    assert xh_meta["counts"]["pi_lean_12_sessions"] == len(xh_pi) == 108
+    assert xh_meta["counts"]["rl_lean_dev_episodes"] + xh_meta["counts"]["rl_lean_challenge_episodes"] == len(xh_rl) == 510
+
+    xh_pi_by_key: dict[tuple[int, str], dict[str, dict]] = defaultdict(dict)
+    for row in xh_pi:
+        assert row["status"] == "ok", row
+        tot = sum(int(row[k]) for k in ("input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens"))
+        assert tot == int(row["total_tokens"]), row
+        assert 0 < int(row["reasoning_tokens"]) <= int(row["output_tokens"]), row
+        assert abs(model_usd(row) - float(row["usd"])) < 1e-6, row
+        assert int(row["errors"]) <= int(row["calls"])
+        assert int(row["bash_calls"]) + int(row["lsp_calls"]) <= int(row["calls"])
+        xh_pi_by_key[(int(row["rep"]), row["task"])][row["arm"]] = row
+    assert len(xh_pi_by_key) == 36
+    assert all(set(v) == {"native_pi", "pi_lsp", "pi_lsp_v2"} for v in xh_pi_by_key.values())
+
+    xh_rl_dev_by_key: dict[tuple[int, str, str], dict[str, dict]] = defaultdict(dict)
+    xh_rl_ch_by_key: dict[tuple[int, str], dict[str, dict]] = defaultdict(dict)
+    for row in xh_rl:
+        assert row["status"] in ("ok", "call_limit"), row
+        if row["status"] == "call_limit":
+            # Halting on the 40th call (or parallel tool batch) can interrupt the in-flight call(s) before completion.
+            assert 35 <= int(row["calls"]) <= 40 and int(row["verified"]) == 0, row
+        tot = sum(int(row[k]) for k in ("input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens"))
+        assert tot == int(row["total_tokens"]), row
+        assert 0 < int(row["reasoning_tokens"]) <= int(row["output_tokens"]), row
+        assert abs(model_usd(row) - float(row["usd"])) < 1e-6, row
+        assert int(row["errors"]) <= int(row["calls"])
+        assert (
+            int(row["goals_calls"]) + int(row["lookup_calls"]) + int(row["check_calls"]) + int(row["prove_calls"])
+            == int(row["calls"])
+        ), row
+        if row["split"] == "dev":
+            xh_rl_dev_by_key[(int(row["rep"]), row["suite"], row["task"])][row["arm"]] = row
+        else:
+            xh_rl_ch_by_key[(int(row["rep"]), row["task"])][row["arm"]] = row
+    assert len(xh_rl_dev_by_key) == 33
+    assert all(set(v) == {"raw", "lsp"} for v in xh_rl_dev_by_key.values())
+    assert len(xh_rl_ch_by_key) == 111
+    assert all(set(v) == {"raw", "cold_lookup", "lsp", "lsp_v2"} for v in xh_rl_ch_by_key.values())
+
+    # Exact zero-gap reconciliation for all xhigh latency rows
+    xh_lat_calls: dict[tuple[str, str], int] = defaultdict(int)
+    xh_lat_errors: dict[tuple[str, str], int] = defaultdict(int)
+    for row in xh_lat:
+        c, e = int(row["calls"]), int(row["errors"])
+        assert e <= c and float(row["median_ms"]) <= float(row["p90_ms"]), row
+        xh_lat_calls[(row["study"], row["arm"])] += c
+        xh_lat_errors[(row["study"], row["arm"])] += e
+
+    xh_recon: list[dict] = []
+
+    def add_xh_recon(study: str, arm: str, sub: list[dict]) -> None:
+        turns = sum(int(r["turns"]) for r in sub)
+        ep_calls = sum(int(r["calls"]) for r in sub)
+        ep_errors = sum(int(r["errors"]) for r in sub)
+        l_calls = xh_lat_calls[(study, arm)]
+        l_errors = xh_lat_errors[(study, arm)]
+        assert l_calls == ep_calls, (study, arm, l_calls, ep_calls)
+        assert l_errors == ep_errors, (study, arm, l_errors, ep_errors)
+        in_unc = sum(int(r["input_tokens"]) for r in sub)
+        cr_tok = sum(int(r["cache_read_tokens"]) for r in sub)
+        cw_tok = sum(int(r["cache_write_tokens"]) for r in sub)
+        all_in = in_unc + cr_tok + cw_tok
+        out_tok = sum(int(r["output_tokens"]) for r in sub)
+        reas_tok = sum(int(r["reasoning_tokens"]) for r in sub)
+        tot_tok = sum(int(r["total_tokens"]) for r in sub)
+        cap_fail = sum(
+            int(r["verified"]) == 0 and (r["status"] == "call_limit" or int(r["turns"]) == int(r["calls"]))
+            for r in sub
+        )
+        vol_fail = sum(
+            int(r["verified"]) == 0 and r["status"] == "ok" and int(r["turns"]) == int(r["calls"]) + 1
+            for r in sub
+        )
+        xh_recon.append({
+            "study": study,
+            "arm": arm,
+            "episodes": len(sub),
+            "ok_episodes": sum(r["status"] == "ok" for r in sub),
+            "call_limit_episodes": sum(r["status"] == "call_limit" for r in sub),
+            "passed": sum(int(r["verified"]) for r in sub),
+            "pass_rate_pct": round(100.0 * sum(int(r["verified"]) for r in sub) / len(sub), 2),
+            "hard_stop_failures": cap_fail,
+            "voluntary_stop_failures": vol_fail,
+            "zero_reasoning_episodes": sum(int(r["reasoning_tokens"]) == 0 for r in sub),
+            "uncached_turn1_episodes": sum(int(r["turn1_input_tokens"]) >= 500 for r in sub),
+            "wall_s_sum": round(sum(float(r["seconds"]) for r in sub), 1),
+            "wall_s_median": round(statistics.median(float(r["seconds"]) for r in sub), 1),
+            "turns": turns,
+            "episode_calls": ep_calls,
+            "latency_calls": l_calls,
+            "call_gap": ep_calls - l_calls,
+            "episode_errors": ep_errors,
+            "latency_errors": l_errors,
+            "uncached_input": in_unc,
+            "cache_read": cr_tok,
+            "cache_write": cw_tok,
+            "input_tokens_all": all_in,
+            "input_per_turn": round(all_in / turns, 1),
+            "output_tokens": out_tok,
+            "reasoning_tokens": reas_tok,
+            "total_tokens": tot_tok,
+            "usd": round(sum(float(r["usd"]) for r in sub), 4),
+            "warm_prefix_usd": round(sum(warm_prefix_usd(r) for r in sub), 4),
+        })
+
+    for arm in ("native_pi", "pi_lsp", "pi_lsp_v2"):
+        add_xh_recon("pi_lean_12", arm, [r for r in xh_pi if r["arm"] == arm])
+    for arm in ("raw", "lsp"):
+        add_xh_recon("rl_lean_dev", arm, [r for r in xh_rl if r["split"] == "dev" and r["arm"] == arm])
+    for arm in ("raw", "cold_lookup", "lsp", "lsp_v2"):
+        add_xh_recon("rl_lean_challenge", arm, [r for r in xh_rl if r["split"] == "challenge" and r["arm"] == arm])
+
+    xh_stats: list[dict] = []
+    # Cluster by task family across R=3 replicates so repeated seeds of the same theorem stay in one cluster.
+    for b_arm, a_arm in (("native_pi", "pi_lsp"), ("native_pi", "pi_lsp_v2"), ("pi_lsp", "pi_lsp_v2")):
+        pairs = [
+            (arms[b_arm]["family"], arms[b_arm], arms[a_arm])
+            for _, arms in sorted(xh_pi_by_key.items())
+        ]
+        _, s_row = compare_pairs("pi_lean_12_xhigh", "lean_challenge_12_r3", b_arm, a_arm, pairs)
+        xh_stats.append(s_row)
+
+    dev_pairs = [
+        (f"{arms['raw']['suite']}:{arms['raw']['family']}", arms["raw"], arms["lsp"])
+        for _, arms in sorted(xh_rl_dev_by_key.items())
+    ]
+    _, dev_s = compare_pairs("rl_gym_xhigh", "lean_dev_r3", "raw", "lsp", dev_pairs)
+    xh_stats.append(dev_s)
+
+    for b_arm, a_arm in (
+        ("raw", "cold_lookup"),
+        ("raw", "lsp"),
+        ("raw", "lsp_v2"),
+        ("cold_lookup", "lsp"),
+        ("cold_lookup", "lsp_v2"),
+        ("lsp", "lsp_v2"),
+    ):
+        pairs = [
+            (arms[b_arm]["family"], arms[b_arm], arms[a_arm])
+            for _, arms in sorted(xh_rl_ch_by_key.items())
+        ]
+        _, s_row = compare_pairs("rl_gym_xhigh", "lean_challenge_r3", b_arm, a_arm, pairs)
+        xh_stats.append(s_row)
+
+    # Per-theorem xhigh R=3 matrix (48 Lean theorems)
+    xh_rl_by_task: dict[tuple[str, str, str], dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    for r in xh_rl:
+        xh_rl_by_task[(r["split"], r["suite"], r["task"])][r["arm"]].append(r)
+    xh_pi_by_task: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    for r in xh_pi:
+        xh_pi_by_task[r["task"]][r["arm"]].append(r)
+
+    xh_lean_matrix: list[dict] = []
+    for (split, suite, task), arm_map in sorted(xh_rl_by_task.items(), key=lambda kv: (kv[0][0] != "dev", kv[0][1], kv[0][2])):
+        p_map = xh_pi_by_task.get(task)
+        fam = arm_map["raw"][0]["family"]
+
+        def agg_pass(rows: list[dict] | None) -> int | str:
+            return sum(int(r["verified"]) for r in rows) if rows else ""
+
+        def agg_sum(rows: list[dict] | None, col: str) -> int | str:
+            return sum(int(r[col]) for r in rows) if rows else ""
+
+        def agg_usd(rows: list[dict] | None) -> float | str:
+            return round(sum(float(r["usd"]) for r in rows), 4) if rows else ""
+
+        xh_lean_matrix.append({
+            "split": split,
+            "suite": suite,
+            "family": fam,
+            "task": task,
+            "in_pi": 1 if p_map else 0,
+            "rl_raw_pass_3": agg_pass(arm_map.get("raw")),
+            "rl_cold_lkp_pass_3": agg_pass(arm_map.get("cold_lookup")),
+            "rl_lsp_pass_3": agg_pass(arm_map.get("lsp")),
+            "rl_lsp_v2_pass_3": agg_pass(arm_map.get("lsp_v2")),
+            "rl_raw_out": agg_sum(arm_map.get("raw"), "output_tokens"),
+            "rl_cold_lkp_out": agg_sum(arm_map.get("cold_lookup"), "output_tokens"),
+            "rl_lsp_out": agg_sum(arm_map.get("lsp"), "output_tokens"),
+            "rl_lsp_v2_out": agg_sum(arm_map.get("lsp_v2"), "output_tokens"),
+            "rl_raw_tot": agg_sum(arm_map.get("raw"), "total_tokens"),
+            "rl_cold_lkp_tot": agg_sum(arm_map.get("cold_lookup"), "total_tokens"),
+            "rl_lsp_tot": agg_sum(arm_map.get("lsp"), "total_tokens"),
+            "rl_lsp_v2_tot": agg_sum(arm_map.get("lsp_v2"), "total_tokens"),
+            "rl_raw_usd": agg_usd(arm_map.get("raw")),
+            "rl_cold_lkp_usd": agg_usd(arm_map.get("cold_lookup")),
+            "rl_lsp_usd": agg_usd(arm_map.get("lsp")),
+            "rl_lsp_v2_usd": agg_usd(arm_map.get("lsp_v2")),
+            "pi_native_pass_3": agg_pass(p_map.get("native_pi")) if p_map else "",
+            "pi_lsp_pass_3": agg_pass(p_map.get("pi_lsp")) if p_map else "",
+            "pi_lsp_v2_pass_3": agg_pass(p_map.get("pi_lsp_v2")) if p_map else "",
+            "pi_native_tot": agg_sum(p_map.get("native_pi"), "total_tokens") if p_map else "",
+            "pi_lsp_tot": agg_sum(p_map.get("pi_lsp"), "total_tokens") if p_map else "",
+            "pi_lsp_v2_tot": agg_sum(p_map.get("pi_lsp_v2"), "total_tokens") if p_map else "",
+            "pi_native_usd": agg_usd(p_map.get("native_pi")) if p_map else "",
+            "pi_lsp_usd": agg_usd(p_map.get("pi_lsp")) if p_map else "",
+            "pi_lsp_v2_usd": agg_usd(p_map.get("pi_lsp_v2")) if p_map else "",
+        })
+    assert len(xh_lean_matrix) == 48
+
     return {
         "comparisons.csv": comparisons,
         "statistical_tests.csv": stat_tests,
         "reconciliation.csv": reconciliation,
         "lean_task_matrix.csv": lean_matrix,
         "code_task_matrix.csv": code_matrix,
+        "xhigh_statistical_tests.csv": xh_stats,
+        "xhigh_reconciliation.csv": xh_recon,
+        "xhigh_lean_task_matrix.csv": xh_lean_matrix,
     }
 
 
@@ -562,9 +774,9 @@ def main() -> None:
             assert target.exists(), f"{fname} is missing; run python check_data.py --write"
             assert target.read_text() == text, f"{fname} is stale; run python check_data.py --write"
     print(
-        f"OK: verified 24 Pi sessions, 270 RL episodes, {len(tables['comparisons.csv'])} paired comparisons, "
-        f"{len(tables['statistical_tests.csv'])} statistical tests, {len(tables['reconciliation.csv'])} reconciliation rows, "
-        "48 Lean tasks, and 42 code tasks."
+        f"OK: verified 294 low runs (24 Pi + 270 RL) and 618 xhigh R=3 runs (108 Pi + 510 RL; zero call gaps), "
+        f"{len(tables['comparisons.csv'])} low comparisons, {len(tables['statistical_tests.csv'])} low tests, "
+        f"{len(tables['xhigh_statistical_tests.csv'])} xhigh tests, and all 8 derived CSVs byte-for-byte."
     )
 
 
