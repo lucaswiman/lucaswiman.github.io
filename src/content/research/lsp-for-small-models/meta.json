@@ -7,8 +7,8 @@
   "authors": [
     "Lucas Wiman"
   ],
-  "abstract": "We measure how much adding a warm Language Server Protocol (LSP) backend helps a small coding model (GPT-6 Luna, low reasoning) across 294 paired runs in two harnesses: an interactive coding workspace (Pi, 12 Mathlib Lean 4 theorems) and an isolated Bubblewrap RL gym (48 Lean 4 theorems and 42 Python, TypeScript, and Rust editing tasks). In Lean 4, a persistent lean --server paired with a normalized inverted index over 195,812 imported Mathlib declarations yields a strict-superset gain in both harnesses: 4/12 to 6/12 (+2/-0) in Pi with 4x fewer bash calls and 0/104 LSP tool errors, and 17/48 to 19/48 (+2/-0) in the RL gym while cutting wall-clock time by 27.1% (95% CI [16.1%, 36.3%]) and median proof verification latency by 7.1x (1,619 ms to 226 ms). On single-file Python, TypeScript, and Rust tasks, warm language servers (ty, tsserver, rustc --emit=metadata) run in 3-31 ms, but matched accuracy does not improve (35/36 vs 32/36) and hover type lookup is never invoked (0/110 calls on challenge, 0/8 on dev). LSPs pay off for small models when incremental elaboration and symbol discovery are the bottleneck, not on small self-contained numeric scripts.",
-  "description": "Paired evaluation of warm language servers for GPT-6 Luna (low reasoning) across Lean 4 theorem proving and Python, TypeScript, and Rust tasks.",
+  "abstract": "We evaluate adding persistent language servers (and metadata-only Rust compilation) for GPT-6 Luna (low reasoning) across 294 runs in two harnesses: an interactive coding workspace (Pi, 12 Lean 4 challenge theorems, 24 sessions) and an isolated Bubblewrap RL gym (48 Lean 4 theorems and 42 single-file Python, TypeScript, and Rust tasks across 3 arms, 270 episodes). In Lean 4, a persistent lean --server paired with partial-proof check and normalized Did-you-mean lookup cut RL wall-clock time by 27.1% against the cold-subprocess harness (95% CI [16.1%, 36.3%]) and 23.7% against the raw baseline (95% CI [10.7%, 34.3%]), cutting median prove latency by 7.1x-7.2x (1,609-1,619 ms to 226 ms). Pass rates rose by two tasks with zero regressions in every Lean contrast (4/12 to 6/12 in Pi; 17/48 to 19/48 against each RL baseline), though every pass-rate interval includes zero (McNemar exact p >= 0.50), warm_lsp solved no RL theorem outside the union of the two baselines, and Pi wall-clock time rose 63.7%. On single-file Python, TypeScript, and Rust migrations, adding ty server, tsserver, or rustc --emit=metadata alongside structural rewrite did not improve matched accuracy (35/36 vs 32/36, +1/-4) or speed (wall time +14.7%), static diagnostics fired 0 times, and hover lookup (type_at, exposed for Python and TypeScript) was called 0/73 times on challenge (0/6 on dev).",
+  "description": "Evaluation of warm language servers for GPT-6 Luna (low reasoning) across Lean 4 theorem proving and single-file Python, TypeScript, and Rust editing tasks.",
   "tags": [
     "coding-agents",
     "lsp",
@@ -23,9 +23,14 @@
   "lean": null,
   "assets": [
     {
+      "path": "lsp-for-small-models.zip",
+      "label": "Complete bundle: data, scripts, figures, source, and SHA256SUMS (ZIP)",
+      "bytes": 188533
+    },
+    {
       "path": "DATA.md",
-      "label": "Reproduction instructions and data dictionary",
-      "bytes": 1967
+      "label": "Data dictionary, verification rules, and reproducibility manifest (Markdown)",
+      "bytes": 6977
     },
     {
       "path": "data/comparisons.csv",
@@ -33,13 +38,33 @@
       "bytes": 3638
     },
     {
+      "path": "data/statistical_tests.csv",
+      "label": "Exact McNemar tests, paired wall-time sign tests, and bootstrap CIs across all 17 contrasts (CSV)",
+      "bytes": 2777
+    },
+    {
+      "path": "data/reconciliation.csv",
+      "label": "Per-study, per-arm call/error reconciliation, per-turn input tokens, and API cost (CSV)",
+      "bytes": 1462
+    },
+    {
+      "path": "data/lean_task_matrix.csv",
+      "label": "Per-theorem outcome, timing, and mechanism matrix across all 48 Lean 4 theorems (CSV)",
+      "bytes": 5683
+    },
+    {
+      "path": "data/code_task_matrix.csv",
+      "label": "Per-task outcome, timing, token, and checker matrix across all 42 code tasks (CSV)",
+      "bytes": 4076
+    },
+    {
       "path": "data/pi_lean_tasks.csv",
-      "label": "Per-task results for the 12-theorem Pi workspace comparison (CSV)",
+      "label": "Raw per-session records for the 12-theorem Pi workspace comparison (CSV)",
       "bytes": 3674
     },
     {
       "path": "data/rl_episodes.csv",
-      "label": "Per-episode results for all 270 isolated RL gym rollouts (CSV)",
+      "label": "Raw per-episode records for all 270 isolated RL gym rollouts (CSV)",
       "bytes": 36027
     },
     {
@@ -49,10 +74,48 @@
     },
     {
       "path": "data/runtime.json",
-      "label": "Model settings, budgets, toolchains, and LSP backends (JSON)",
+      "label": "Model settings, budgets, seeds, toolchains, and checker backends (JSON)",
       "bytes": 1189
+    },
+    {
+      "path": "check_data.py",
+      "label": "Verification, reconciliation, and derived-table script (Python 3.12+, stdlib only)",
+      "bytes": 19769
+    },
+    {
+      "path": "make_figures.py",
+      "label": "Publication figure rendering script (Python)",
+      "bytes": 14402
+    },
+    {
+      "path": "make_bundle.py",
+      "label": "Deterministic ZIP bundle builder (Python 3.12+, stdlib only)",
+      "bytes": 2493
+    },
+    {
+      "path": "requirements.txt",
+      "label": "Pinned Python plotting dependencies",
+      "bytes": 32
+    },
+    {
+      "path": "refs.bib",
+      "label": "Bibliography (BibTeX)",
+      "bytes": 775
     }
   ],
-  "links": [],
-  "built_from": "0d620047b3deeade569b543d864fc4e782ded8ad"
+  "links": [
+    {
+      "label": "emend (AST refactoring CLI and MCP server)",
+      "url": "https://github.com/lucaswiman/emend"
+    },
+    {
+      "label": "Topology by Example (upstream Lean 4 theorems)",
+      "url": "https://github.com/DRMacIver/topology-by-example"
+    },
+    {
+      "label": "Pi coding workspace",
+      "url": "https://pi.dev/"
+    }
+  ],
+  "built_from": "35a1363f76fa70e40b56a8ffbf745bf0c8fb70dc"
 }

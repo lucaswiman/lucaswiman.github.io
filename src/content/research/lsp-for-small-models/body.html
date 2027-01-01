@@ -2,26 +2,31 @@
 <h2 class="report-toc-heading">Contents</h2>
 <ul>
 <li><a href="#experimental-setup" id="toc-experimental-setup">Experimental setup</a></li>
-<li><a href="#lean-4-where-a-warm-lsp-pays-off" id="toc-lean-4-where-a-warm-lsp-pays-off">Lean 4: where a warm LSP pays off</a></li>
-<li><a href="#python-typescript-and-rust-where-lsp-adds-little" id="toc-python-typescript-and-rust-where-lsp-adds-little">Python, TypeScript, and Rust: where LSP adds little</a></li>
-<li><a href="#implications-for-training-small-rl-models" id="toc-implications-for-training-small-rl-models">Implications for training small RL models</a></li>
-<li><a href="#checks-and-limitations" id="toc-checks-and-limitations">Checks and limitations</a></li>
+<li><a href="#lean-4-results" id="toc-lean-4-results">Lean 4 results</a></li>
+<li><a href="#python-typescript-and-rust-results" id="toc-python-typescript-and-rust-results">Python, TypeScript, and Rust results</a></li>
+<li><a href="#practical-takeaways-for-small-model-rl-environments" id="toc-practical-takeaways-for-small-model-rl-environments">Practical takeaways for small-model RL environments</a></li>
+<li><a href="#checks-limitations-and-reproducibility" id="toc-checks-limitations-and-reproducibility">Checks, limitations, and reproducibility</a></li>
+<li><a href="#appendix-a" id="toc-appendix-a">Appendix A: Per-task results</a></li>
+<li><a href="#appendix-b" id="toc-appendix-b">Appendix B: Tool latencies and call reconciliation</a></li>
+<li><a href="#appendix-c" id="toc-appendix-c">Appendix C: Statistical methods and exact tests</a></li>
+<li><a href="#appendix-d" id="toc-appendix-d">Appendix D: Runtime configuration and reproducibility manifest</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
 </ul>
 </nav>
-<p>When a small coding model works inside a sandboxed environment, what actually moves the needle? This work began by testing structural AST-editing tools (originally built in <a href="https://github.com/lucaswiman/emend">emend</a>), where static refactoring menus failed to improve pass rates unless paired with explicit instructions, and cold-subprocess proof tools actually hurt completion rates. Stepping back, a simpler question emerged: <strong>how much does a warm Language Server Protocol (LSP) backend add for a small model?</strong></p>
-<p>We answer this question directly with <strong>294 paired runs</strong> on <strong>GPT-6 Luna</strong> (<code>low</code> reasoning, used as a fast small-model proxy) across two independent harnesses and four languages:</p>
+<p>When a small coding model works inside an offline sandbox, how much does a warm Language Server Protocol (LSP) backend improve accuracy or speed? Starting from the sandboxed harnesses built alongside <a href="https://github.com/lucaswiman/emend">emend</a>, we compare cold subprocess tools against persistent language servers (and metadata-only Rust compilation) across <strong>294 runs</strong> of <strong>GPT-6 Luna</strong> (<code>low</code> reasoning, used as a fast proxy for a smaller model) in two harnesses and four languages:</p>
 <ol type="1">
-<li><strong>Interactive coding workspace (Pi, 24 sessions):</strong> 12 boundary Mathlib Lean 4 theorems comparing native Pi (<code>read</code>, <code>bash</code>, <code>edit</code>, <code>write</code>) against Pi plus three warm Lean 4 LSP tools (<code>lean_check</code>, <code>lean_try</code>, <code>lean_search</code>).</li>
-<li><strong>Isolated RL gym (270 episodes, 0 infrastructure errors):</strong> 90 tasks × 3 arms across <strong>48 Lean 4 theorems</strong> (11 <code>dev</code> Topology-by-Example + 37 <code>challenge</code> Mathlib) and <strong>42 single-file Python, TypeScript, and Rust tasks</strong> (6 <code>dev</code> + 36 <code>challenge</code>).</li>
+<li><strong>Interactive coding workspace (Pi, 24 sessions):</strong> 12 Lean 4 challenge theorems (a subset of the 37 below), comparing native Pi (<code>read</code>, <code>bash</code>, <code>edit</code>, <code>write</code>) against Pi plus three warm Lean 4 LSP tools (<code>lean_check</code>, <code>lean_try</code>, <code>lean_search</code>).</li>
+<li><strong>Isolated RL gym (270 episodes):</strong> 90 tasks × 3 arms covering <strong>48 Lean 4 theorems</strong> (11 <code>dev</code> theorems across three small suites and 37 <code>challenge</code> theorems from <em>Topology by Example</em>, all importing Mathlib) and <strong>42 single-file Python, TypeScript, and Rust tasks</strong> (6 <code>dev</code> and 36 <code>challenge</code> API migrations). Every session completed with <code>status = ok</code> (no runner crashes or timeouts).</li>
 </ol>
-<p>The result is sharply asymmetric across domains:</p>
+<p>The results split by domain:</p>
 <ul>
-<li><strong>In Lean 4, warm LSP is a clear, reproducible win on both accuracy and speed.</strong> It produces a strict-superset pass-rate gain in both harnesses — <code>4/12 → 6/12</code> (<code>+2/−0</code>) in Pi and <code>17/48 → 19/48</code> (<code>+2/−0</code>) in the RL gym over both baselines — while cutting RL wall-clock time by <strong>27.1%</strong> (95% CI <code>[+16.1%, +36.3%]</code>) and median proof-check latency by <strong>7.1×</strong> (<code>1,619 ms → 226 ms</code>).</li>
-<li><strong>In small single-file Python, TypeScript, and Rust tasks, warm LSP adds almost nothing beyond unit tests.</strong> The servers themselves are fast (<code>3–31 ms</code>), but controlling for structural edits, pass rate did not improve (<code>35/36</code> vs <code>32/36</code>, <code>+1/−4</code>), hover type inspection (<code>type_at</code>) was called <strong>0 times in 110 challenge tool calls</strong> (<code>0/8</code> on <code>dev</code>), and static type diagnostics fired <strong>0 times</strong>.</li>
+<li><strong>In Lean 4, a persistent <code>lean --server</code> cut RL wall-clock time by roughly a quarter and lost no solved theorems, but pass-rate gains are small and uncertain.</strong> In the RL gym, the warm-LSP arm cut wall-clock time by <strong>27.1%</strong> against the cold-subprocess harness (95% CI <code>[+16.1%, +36.3%]</code>) and <strong>23.7%</strong> against the raw baseline (95% CI <code>[+10.7%, +34.3%]</code>), cutting median <code>prove</code> latency from <code>1,619 ms</code> (<code>cold_harness</code>) and <code>1,609 ms</code> (<code>raw</code>) to <code>226 ms</code> (<code>7.2×</code> and <code>7.1×</code> faster). Pass rates were two tasks higher with zero regressions in every contrast — <code>4/12 → 6/12</code> (<code>+2/−0</code>) in Pi and <code>17/48 → 19/48</code> (<code>+2/−0</code>) against each RL baseline — but every pass-rate 95% confidence interval includes zero (McNemar exact two-sided <span class="math inline">\(p \ge 0.50\)</span>), and in the RL gym <code>warm_lsp</code> solved no theorem that neither baseline already solved (<code>19</code> is the union of <code>raw</code>’s <code>17</code> and <code>cold_harness</code>’s <code>17</code>). In Pi, total wall-clock time <em>increased</em> by <strong>63.7%</strong> (<code>209.7 s → 343.3 s</code>).</li>
+<li><strong>In small single-file Python, TypeScript, and Rust tasks, adding static checkers and hover lookup did not improve pass rate or speed.</strong> Controlling for structural <code>rewrite</code>, pass rate fell from <code>35/36</code> to <code>32/36</code> (<code>+1/−4</code>, 95% CI <code>[−22.2, +5.6]</code> pp), wall-clock time rose <code>14.7%</code> (<code>196.5 s → 225.4 s</code>), hover inspection (<code>type_at</code>, exposed for Python and TypeScript) was called <strong>0 times in 73 challenge tool calls</strong> (<code>0/6</code> on <code>dev</code>), and static type diagnostics fired <strong>0 times</strong>.</li>
 </ul>
 <section id="experimental-setup" class="level2">
 <h2>Experimental setup</h2>
-<p>The <a href="https://arxiv.org/abs/2405.15793">SWE-agent study</a> showed that agent-computer interface design materially affects coding performance <span class="citation" data-cites="yang2024swe">(J. Yang et al. 2024)</span>, and LeanDojo demonstrated the value of premise retrieval for theorem proving <span class="citation" data-cites="yang2023leandojo">(K. Yang et al. 2023)</span>. Here we isolate the effect of replacing slow cold-process checks and raw file search with persistent, in-memory language servers inside offline Bubblewrap sandboxes.</p>
+<p>The <a href="https://arxiv.org/abs/2405.15793">SWE-agent study</a> showed that tool-interface design changes agent coding performance <span class="citation" data-cites="yang2024swe">(J. Yang et al. 2024)</span>, and <a href="https://arxiv.org/abs/2306.15626">LeanDojo</a> showed the value of premise retrieval for Lean theorem proving <span class="citation" data-cites="yang2023leandojo">(K. Yang et al. 2023)</span>. Here we compare cold subprocess tools against persistent language servers (and metadata-only Rust compilation) inside offline Bubblewrap sandboxes.</p>
+<p>The arms do not isolate server persistence in every contrast, so the table below records what each condition bundles:</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -34,35 +39,36 @@
 <th style="text-align: left;">Harness</th>
 <th style="text-align: right;">Tasks</th>
 <th style="text-align: left;">Baseline(s)</th>
-<th style="text-align: left;">Warm LSP addition</th>
+<th style="text-align: left;">Warm-LSP / checker arm</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Pi workspace (Lean 4)</strong></td>
-<td style="text-align: right;">12 Mathlib theorems</td>
+<td style="text-align: right;">12 challenge theorems (subset of the 37 below)</td>
 <td style="text-align: left;">Native Pi (<code>read</code>, <code>bash</code>, <code>edit</code>, <code>write</code>), guided</td>
-<td style="text-align: left;">Persistent <code>lean --server</code> + inverted index (195,812 imported decls): <code>lean_check</code>, <code>lean_try</code>, <code>lean_search</code></td>
+<td style="text-align: left;">Adds persistent <code>lean --server</code> + normalized inverted index (195,812 imported decls per <a href="/research/drafts/lsp-for-small-models/data/runtime.json"><code>runtime.json</code></a>): <code>lean_check</code>, <code>lean_try</code>, <code>lean_search</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>RL gym (Lean 4)</strong></td>
-<td style="text-align: right;">11 <code>dev</code> + 37 <code>challenge</code></td>
-<td style="text-align: left;"><code>raw</code> (<code>lookup</code>/<code>signatures</code>/<code>prove</code>, cold Lean); <code>cold_harness</code> (adds cold <code>goals</code>)</td>
-<td style="text-align: left;">Persistent <code>lean --server</code> (<code>goals</code>, <code>lookup</code>, <code>check</code>, <code>prove</code>), automatic <code>Did you mean</code> + <code>#check</code> types + repair hints</td>
+<td style="text-align: right;">11 <code>dev</code> (<code>routes</code>, <code>topology</code>, <code>transfers</code>) + 37 <code>challenge</code> (<em>Topology by Example</em>)</td>
+<td style="text-align: left;"><code>raw</code> (<code>lookup</code>, <code>signatures</code>, <code>prove</code>; cold Lean); <code>cold_harness</code> (adds cold <code>goals</code>, slower <code>lookup</code>)</td>
+<td style="text-align: left;">Persistent <code>lean --server</code> (<code>goals</code>, <code>lookup</code>, <code>check</code>, <code>prove</code>), dropping <code>signatures</code>, adding partial-proof <code>check</code> and automatic <code>Did you mean</code> lookup</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>RL gym (Python/TS/Rust)</strong></td>
 <td style="text-align: right;">6 <code>dev</code> + 36 <code>challenge</code></td>
-<td style="text-align: left;"><code>raw</code> (<code>read</code>/<code>edit</code>/<code>undo</code>/<code>write</code>); matched <code>rewrite</code> harness (<code>edit</code> + structural <code>rewrite</code>)</td>
-<td style="text-align: left;">Persistent <code>ty server</code> (Python), <code>tsserver</code> (TS), <code>rustc --emit=metadata</code> (Rust) + <code>type_at(line, col)</code> hover</td>
+<td style="text-align: left;"><code>raw</code> (<code>read</code>, <code>edit</code>, <code>undo</code>, <code>write</code>); <code>cold_harness</code> (adds structural <code>rewrite</code>)</td>
+<td style="text-align: left;">Keeps <code>rewrite</code>; adds persistent <code>ty server</code> + <code>type_at</code> (Python), persistent <code>tsserver</code> + <code>type_at</code> (TypeScript), and single-shot <code>rustc --emit=metadata</code> without <code>type_at</code> (Rust)</td>
 </tr>
 </tbody>
 </table>
-<p>Every Lean task is graded offline in a fresh disposable sandbox by plain <code>lean --stdin --json</code> with <code>#print axioms trial</code> rejecting <code>sorry</code>, <code>admit</code>, and any non-standard axiom outside <code>{propext, Classical.choice, Quot.sound}</code>. Every code task is graded against hidden unit tests, signature-preservation guards, and call-count constraints. All sessions ran at <code>gpt-6-luna</code> (<code>low</code> reasoning) with identical budgets (40 tool calls, 16 proof submissions in Lean, 12,000 output tokens, 900s timeout; see <a href="/research/drafts/lsp-for-small-models/data/runtime.json"><code>data/runtime.json</code></a>).</p>
+<p>In Lean, repair <code>hints</code> also fired in both non-LSP RL baselines (<code>39</code> times in <code>raw</code>, <code>46</code> in <code>cold_harness</code>, <code>70</code> in <code>warm_lsp</code> on <code>challenge</code>), and <code>cold_harness</code> differed from <code>raw</code> in <code>lookup</code> speed (<code>720 ms</code> median vs <code>4 ms</code>) as well as adding <code>goals</code>. In code tasks, <code>rustc --edition=2021 --crate-type=lib --emit=metadata</code> is a single-shot compiler check that skips linking rather than a persistent language server, and Rust does not expose <code>type_at</code>.</p>
+<p>Every Lean task is graded offline in a disposable sandbox by <code>lean --stdin --json</code> with <code>#print axioms trial</code> rejecting <code>sorry</code>, <code>admit</code>, and any axiom outside <code>{propext, Classical.choice, Quot.sound}</code>. Every code task is graded against hidden unit tests, signature-preservation checks, and call-count constraints. All 294 sessions ran on <code>gpt-6-luna</code> (<code>low</code> reasoning) with budgets of 40 tool calls, 12,000 output tokens, and a 900 s timeout, plus a 16-attempt proof-submission cap in the RL gym (<a href="/research/drafts/lsp-for-small-models/data/runtime.json"><code>data/runtime.json</code></a>).</p>
 </section>
-<section id="lean-4-where-a-warm-lsp-pays-off" class="level2">
-<h2>Lean 4: where a warm LSP pays off</h2>
-<p>Across all 60 Lean 4 comparisons (12 in Pi + 48 in the RL gym), warm LSP never lost a single theorem solved by a baseline (<code>0</code> regressions across every contrast) while solving additional theorems in both harnesses and slashing wall-clock latency in the RL gym.</p>
+<section id="lean-4-results" class="level2">
+<h2>Lean 4 results</h2>
+<p>Across all 48 Lean 4 theorems in the RL gym and the 12-theorem subset in Pi, the warm-LSP arm lost zero theorems solved by any baseline, cut RL wall-clock time by 23%–38%, and added two solves in Pi and two in the combined RL set (per-theorem outcomes in <a href="#appendix-a">Appendix A</a>; exact tests in <a href="#appendix-c">Appendix C</a>).</p>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 14%" />
@@ -86,7 +92,7 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Pi workspace</strong> (12 Mathlib)</td>
+<td style="text-align: left;"><strong>Pi workspace</strong> (12 challenge)</td>
 <td style="text-align: left;"><code>native_pi</code> → <code>pi_lsp</code></td>
 <td style="text-align: right;">4 → <strong>6</strong> / 12</td>
 <td style="text-align: right;"><strong>+2 / −0</strong></td>
@@ -95,7 +101,7 @@
 <td style="text-align: right;">15,673 → 17,735</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>RL <code>dev</code></strong> (11 TBE)</td>
+<td style="text-align: left;"><strong>RL <code>dev</code></strong> (11 theorems, 3 suites)</td>
 <td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
 <td style="text-align: right;">10 → <strong>11</strong> / 11</td>
 <td style="text-align: right;"><strong>+1 / −0</strong></td>
@@ -104,7 +110,7 @@
 <td style="text-align: right;">3,202 → <strong>1,591</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>RL <code>dev</code></strong> (11 TBE)</td>
+<td style="text-align: left;"><strong>RL <code>dev</code></strong> (11 theorems, 3 suites)</td>
 <td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
 <td style="text-align: right;">11 → <strong>11</strong> / 11</td>
 <td style="text-align: right;">+0 / −0</td>
@@ -113,7 +119,7 @@
 <td style="text-align: right;">1,743 → <strong>1,591</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>RL <code>challenge</code></strong> (37 Mathlib)</td>
+<td style="text-align: left;"><strong>RL <code>challenge</code></strong> (37 TBE)</td>
 <td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
 <td style="text-align: right;">7 → <strong>8</strong> / 37</td>
 <td style="text-align: right;"><strong>+1 / −0</strong></td>
@@ -122,13 +128,22 @@
 <td style="text-align: right;">73,390 → <strong>68,985</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>RL <code>challenge</code></strong> (37 Mathlib)</td>
+<td style="text-align: left;"><strong>RL <code>challenge</code></strong> (37 TBE)</td>
 <td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
 <td style="text-align: right;">6 → <strong>8</strong> / 37</td>
 <td style="text-align: right;"><strong>+2 / −0</strong></td>
 <td style="text-align: right;">1,467.0s → <strong>1,070.5s</strong> (37.1 → 27.3s)</td>
 <td style="text-align: right;"><strong>+27.0%</strong> [+15.4, +36.6]</td>
 <td style="text-align: right;">64,211 → 68,985</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>RL combined</strong> (48 Lean)</td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">17 → <strong>19</strong> / 48</td>
+<td style="text-align: right;"><strong>+2 / −0</strong></td>
+<td style="text-align: right;">1,473.7s → <strong>1,124.4s</strong> (27.8 → 23.6s)</td>
+<td style="text-align: right;"><strong>+23.7%</strong> [+10.7, +34.3]</td>
+<td style="text-align: right;">76,592 → <strong>70,576</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>RL combined</strong> (48 Lean)</td>
@@ -142,31 +157,32 @@
 </tbody>
 </table>
 <figure>
-<img src="/research/drafts/lsp-for-small-models/figures/fig1_lean_outcomes.svg" alt="Paired Lean 4 pass-rate changes (percentage points, teal) and wall-time savings (%, blue) with 95% family-cluster bootstrap intervals across both harnesses. Warm LSP is a strict superset in every comparison (+2/−0 in Pi and +2/−0 in the 48-task RL gym)." />
-<figcaption aria-hidden="true">Paired Lean 4 pass-rate changes (percentage points, teal) and wall-time savings (%, blue) with 95% family-cluster bootstrap intervals across both harnesses. Warm LSP is a strict superset in every comparison (<code>+2/−0</code> in Pi and <code>+2/−0</code> in the 48-task RL gym).</figcaption>
+<img src="/research/drafts/lsp-for-small-models/figures/fig1_lean_outcomes.svg" alt="Paired Lean 4 pass-rate changes (percentage points, teal) and wall-time savings (%, blue) with 95% family-cluster bootstrap intervals across both harnesses. Every pass-rate interval includes zero; RL wall-time savings are bounded away from zero on challenge and combined Lean." />
+<figcaption aria-hidden="true">Paired Lean 4 pass-rate changes (percentage points, teal) and wall-time savings (%, blue) with 95% family-cluster bootstrap intervals across both harnesses. Every pass-rate interval includes zero; RL wall-time savings are bounded away from zero on <code>challenge</code> and combined Lean.</figcaption>
 </figure>
-<p>Two numbers in that table deserve a closer look:</p>
+<p>Three details in the data qualify the headline table:</p>
 <ol type="1">
-<li><strong>Why did Pi wall time rise while RL wall time fell by 27%?</strong> In Pi, <code>native_pi</code> hit <strong>51 <code>bash</code> errors</strong> across 92 shell calls (mostly failed <code>lean</code> invocations and path/grep mistakes) and gave up earlier on hard theorems. With <code>lean_check</code> returning clean tactic states in <strong>237 ms</strong> (<code>0/104</code> LSP tool errors), Luna stayed productive longer, made more edits (<code>72</code> vs <code>56</code>), and closed two additional theorems (<code>dist_le_of_short_steps</code> and <code>inter_frontier_image_inter_subset</code>). In the RL gym, where all three arms run under the same tool-loop structure, replacing cold <code>lean</code> processes with a persistent <code>lean --server</code> drops wall time immediately across both <code>dev</code> (<code>−29.2%</code> / <code>−37.5%</code>) and <code>challenge</code> (<code>−22.8%</code> / <code>−27.0%</code>).</li>
-<li><strong>Total (cached) input tokens increased on Mathlib <code>challenge</code>.</strong> Because the warm LSP returns live tactic goals plus normalized <code>Did you mean</code> signatures on every failed check, cumulative input (mostly cached prefix reads) grew from <code>1.71M–1.78M</code> to <code>2.34M</code> across the 37 challenge tasks, while output tokens (<code>68,985</code>) stayed below <code>raw</code> (<code>73,390</code>) and total API cost across all 37 theorems remained <code>$0.092</code> (vs <code>$0.081</code> <code>raw</code>, <code>$0.074</code> cold harness). On the 11 <code>dev</code> theorems, warm LSP cut output tokens by <strong>50.3%</strong> vs <code>raw</code> (<code>3,202 → 1,591</code>) and <strong>8.7%</strong> vs the cold harness.</li>
+<li><strong>Why RL wall time fell while Pi wall time rose by 63.7%.</strong> In the RL gym, all three arms share the same loop. On <code>challenge</code>, <code>warm_lsp</code> made fewer tool calls (<code>445</code> vs <code>502</code> <code>raw</code> and <code>498</code> <code>cold_harness</code>) and ran <code>prove</code> at <code>226 ms</code> median instead of <code>1,609–1,619 ms</code>, cutting total wall time by <code>22.8%</code> vs <code>raw</code> and <code>27.0%</code> vs <code>cold_harness</code> (<code>37.5%</code> vs <code>raw</code> and <code>29.2%</code> vs <code>cold_harness</code> on <code>dev</code>). In Pi, wall time increased by <code>133.6 s</code> (<code>209.7 s → 343.3 s</code>), and not only on hard unsolved theorems: even on the <strong>4 theorems both arms solved</strong>, <code>pi_lsp</code> took more than twice as long (<code>95.0 s</code>, <code>55</code> calls vs <code>46.0 s</code>, <code>33</code> calls). Across all 12 tasks, <code>pi_lsp</code> made more tool calls (<code>220</code> vs <code>166</code>), made more <code>edit</code> calls with more edit errors (<code>15/72</code> vs <code>8/56</code>), and ran <code>lean_search</code> (<code>13</code> calls, median <code>1,855 ms</code>, p90 <code>7,466 ms</code>) and <code>lean_try</code> (<code>11</code> calls, median <code>2,025 ms</code>, p90 <code>2,273 ms</code>) — both slower than <code>native_pi</code>’s <code>bash</code> median (<code>690 ms</code>, p90 <code>836 ms</code>). At the same time, <code>pi_lsp</code> cut <code>bash</code> calls from <code>92</code> to <code>23</code> (<code>bash</code> errors from <code>51</code> to <code>3</code>), had <code>0/104</code> LSP tool errors, and solved two additional theorems (<code>dist_le_of_short_steps</code> and <code>inter_frontier_image_inter_subset</code>).</li>
+<li><strong>Token usage and cost rose on <code>challenge</code> despite fewer turns.</strong> Across the 37 RL <code>challenge</code> theorems, <code>warm_lsp</code> took fewer turns (<code>469</code> vs <code>518</code> <code>raw</code> and <code>523</code> <code>cold_harness</code>), yet cumulative input tokens (<code>input + cache read + cache write</code>) rose from <code>1.64M</code> (<code>cold_harness</code>) and <code>1.71M</code> (<code>raw</code>) to <code>2.27M</code> (<code>warm_lsp</code>), and total tokens (including output) rose from <code>1.71M</code> and <code>1.78M</code> to <code>2.34M</code> (<code>+36.8%</code> vs <code>cold_harness</code>, <code>+31.0%</code> vs <code>raw</code>). Average input per turn grew from <code>3,141</code> (<code>cold_harness</code>) and <code>3,302</code> (<code>raw</code>) to <code>4,834</code> tokens (<code>+54%</code> vs <code>cold_harness</code>), consistent with larger tool outputs carrying tactic goals, <code>Did you mean</code> candidates, and hints. Output tokens (<code>68,985</code>) were <code>6.0%</code> below <code>raw</code> (<code>73,390</code>) and <code>7.4%</code> above <code>cold_harness</code> (<code>64,211</code>). Total API cost across the 37 theorems was <code>$0.092</code> vs <code>$0.081</code> (<code>raw</code>) and <code>$0.074</code> (<code>cold_harness</code>). On the 11 <code>dev</code> theorems, <code>warm_lsp</code> cut output tokens by <code>50.3%</code> vs <code>raw</code> (<code>3,202 → 1,591</code>) and <code>8.7%</code> vs <code>cold_harness</code> (<code>1,743 → 1,591</code>).</li>
+<li><strong>Pass-rate gains in the RL gym did not exceed the union of the two baselines.</strong> Across all 48 RL Lean theorems, <code>raw</code> solved <code>17/48</code> (<code>10</code> <code>dev</code> + <code>7</code> <code>challenge</code>), <code>cold_harness</code> solved <code>17/48</code> (<code>11</code> <code>dev</code> + <code>6</code> <code>challenge</code>), and <code>warm_lsp</code> solved <code>19/48</code> (<code>11</code> <code>dev</code> + <code>8</code> <code>challenge</code>). Every theorem solved by <code>warm_lsp</code> was already solved by at least one baseline: <code>warm_lsp</code> matched <code>cold_harness</code> on <code>dev_focal</code> and <code>inter_frontier_image_inter_subset</code> (missed by <code>raw</code>), and matched <code>raw</code> on <code>hasFDerivAt_iff_error_bound</code> and <code>segment_shorter</code> (missed by <code>cold_harness</code>).</li>
 </ol>
-<section id="why-warm-lsp-works-for-a-small-model-in-lean" class="level3">
-<h3>Why warm LSP works for a small model in Lean</h3>
-<p>Inspecting the call traces reveals two concrete mechanisms that explain the entire gain:</p>
+<section id="latency-and-tool-mechanism-counts-in-lean-4" class="level3">
+<h3>Latency and tool-mechanism counts in Lean 4</h3>
+<p>Per-tool timing logs and mechanism counters show where the RL speedup came from — and where tail latencies remain (full 54-row timing table and call reconciliation in <a href="#appendix-b">Appendix B</a>):</p>
 <figure>
-<img src="/research/drafts/lsp-for-small-models/figures/fig2_latency_mechanisms.svg" alt="Median Lean tool latencies (left) and observed LSP mechanism activations (right). Keeping one lean --server warm cuts proof verification from ~1.6 s to ~0.23 s (7.1×), while normalized identifier lookup fires on 75–81% of Mathlib theorems." />
-<figcaption aria-hidden="true">Median Lean tool latencies (left) and observed LSP mechanism activations (right). Keeping one <code>lean --server</code> warm cuts proof verification from ~1.6 s to ~0.23 s (7.1×), while normalized identifier lookup fires on 75–81% of Mathlib theorems.</figcaption>
+<img src="/research/drafts/lsp-for-small-models/figures/fig2_latency_mechanisms.svg" alt="Median and 90th-percentile Lean tool latencies (left) and observed tool and mechanism counts across all three studies (right). Warm prove drops from 1,609–1,619 ms to 226 ms median, while check, lookup, lean_search, and lean_try retain multi-second tails." />
+<figcaption aria-hidden="true">Median and 90th-percentile Lean tool latencies (left) and observed tool and mechanism counts across all three studies (right). Warm <code>prove</code> drops from 1,609–1,619 ms to 226 ms median, while <code>check</code>, <code>lookup</code>, <code>lean_search</code>, and <code>lean_try</code> retain multi-second tails.</figcaption>
 </figure>
 <ul>
-<li><strong>7×–8× faster incremental elaboration.</strong> A cold <code>lean</code> process re-imports Mathlib <code>.olean</code> files on every submission (<code>1,609–1,619 ms</code> median on <code>challenge</code>, <code>1,690–1,744 ms</code> on <code>dev</code>). Keeping a single <code>lean --server</code> warm over <code>didChange</code> cuts median <code>prove</code> and <code>check</code> latency to <strong>226–228 ms</strong> on <code>challenge</code> (<strong>207 ms</strong> on <code>dev</code>), and in Pi replaces 92 noisy <code>bash</code> calls (51 errors) with 80 clean <code>lean_check</code> calls (<code>237 ms</code> median, <code>0</code> errors) and only 23 <code>bash</code> calls (<code>3</code> errors).</li>
-<li><strong>Automatic identifier recovery (<code>Did you mean</code>).</strong> Small models rarely know current Mathlib 4 naming conventions: they routinely guess snake_case or pre-refactor names such as <code>Set.eq_empty_iff_forall_not_mem.mp</code> (renamed to <code>Set.eq_empty_iff_forall_notMem</code>) or <code>FiniteDimensional.finBasis</code> (moved to <code>Module.finBasis</code>). Indexing all 195,812 imported declarations with camelCase/snake_case token normalization and projection-suffix stripping takes <code>1–15 ms</code> per query, and piping the top candidates through the warm server’s <code>#check</code> returns exact signatures automatically whenever Lean emits <code>Unknown identifier</code>. This fired <strong>17 times across 9/12 Pi tasks</strong> (directly unlocking both unique Pi wins) and <strong>95 times across 30/37 RL challenge tasks</strong>, alongside <strong>70 actionable syntax/typeclass hints</strong> and <code>check</code> probing on <strong>27/37 tasks</strong>.</li>
+<li><strong>7×–8× faster median <code>prove</code> checks, with heavy tails on <code>check</code> and <code>lookup</code>.</strong> Cold <code>prove</code> took <code>1,609 ms</code> (<code>raw</code>, p90 <code>1,736 ms</code>) and <code>1,619 ms</code> (<code>cold_harness</code>, p90 <code>1,736 ms</code>) on <code>challenge</code>, and <code>1,690–1,744 ms</code> on <code>dev</code>. Keeping <code>lean --server</code> warm cut median <code>prove</code> latency to <code>226 ms</code> (p90 <code>667 ms</code>, <code>7.1×</code> vs <code>raw</code>, <code>7.2×</code> vs <code>cold_harness</code>) on <code>challenge</code> and <code>207 ms</code> (<code>8.2×–8.4×</code> faster) on <code>dev</code>. Median <code>check</code> latency was <code>228 ms</code> on <code>challenge</code> (<code>49</code> calls across <code>27/37</code> tasks) and <code>209.5 ms</code> on <code>dev</code> (<code>2</code> calls), but <code>check</code> had a <code>7,104 ms</code> p90 on <code>challenge</code>. Warm <code>goals</code> dropped from <code>1,602 ms</code> (<code>cold_harness</code>) to <code>680 ms</code> (p90 <code>744 ms</code>) on <code>challenge</code> and from <code>1,758 ms</code> to <code>782 ms</code> on <code>dev</code>. Search and lookup tools were much slower in the tail: <code>warm_lsp</code> <code>lookup</code> had a <code>230.5 ms</code> median and <code>9,443 ms</code> p90 on <code>challenge</code> (<code>9,946 ms</code> on its single <code>dev</code> call), vs <code>4 ms</code> median for <code>raw</code> <code>lookup</code> and <code>720 ms</code> (p90 <code>4,441 ms</code>) for <code>cold_harness</code> <code>lookup</code>. In Pi, <code>lean_check</code> took <code>237 ms</code> median (<code>1,627 ms</code> p90), while <code>lean_search</code> took <code>1,855 ms</code> median (<code>7,466 ms</code> p90) and <code>lean_try</code> took <code>2,025 ms</code> median (<code>2,273 ms</code> p90).</li>
+<li><strong>Frequent <code>Did you mean</code> hits, without causal isolation.</strong> Automatic <code>Did you mean</code> suggestions fired <strong>17 times across 9/12 Pi tasks</strong> — including both theorems solved only with <code>pi_lsp</code> (<code>dist_le_of_short_steps</code>: 1 hit; <code>inter_frontier_image_inter_subset</code>: 3 hits), 3 tasks solved by both arms, and 4 tasks unsolved by both — and <strong>95 times across 30/37 RL <code>challenge</code> tasks</strong> (<code>0</code> on <code>dev</code>). In RL <code>challenge</code>, the win over <code>raw</code> (<code>inter_frontier_image_inter_subset</code>) had <code>4</code> <code>Did you mean</code> hits, whereas the two wins over <code>cold_harness</code> (<code>hasFDerivAt_iff_error_bound</code> and <code>segment_shorter</code>) both had <code>0</code>. Repair <code>hints</code> fired across all three RL arms (<code>39</code> on <code>20/37</code> tasks in <code>raw</code>, <code>46</code> on <code>16/37</code> in <code>cold_harness</code>, <code>70</code> on <code>20/37</code> in <code>warm_lsp</code>).</li>
 </ul>
 </section>
 </section>
-<section id="python-typescript-and-rust-where-lsp-adds-little" class="level2">
-<h2>Python, TypeScript, and Rust: where LSP adds little</h2>
-<p>To test whether the same pattern holds for ordinary programming languages, we added warm language servers to the RL gym’s code tasks: <code>ty server</code> for Python (~3 ms pull diagnostics, ~4 ms hover), <code>tsserver</code> for TypeScript (~12 ms semantic diagnostics, ~20 ms <code>quickinfo</code>), and <code>rustc --edition=2021 --crate-type=lib --emit=metadata</code> for Rust (~31 ms type/borrow checking skipping <code>gcc</code> linking). For Python and TypeScript, the environment also exposed a <code>type_at(line, column)</code> hover tool.</p>
-<p>An important experimental note: in the 270-episode baseline, both the non-LSP harness arm and the LSP arm included structural <code>rewrite</code> for the 12-call API migration tasks, while <code>raw</code> had only literal <code>edit</code>/<code>write</code>. <strong>We therefore separate the two effects cleanly</strong>: comparing <code>warm_lsp</code> against <code>raw</code> reflects <em>structural rewrite + LSP</em>, whereas comparing <code>warm_lsp</code> against the matched <code>rewrite</code>-only arm isolates the <strong>pure LSP effect</strong>.</p>
+<section id="python-typescript-and-rust-results" class="level2">
+<h2>Python, TypeScript, and Rust results</h2>
+<p>To test ordinary programming languages in the same RL gym, we added persistent <code>ty server</code> + <code>type_at(line, col)</code> for Python, persistent <code>tsserver</code> + <code>type_at(line, col)</code> for TypeScript, and single-shot <code>rustc --edition=2021 --crate-type=lib --emit=metadata</code> (skipping linking, with no <code>type_at</code> tool) for Rust.</p>
+<p>Both <code>cold_harness</code> and <code>warm_lsp</code> include the structural <code>rewrite</code> tool alongside <code>read</code>, <code>edit</code>, <code>undo</code>, and <code>write</code>, whereas <code>raw</code> omits <code>rewrite</code>. Comparing <code>warm_lsp</code> against <code>raw</code> therefore combines <code>rewrite</code> with the static checker, while comparing <code>warm_lsp</code> against <code>cold_harness</code> isolates adding the static checker and <code>type_at</code>.</p>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 16%" />
@@ -179,10 +195,10 @@
 <thead>
 <tr>
 <th style="text-align: left;">Language (12 challenge migrations each)</th>
-<th style="text-align: right;"><code>raw</code> (literal edit)</th>
-<th style="text-align: right;">Matched <code>rewrite</code> only</th>
-<th style="text-align: right;"><code>rewrite</code> + warm LSP</th>
-<th style="text-align: right;">Pure LSP delta (wins / losses)</th>
+<th style="text-align: right;"><code>raw</code> (no <code>rewrite</code>)</th>
+<th style="text-align: right;"><code>cold_harness</code> (<code>rewrite</code> only)</th>
+<th style="text-align: right;"><code>warm_lsp</code> (<code>rewrite</code> + checker)</th>
+<th style="text-align: right;">Matched checker delta (vs <code>cold_harness</code>)</th>
 <th style="text-align: right;"><code>type_at</code> calls</th>
 </tr>
 </thead>
@@ -191,9 +207,9 @@
 <td style="text-align: left;"><strong>Python</strong> (<code>ty server</code>)</td>
 <td style="text-align: right;">6 / 12 (16.0k out)</td>
 <td style="text-align: right;">12 / 12 (4.3k out)</td>
-<td style="text-align: right;"><strong>12 / 12</strong> (<strong>2.3k</strong> out)</td>
-<td style="text-align: right;">+0 / −0 (−47.0% out)</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: right;">12 / 12 (2.3k out)</td>
+<td style="text-align: right;">+0 / −0</td>
+<td style="text-align: right;">0 / 38</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>TypeScript</strong> (<code>tsserver</code>)</td>
@@ -201,11 +217,11 @@
 <td style="text-align: right;">12 / 12 (4.4k out)</td>
 <td style="text-align: right;">11 / 12 (6.1k out)</td>
 <td style="text-align: right;">+0 / −1</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: right;">0 / 35</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Rust</strong> (<code>rustc --emit=metadata</code>)</td>
-<td style="text-align: right;">12 / 12 (17.6k out)</td>
+<td style="text-align: right;"><strong>12 / 12</strong> (17.6k out)</td>
 <td style="text-align: right;">11 / 12 (3.4k out)</td>
 <td style="text-align: right;">9 / 12 (4.9k out)</td>
 <td style="text-align: right;">+1 / −3</td>
@@ -216,40 +232,1491 @@
 <td style="text-align: right;">27 / 36 (50.2k out)</td>
 <td style="text-align: right;"><strong>35 / 36</strong> (12.1k out)</td>
 <td style="text-align: right;">32 / 36 (13.3k out)</td>
-<td style="text-align: right;">−3 (+1 / −4; 95% CI [−22.2, +5.6] pp)</td>
-<td style="text-align: right;"><strong>0 / 110</strong></td>
+<td style="text-align: right;">−8.3 pp (+1 / −4; 95% CI [−22.2, +5.6] pp)</td>
+<td style="text-align: right;"><strong>0 / 73</strong> (Py/TS)</td>
 </tr>
 </tbody>
 </table>
 <figure>
-<img src="/research/drafts/lsp-for-small-models/figures/fig3_code_comparison.svg" alt="Comparison of the 36 single-file code migrations across Python, TypeScript, and Rust. Almost the entire gain over raw comes from the structural rewrite tool; adding warm LSP diagnostics and type_at hover did not improve matched pass rates." />
-<figcaption aria-hidden="true">Comparison of the 36 single-file code migrations across Python, TypeScript, and Rust. Almost the entire gain over <code>raw</code> comes from the structural <code>rewrite</code> tool; adding warm LSP diagnostics and <code>type_at</code> hover did not improve matched pass rates.</figcaption>
+<img src="/research/drafts/lsp-for-small-models/figures/fig3_code_comparison.svg" alt="Comparison of the 36 single-file code migrations across Python, TypeScript, and Rust. In Python and TypeScript, structural rewrite accounts for the gain over raw; adding static checkers and type_at did not improve matched pass rates." />
+<figcaption aria-hidden="true">Comparison of the 36 single-file code migrations across Python, TypeScript, and Rust. In Python and TypeScript, structural <code>rewrite</code> accounts for the gain over <code>raw</code>; adding static checkers and <code>type_at</code> did not improve matched pass rates.</figcaption>
 </figure>
-<p>All 6 <code>dev</code> code tasks passed <code>6/6</code> in every arm. On the 36 <code>challenge</code> tasks, inspecting the transcripts makes the null LSP result immediately clear:</p>
+<p>All 6 <code>dev</code> code tasks passed (<code>6/6</code>) in every arm. On the 36 <code>challenge</code> tasks (per-migration breakdown in <a href="#appendix-a3">Appendix A.3</a>), the aggregate logs show why the static checker layer did not help:</p>
 <ul>
-<li><strong><code>type_at</code> was never called (<code>0/110</code> calls on <code>challenge</code>, <code>0/8</code> on <code>dev</code>).</strong></li>
-<li><strong>LSP type diagnostics fired <code>0</code> times.</strong> Every edit in these exercises already runs two public unit tests immediately; the signatures are tiny and monomorphic (<code>i64</code>, <code>number</code>, untyped Python ints).</li>
-<li><strong>All four misses against the matched baseline</strong> (<code>clip</code> in TS; <code>checkpoint</code>, <code>clip</code>, <code>invoicing</code> in Rust) were pure arithmetic/off-by-one formula errors in the migration expression, not type or symbol errors.</li>
+<li><strong><code>type_at</code> was never called.</strong> Across the two languages that exposed <code>type_at</code>, Luna called it <code>0/73</code> times on <code>challenge</code> (<code>0/38</code> Python, <code>0/35</code> TypeScript) and <code>0/6</code> times on <code>dev</code> (<code>0/110</code> and <code>0/8</code> across all three languages).</li>
+<li><strong>Static diagnostics never fired.</strong> Across all 42 code tasks in <code>warm_lsp</code>, <code>lsp_diag_hits</code> was <code>0</code> and tool errors were <code>0/110</code> on <code>challenge</code> (<code>0/8</code> on <code>dev</code>). All four matched misses against <code>cold_harness</code> (<code>clip</code> in TypeScript; <code>checkpoint</code>, <code>clip</code>, and <code>invoicing</code> in Rust) passed static checking with zero diagnostics and failed hidden tests instead.</li>
+<li><strong>Wall-clock time and token usage increased.</strong> Against <code>cold_harness</code>, <code>warm_lsp</code> raised total wall time by <code>14.7%</code> on <code>challenge</code> (<code>196.5 s → 225.4 s</code>, 95% CI <code>[−12.5%, +49.5%]</code>) and <code>9.5%</code> on <code>dev</code> (<code>15.8 s → 17.3 s</code>). Median <code>rewrite</code> latency rose from <code>147 ms</code> (p90 <code>327 ms</code>) to <code>163.5 ms</code> (p90 <code>649 ms</code>), and <code>write</code> latency rose from <code>135 ms</code> (p90 <code>318 ms</code>) to <code>281 ms</code> (p90 <code>643 ms</code>). Total tokens on <code>challenge</code> rose <code>35.1%</code> (<code>207.2k → 279.9k</code>, 95% CI <code>[+2.3%, +75.9%]</code>). On <code>dev_order</code> (matched 2-turn episodes), <code>warm_lsp</code> added <code>58–59</code> input tokens per turn in Python and TypeScript (where <code>type_at</code> was exposed) versus <code>17</code> in Rust.</li>
+<li><strong>Language-level output-token swings reflect sampling noise, not checker feedback.</strong> Python output tokens fell <code>47.0%</code> vs <code>cold_harness</code> (<code>4,275 → 2,266</code>, 95% CI <code>[−72.4%, +77.9%]</code>, driven by two tasks, <code>invoicing</code> and <code>margin</code>), while TypeScript rose <code>40.9%</code> (<code>4,360 → 6,141</code>) and Rust rose <code>43.8%</code> (<code>3,432 → 4,936</code>); total tokens rose in all three languages (<code>+51.5%</code> Python, <code>+10.5%</code> TypeScript, <code>+50.3%</code> Rust). Because diagnostics and <code>type_at</code> both stayed at zero, the checker layer played no visible role in those swings. Notice also that in Rust, <code>raw</code> passed <code>12/12</code>, outperforming both <code>cold_harness</code> (<code>11/12</code>) and <code>warm_lsp</code> (<code>9/12</code>).</li>
 </ul>
-<p>The contrast with Lean is instructive: a language server cannot fix arithmetic reasoning on a 30-line numeric script whose types are obvious from the prompt. LSP value scales with <strong>type-system richness, library scale, and elaboration latency</strong> — where small models cannot hold the API surface in weights and rely on fast compiler feedback to navigate it.</p>
 </section>
-<section id="implications-for-training-small-rl-models" class="level2">
-<h2>Implications for training small RL models</h2>
-<p>These runs evaluate <code>gpt-6-luna</code> zero-shot, without any SFT or RL training on the LSP tool surface. For training smaller open-weight models (5B–8B parameters) in an online RL loop, the lessons are concrete:</p>
+<section id="practical-takeaways-for-small-model-rl-environments" class="level2">
+<h2>Practical takeaways for small-model RL environments</h2>
+<p>These runs evaluate <code>gpt-6-luna</code> zero-shot without SFT or RL training on the tool interface. For building an online RL environment for smaller open-weight models (5B–8B parameters), three conclusions follow from the data:</p>
 <ol type="1">
-<li><strong>Keep warm LSP in the Lean RL loop.</strong> Even before any policy training, persistent <code>lean --server</code> cuts rollout wall-clock time by <strong>27%</strong> (7×–8× per check/prove call) and raises verified completion rates without a single regression. Faster rollouts directly multiply RL sample throughput per GPU-hour, and structured <code>Did you mean</code> + live tactic goals give dense, actionable state transitions on every failed step.</li>
-<li><strong>Don’t pay prompt overhead for unused LSP tools on trivial code tasks.</strong> Exposing hover tools like <code>type_at</code> on small self-contained scripts consumes tool-schema context without being called. Save code LSPs for multi-file repositories with rich static types, generics, or unfamiliar third-party APIs where type/definition lookup actually resolves uncertainty.</li>
-<li><strong>Decouple the RL environment from heavy refactoring frameworks.</strong> Because the warm LSP + sandboxed verification loop requires only <code>lean --server</code>, <code>ty</code>, <code>tsserver</code>, <code>rustc</code>, and Bubblewrap, the entire RL harness runs cleanly as a lightweight standalone package with deterministic <code>replay()</code> verification.</li>
+<li><strong>Keep a persistent <code>lean --server</code> in Lean 4 RL rollouts.</strong> Even before policy training, keeping <code>lean --server</code> warm cut total RL wall-clock time by <code>23.7%–27.1%</code> and median <code>prove</code> latency by <code>7×–8×</code> without regressing accuracy. That speedup directly increases rollout throughput per hour, though practitioners should budget for higher input-token volume (<code>+31%–37%</code> total tokens on <code>challenge</code>) and address multi-second tail latencies in <code>check</code> (p90 <code>7.1 s</code>) and <code>lookup</code> (p90 <code>9.4 s</code>).</li>
+<li><strong>Omit unused hover tools on small single-file code exercises.</strong> On self-contained single-file tasks with unit tests, <code>type_at</code> was called <code>0/79</code> times across Python and TypeScript (<code>dev</code> + <code>challenge</code>), static diagnostics never fired, and adding the checker layer increased wall time and total tokens without helping accuracy. Static-analysis tools for Python, TypeScript, and Rust need evaluation on multi-file codebases with non-trivial types and external APIs where unit tests alone do not localize type or symbol errors.</li>
+<li><strong>Run component ablations before attributing Lean accuracy gains.</strong> Because our Lean <code>warm_lsp</code> arm bundled persistent elaboration, partial-proof <code>check</code>, and <code>Did you mean</code> lookup together — and solved no RL theorem outside the union of <code>raw</code> and <code>cold_harness</code> — isolating whether <code>Did you mean</code> or <code>check</code> raises accuracy requires larger multi-seed ablations.</li>
 </ol>
 </section>
-<section id="checks-and-limitations" class="level2">
-<h2>Checks and limitations</h2>
+<section id="checks-limitations-and-reproducibility" class="level2">
+<h2>Checks, limitations, and reproducibility</h2>
 <ul>
-<li><strong>Sample size and uncertainty.</strong> Every Lean contrast favored warm LSP with zero regressions (<code>+2/−0</code> in Pi on <code>n=12</code>; <code>+2/−0</code> in the RL gym on <code>n=48</code>), and the RL wall-clock savings are tightly bounded away from zero (<code>+27.1%</code>, 95% CI <code>[+16.1%, +36.3%]</code>). However, the pass-rate confidence intervals include zero (<code>[0.0, +41.7]</code> pp in Pi; <code>[0.0, +11.1]</code> pp across 48 RL Lean tasks), reflecting modest sample size at one sample per task. Larger multi-seed evaluations with trained 5B–8B models are the natural next step.</li>
-<li><strong>Single proxy model.</strong> All 294 runs used <code>gpt-6-luna</code> at <code>low</code> reasoning. Stronger frontier models may need <code>Did you mean</code> less often, while weaker 7B–8B models often fail even more heavily on stale Mathlib names and benefit even more from warm interactive goal inspection.</li>
-<li><strong>Code benchmark scope.</strong> Our code tasks are 30–60 line single-file exercises with flat integer types. They establish that LSPs are unnecessary for small self-contained scripts, not that LSPs lack value in large multi-file Python, TypeScript, or Rust codebases.</li>
-<li><strong>Auditability.</strong> All 294 sessions completed with zero infrastructure errors and independent offline grading; all numbers, intervals, and figures in this report are verified directly from <a href="/research/drafts/lsp-for-small-models/DATA.md"><code>data/</code></a> by <code>check_data.py</code> and <code>make_figures.py</code>.</li>
+<li><strong>Sample size, overlap, and bootstrap caveats.</strong> Every Lean pass-rate 95% confidence interval includes zero (<code>[0.0, +41.7]</code> pp in Pi; <code>[0.0, +9.8]</code> pp vs <code>raw</code> and <code>[0.0, +11.1]</code> pp vs <code>cold_harness</code> across 48 RL Lean tasks; McNemar exact two-sided <span class="math inline">\(p \ge 0.50\)</span>). The 12 Pi theorems are a subset of the 37 RL <code>challenge</code> theorems, not an independent sample, and the criteria used to pick that 12-theorem subset are not recorded in <code>data/</code>. On <code>code_dev</code>, clustering by task family leaves only <code>k = 2</code> clusters (<code>dev_empty</code>, <code>dev_order</code>), so the bootstrap interval in <code>comparisons.csv</code> has only three possible values and should not be treated as a calibrated 95% interval.</li>
+<li><strong>Single proxy model and bundled arms.</strong> All 294 runs used <code>gpt-6-luna</code> at <code>low</code> reasoning zero-shot; open-weight 5B–8B models (before or after RL training) may use <code>Did you mean</code>, <code>check</code>, and <code>type_at</code> differently. As noted under Experimental setup, the Lean <code>warm_lsp</code> arm changes several tools at once, and <code>cold_harness</code> differs from <code>raw</code> in <code>lookup</code> latency (<code>720 ms</code> vs <code>4 ms</code>) as well as adding <code>goals</code>.</li>
+<li><strong>Code benchmark scope.</strong> The 42 code tasks are small single-file exercises with unit tests. They show that static checkers added no benefit on those tasks, not that LSPs are unhelpful on larger multi-file repositories.</li>
+<li><strong>What is and is not reproducible from this archive.</strong> Running <code>check_data.py</code> and <code>make_figures.py</code> verifies all token-sum identities, recomputes <a href="/research/drafts/lsp-for-small-models/data/comparisons.csv"><code>data/comparisons.csv</code></a> and four derived audit tables byte-for-byte, reconciles tool-call and error totals across studies (flagging one recorded 1-call export gap in <code>rl_lean_challenge</code> <code>raw</code>, where <code>rl_episodes.csv</code> records <code>502</code> calls and <code>tool_latencies.csv</code> accounts for <code>501</code>), and regenerates all three figures from <a href="/research/drafts/lsp-for-small-models/DATA.md"><code>data/</code></a>. <strong>However, this draft archive is not yet sufficient to re-run the 294 experiments independently:</strong> see <a href="#appendix-d">Appendix D</a> and <a href="/research/drafts/lsp-for-small-models/DATA.md"><code>DATA.md</code></a> for the full runtime configuration and the inventory of missing code, tasks, prompts, schemas, and logs.</li>
 </ul>
+</section>
+<section id="appendix-a" class="level2">
+<h2>Appendix A: Per-task results</h2>
+<p>Complete per-task records for all 48 Lean 4 theorems and 42 code tasks are downloadable in <a href="/research/drafts/lsp-for-small-models/data/lean_task_matrix.csv"><code>data/lean_task_matrix.csv</code></a> and <a href="/research/drafts/lsp-for-small-models/data/code_task_matrix.csv"><code>data/code_task_matrix.csv</code></a>. In the pass/fail columns below, <code>P</code> denotes a verified pass and <code>·</code> denotes a failure.</p>
+<section id="appendix-a1" class="level3">
+<h3>A.1 Pi workspace vs. RL gym on the 12 overlapping Lean 4 theorems</h3>
+<p>All 12 Pi challenge theorems appear inside the 37-theorem RL <code>challenge</code> suite. Comparing both harnesses on the same 12 theorems shows two patterns: <code>pi_lsp</code> took more than twice as long as <code>native_pi</code> even on the four theorems both arms solved (<code>95.0 s</code> vs <code>46.0 s</code>), and harness choice shifts which individual theorems pass (<code>exists_small_vector_outside</code> passed only in Pi; <code>finiteDimensional_iff_real_image</code> and <code>segment_shorter</code> passed only in the RL gym).</p>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 23%" />
+<col style="width: 23%" />
+<col style="width: 29%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Theorem</th>
+<th style="text-align: right;">Pi native (pass / s / calls / err)</th>
+<th style="text-align: right;">Pi LSP (pass / s / calls / err / dym)</th>
+<th style="text-align: center;">RL <code>raw</code> / <code>cold</code> / <code>warm</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>clopen_pieces</code></td>
+<td style="text-align: right;">fail / 21.8s / 18 / 8</td>
+<td style="text-align: right;">fail / 18.1s / 11 / 0 / 0</td>
+<td style="text-align: center;">· / · / ·</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>continuous_of_fibre_maximum</code></td>
+<td style="text-align: right;">fail / 26.0s / 22 / 8</td>
+<td style="text-align: right;">fail / 20.8s / 11 / 0 / 1</td>
+<td style="text-align: center;">· / · / ·</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>countable_setOf_isOfFinOrder</code></td>
+<td style="text-align: right;">fail / 11.0s / 9 / 2</td>
+<td style="text-align: right;">fail / 42.1s / 23 / 0 / 4</td>
+<td style="text-align: center;">· / · / ·</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dist_le_of_short_steps</code></td>
+<td style="text-align: right;">fail / 40.4s / 35 / 17</td>
+<td style="text-align: right;"><strong>pass</strong> / 32.4s / 29 / 3 / 1</td>
+<td style="text-align: center;">P / P / P</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>exists_lt_of_uniform_increase</code></td>
+<td style="text-align: right;">pass / 6.9s / 3 / 0</td>
+<td style="text-align: right;"><strong>pass</strong> / 25.6s / 14 / 4 / 1</td>
+<td style="text-align: center;">P / P / P</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>exists_small_vector_outside</code></td>
+<td style="text-align: right;">pass / 10.1s / 7 / 1</td>
+<td style="text-align: right;"><strong>pass</strong> / 26.6s / 12 / 0 / 1</td>
+<td style="text-align: center;">· / · / ·</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>finiteDimensional_iff_real_image</code></td>
+<td style="text-align: right;">fail / 20.4s / 15 / 6</td>
+<td style="text-align: right;">fail / 22.0s / 15 / 0 / 1</td>
+<td style="text-align: center;">P / P / P</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>hasFDerivAt_iff_error_bound</code></td>
+<td style="text-align: right;">pass / 20.0s / 16 / 5</td>
+<td style="text-align: right;"><strong>pass</strong> / 19.1s / 12 / 0 / 0</td>
+<td style="text-align: center;">P / · / P</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>hasSum_norm_one</code></td>
+<td style="text-align: right;">pass / 8.9s / 7 / 1</td>
+<td style="text-align: right;"><strong>pass</strong> / 23.7s / 17 / 0 / 1</td>
+<td style="text-align: center;">P / P / P</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>inter_frontier_image_inter_subset</code></td>
+<td style="text-align: right;">fail / 17.5s / 9 / 3</td>
+<td style="text-align: right;"><strong>pass</strong> / 38.7s / 24 / 0 / 3</td>
+<td style="text-align: center;">· / P / P</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>not_isPreconnected_compl_frontier</code></td>
+<td style="text-align: right;">fail / 7.9s / 7 / 0</td>
+<td style="text-align: right;">fail / 40.4s / 23 / 4 / 4</td>
+<td style="text-align: center;">· / · / ·</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>segment_shorter</code></td>
+<td style="text-align: right;">fail / 18.8s / 18 / 8</td>
+<td style="text-align: right;">fail / 33.9s / 29 / 7 / 0</td>
+<td style="text-align: center;">P / · / P</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="appendix-a2" class="level3">
+<h3>A.2 RL gym Lean 4 theorems solved by at least one arm</h3>
+<p>Across the 48 RL Lean theorems, 19 passed in at least one arm (all 11 <code>dev</code> theorems and 8 of 37 <code>challenge</code> theorems), and the remaining 29 <code>challenge</code> theorems failed in all three arms (listed in full in <a href="/research/drafts/lsp-for-small-models/data/lean_task_matrix.csv"><code>data/lean_task_matrix.csv</code></a>). Every theorem solved by <code>warm_lsp</code> was already solved by <code>raw</code> or <code>cold_harness</code>.</p>
+<table>
+<colgroup>
+<col style="width: 19%" />
+<col style="width: 19%" />
+<col style="width: 23%" />
+<col style="width: 19%" />
+<col style="width: 19%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Split / suite</th>
+<th style="text-align: left;">Theorem</th>
+<th style="text-align: center;"><code>raw</code> / <code>cold</code> / <code>warm</code></th>
+<th style="text-align: right;">Wall (s): <code>raw</code> / <code>cold</code> / <code>warm</code></th>
+<th style="text-align: right;">Warm <code>check</code> / <code>dym</code> / <code>hints</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>dev</code> (routes)</td>
+<td style="text-align: left;"><code>dev_covers</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">5.7 / 6.2 / 3.8</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (routes)</td>
+<td style="text-align: left;"><code>dev_focal</code></td>
+<td style="text-align: center;">· / P / P</td>
+<td style="text-align: right;">17.8 / 6.6 / 3.8</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (routes)</td>
+<td style="text-align: left;"><code>dev_refinement</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">8.7 / 6.5 / 4.1</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (routes)</td>
+<td style="text-align: left;"><code>dev_scattered</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">5.2 / 6.5 / 4.6</td>
+<td style="text-align: right;">1 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (topology)</td>
+<td style="text-align: left;"><code>ccc-sigma</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">5.6 / 12.7 / 13.9</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (topology)</td>
+<td style="text-align: left;"><code>kc-t1</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">6.0 / 5.6 / 3.4</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (topology)</td>
+<td style="text-align: left;"><code>path-local</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">7.2 / 6.1 / 4.7</td>
+<td style="text-align: right;">1 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (transfers)</td>
+<td style="text-align: left;"><code>dev_functions</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">7.8 / 7.1 / 4.1</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (transfers)</td>
+<td style="text-align: left;"><code>dev_preconnected</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">8.4 / 6.4 / 4.0</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (transfers)</td>
+<td style="text-align: left;"><code>dev_refine</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">4.7 / 6.0 / 3.6</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>dev</code> (transfers)</td>
+<td style="text-align: left;"><code>dev_sequences</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">9.3 / 6.4 / 3.8</td>
+<td style="text-align: right;">0 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>challenge</code> (standalone)</td>
+<td style="text-align: left;"><code>dist_le_of_short_steps</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">34.9 / 27.4 / 14.5</td>
+<td style="text-align: right;">1 / 0 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>challenge</code> (standalone)</td>
+<td style="text-align: left;"><code>exists_lt_of_uniform_increase</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">9.3 / 11.6 / 33.6</td>
+<td style="text-align: right;">0 / 1 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>challenge</code> (standalone)</td>
+<td style="text-align: left;"><code>exists_power_retraction</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">28.3 / 29.0 / 18.0</td>
+<td style="text-align: right;">0 / 1 / 1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>challenge</code> (standalone)</td>
+<td style="text-align: left;"><code>finiteDimensional_iff_real_image</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">13.9 / 27.4 / 18.3</td>
+<td style="text-align: right;">0 / 1 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>challenge</code> (standalone)</td>
+<td style="text-align: left;"><code>hasFDerivAt_iff_error_bound</code></td>
+<td style="text-align: center;">P / · / P</td>
+<td style="text-align: right;">26.1 / 88.2 / 44.2</td>
+<td style="text-align: right;">1 / 0 / 1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>challenge</code> (standalone)</td>
+<td style="text-align: left;"><code>hasSum_norm_one</code></td>
+<td style="text-align: center;">P / P / P</td>
+<td style="text-align: right;">19.2 / 17.3 / 15.2</td>
+<td style="text-align: right;">0 / 0 / 1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>challenge</code> (standalone)</td>
+<td style="text-align: left;"><code>inter_frontier_image_inter_subset</code></td>
+<td style="text-align: center;">· / P / P</td>
+<td style="text-align: right;">37.9 / 34.4 / 44.0</td>
+<td style="text-align: right;">3 / 4 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>challenge</code> (standalone)</td>
+<td style="text-align: left;"><code>segment_shorter</code></td>
+<td style="text-align: center;">P / · / P</td>
+<td style="text-align: right;">23.7 / 21.0 / 22.4</td>
+<td style="text-align: right;">2 / 0 / 0</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="appendix-a3" class="level3">
+<h3>A.3 Code challenge migrations across Python, TypeScript, and Rust</h3>
+<p>Each of the 12 challenge API migrations is evaluated in Python, TypeScript, and Rust (<code>36</code> tasks; all 6 <code>dev</code> tasks passed in every arm and appear in <a href="/research/drafts/lsp-for-small-models/data/code_task_matrix.csv"><code>data/code_task_matrix.csv</code></a>). Every entry below gives <code>raw/cold/warm</code> pass status followed by <code>cold_harness → warm_lsp</code> output tokens.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Migration</th>
+<th style="text-align: left;">Python (<code>raw</code>/<code>cold</code>/<code>warm</code>; out <code>cold→warm</code>)</th>
+<th style="text-align: left;">TypeScript (<code>raw</code>/<code>cold</code>/<code>warm</code>; out <code>cold→warm</code>)</th>
+<th style="text-align: left;">Rust (<code>raw</code>/<code>cold</code>/<code>warm</code>; out <code>cold→warm</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>bidirectional</code></td>
+<td style="text-align: left;">·/P/P (251 → 244)</td>
+<td style="text-align: left;">P/P/P (332 → 173)</td>
+<td style="text-align: left;">P/·/P (127 → 114)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>checkpoint</code></td>
+<td style="text-align: left;">·/P/P (124 → 412)</td>
+<td style="text-align: left;">P/P/P (386 → 691)</td>
+<td style="text-align: left;">P/P/· (107 → 227)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>clip</code></td>
+<td style="text-align: left;">P/P/P (225 → 236)</td>
+<td style="text-align: left;">P/P/· (369 → 1,411)</td>
+<td style="text-align: left;">P/P/· (326 → 774)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>distance_span</code></td>
+<td style="text-align: left;">P/P/P (98 → 103)</td>
+<td style="text-align: left;">P/P/P (151 → 103)</td>
+<td style="text-align: left;">P/P/P (847 → 98)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>invoicing</code></td>
+<td style="text-align: left;">·/P/P (1,200 → 95)</td>
+<td style="text-align: left;">P/P/P (961 → 329)</td>
+<td style="text-align: left;">P/P/· (96 → 1,142)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>margin</code></td>
+<td style="text-align: left;">·/P/P (1,659 → 77)</td>
+<td style="text-align: left;">·/P/P (415 → 1,876)</td>
+<td style="text-align: left;">P/P/P (225 → 1,823)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reverse_window</code></td>
+<td style="text-align: left;">·/P/P (219 → 80)</td>
+<td style="text-align: left;">·/P/P (1,108 → 234)</td>
+<td style="text-align: left;">P/P/P (272 → 181)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rolling</code></td>
+<td style="text-align: left;">P/P/P (112 → 251)</td>
+<td style="text-align: left;">P/P/P (222 → 101)</td>
+<td style="text-align: left;">P/P/P (224 → 110)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>seats</code></td>
+<td style="text-align: left;">·/P/P (106 → 462)</td>
+<td style="text-align: left;">P/P/P (93 → 143)</td>
+<td style="text-align: left;">P/P/P (797 → 182)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tiered</code></td>
+<td style="text-align: left;">P/P/P (90 → 89)</td>
+<td style="text-align: left;">P/P/P (70 → 174)</td>
+<td style="text-align: left;">P/P/P (90 → 90)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>timer</code></td>
+<td style="text-align: left;">P/P/P (100 → 101)</td>
+<td style="text-align: left;">P/P/P (147 → 806)</td>
+<td style="text-align: left;">P/P/P (91 → 95)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>transfer_fee</code></td>
+<td style="text-align: left;">P/P/P (91 → 116)</td>
+<td style="text-align: left;">·/P/P (106 → 100)</td>
+<td style="text-align: left;">P/P/P (230 → 100)</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="appendix-b" class="level2">
+<h2>Appendix B: Tool latencies and call reconciliation</h2>
+<section id="appendix-b1" class="level3">
+<h3>B.1 Complete per-tool latency table</h3>
+<p>All 54 rows from <a href="/research/drafts/lsp-for-small-models/data/tool_latencies.csv"><code>data/tool_latencies.csv</code></a>. Tools with zero invocations (such as <code>type_at</code>) do not appear in the exported latency table.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Study</th>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: left;">Tool</th>
+<th style="text-align: right;">Calls</th>
+<th style="text-align: right;">Errors</th>
+<th style="text-align: right;">Median (ms)</th>
+<th style="text-align: right;">p90 (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>native_pi</code></td>
+<td style="text-align: left;"><code>bash</code></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">690</td>
+<td style="text-align: right;">836</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>native_pi</code></td>
+<td style="text-align: left;"><code>edit</code></td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>native_pi</code></td>
+<td style="text-align: left;"><code>read</code></td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>native_pi</code></td>
+<td style="text-align: left;"><code>write</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>pi_lsp</code></td>
+<td style="text-align: left;"><code>bash</code></td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">749</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>pi_lsp</code></td>
+<td style="text-align: left;"><code>edit</code></td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>pi_lsp</code></td>
+<td style="text-align: left;"><code>lean_check</code></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">237</td>
+<td style="text-align: right;">1,627</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>pi_lsp</code></td>
+<td style="text-align: left;"><code>lean_search</code></td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,855</td>
+<td style="text-align: right;">7,466</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>pi_lsp</code></td>
+<td style="text-align: left;"><code>lean_try</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2,025</td>
+<td style="text-align: right;">2,273</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>pi_lsp</code></td>
+<td style="text-align: left;"><code>read</code></td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>pi_lsp</code></td>
+<td style="text-align: left;"><code>write</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>read</code></td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>rewrite</code></td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">147</td>
+<td style="text-align: right;">327</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>undo</code></td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>write</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">318</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>edit</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">267</td>
+<td style="text-align: right;">267</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>read</code></td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>undo</code></td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>write</code></td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">143</td>
+<td style="text-align: right;">328</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>edit</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>read</code></td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>rewrite</code></td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">163.5</td>
+<td style="text-align: right;">649</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>undo</code></td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>write</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">281</td>
+<td style="text-align: right;">643</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>edit</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">167</td>
+<td style="text-align: right;">317</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>read</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>rewrite</code></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">154</td>
+<td style="text-align: right;">328</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>write</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">137</td>
+<td style="text-align: right;">137</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>edit</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>write</code></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">151</td>
+<td style="text-align: right;">328</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>edit</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">330</td>
+<td style="text-align: right;">633</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>read</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">19.5</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>rewrite</code></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">677</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>write</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">158</td>
+<td style="text-align: right;">158</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>goals</code></td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,602</td>
+<td style="text-align: right;">1,676</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>lookup</code></td>
+<td style="text-align: right;">114</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">720</td>
+<td style="text-align: right;">4,441</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>prove</code></td>
+<td style="text-align: right;">332</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,619</td>
+<td style="text-align: right;">1,736</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>signatures</code></td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">689</td>
+<td style="text-align: right;">722</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>lookup</code></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>prove</code></td>
+<td style="text-align: right;">392</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,609</td>
+<td style="text-align: right;">1,736</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>signatures</code></td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">603</td>
+<td style="text-align: right;">746</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>check</code></td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">7,104</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>goals</code></td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">680</td>
+<td style="text-align: right;">744</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>lookup</code></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">230.5</td>
+<td style="text-align: right;">9,443</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>prove</code></td>
+<td style="text-align: right;">282</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">226</td>
+<td style="text-align: right;">667</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>goals</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,758</td>
+<td style="text-align: right;">1,795</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>lookup</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3.5</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: left;"><code>prove</code></td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,690</td>
+<td style="text-align: right;">1,758</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>lookup</code></td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: left;"><code>prove</code></td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,744</td>
+<td style="text-align: right;">1,800</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>check</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">209.5</td>
+<td style="text-align: right;">211</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>goals</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">782</td>
+<td style="text-align: right;">806</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>lookup</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">9,946</td>
+<td style="text-align: right;">9,946</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: left;"><code>prove</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">207</td>
+<td style="text-align: right;">208</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="appendix-b2" class="level3">
+<h3>B.2 Per-study call, error, token, and cost reconciliation</h3>
+<p>Derived in <a href="/research/drafts/lsp-for-small-models/data/reconciliation.csv"><code>data/reconciliation.csv</code></a>. Thirteen of the fourteen <code>(study, arm)</code> cells reconcile exactly between episode call totals (<code>Ep. calls</code>) and summed rows in <code>tool_latencies.csv</code> (<code>Lat. calls</code>); <code>rl_lean_challenge</code> <code>raw</code> has a 1-call gap (<code>502</code> vs <code>501</code>) that cannot be resolved without the raw per-call logs. All fourteen error counts reconcile exactly.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Study</th>
+<th style="text-align: left;">Arm</th>
+<th style="text-align: right;">Ep.</th>
+<th style="text-align: right;">Solved</th>
+<th style="text-align: right;">Wall (s)</th>
+<th style="text-align: right;">Turns</th>
+<th style="text-align: right;">Ep. calls</th>
+<th style="text-align: right;">Lat. calls</th>
+<th style="text-align: right;">Gap</th>
+<th style="text-align: right;">Errors</th>
+<th style="text-align: right;">Input / turn</th>
+<th style="text-align: right;">Output</th>
+<th style="text-align: right;">Total tokens</th>
+<th style="text-align: right;">Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>native_pi</code></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">209.7</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">166</td>
+<td style="text-align: right;">166</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">4,621.6</td>
+<td style="text-align: right;">15,673</td>
+<td style="text-align: right;">838,309</td>
+<td style="text-align: right;">$0.0252</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pi_lean_12</code></td>
+<td style="text-align: left;"><code>pi_lsp</code></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">343.3</td>
+<td style="text-align: right;">232</td>
+<td style="text-align: right;">220</td>
+<td style="text-align: right;">220</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">4,831.7</td>
+<td style="text-align: right;">17,735</td>
+<td style="text-align: right;">1,138,695</td>
+<td style="text-align: right;">$0.0300</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">86.3</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,786.1</td>
+<td style="text-align: right;">3,202</td>
+<td style="text-align: right;">106,798</td>
+<td style="text-align: right;">$0.0060</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">76.1</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,306.9</td>
+<td style="text-align: right;">1,743</td>
+<td style="text-align: right;">35,723</td>
+<td style="text-align: right;">$0.0037</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">53.9</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,419.9</td>
+<td style="text-align: right;">1,591</td>
+<td style="text-align: right;">37,088</td>
+<td style="text-align: right;">$0.0035</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1,387.4</td>
+<td style="text-align: right;">518</td>
+<td style="text-align: right;">502</td>
+<td style="text-align: right;">501</td>
+<td style="text-align: right;"><strong>1</strong></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3,302.0</td>
+<td style="text-align: right;">73,390</td>
+<td style="text-align: right;">1,783,833</td>
+<td style="text-align: right;">$0.0807</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1,467.0</td>
+<td style="text-align: right;">523</td>
+<td style="text-align: right;">498</td>
+<td style="text-align: right;">498</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3,141.4</td>
+<td style="text-align: right;">64,211</td>
+<td style="text-align: right;">1,707,169</td>
+<td style="text-align: right;">$0.0740</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_lean_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1,070.5</td>
+<td style="text-align: right;">469</td>
+<td style="text-align: right;">445</td>
+<td style="text-align: right;">445</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4,833.6</td>
+<td style="text-align: right;">68,985</td>
+<td style="text-align: right;">2,335,958</td>
+<td style="text-align: right;">$0.0924</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">21.7</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">909.8</td>
+<td style="text-align: right;">1,684</td>
+<td style="text-align: right;">12,601</td>
+<td style="text-align: right;">$0.0020</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">15.8</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">859.3</td>
+<td style="text-align: right;">355</td>
+<td style="text-align: right;">11,526</td>
+<td style="text-align: right;">$0.0011</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_dev</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">17.3</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">894.5</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: right;">12,928</td>
+<td style="text-align: right;">$0.0012</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>raw</code></td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">361.2</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2,047.6</td>
+<td style="text-align: right;">50,231</td>
+<td style="text-align: right;">316,419</td>
+<td style="text-align: right;">$0.0396</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code></td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">196.5</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,653.4</td>
+<td style="text-align: right;">12,067</td>
+<td style="text-align: right;">207,171</td>
+<td style="text-align: right;">$0.0161</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rl_code_challenge</code></td>
+<td style="text-align: left;"><code>warm_lsp</code></td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">225.4</td>
+<td style="text-align: right;">146</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,825.7</td>
+<td style="text-align: right;">13,343</td>
+<td style="text-align: right;">279,891</td>
+<td style="text-align: right;">$0.0181</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="appendix-c" class="level2">
+<h2>Appendix C: Statistical methods and exact tests</h2>
+<p>Every paired comparison in <a href="/research/drafts/lsp-for-small-models/data/comparisons.csv"><code>data/comparisons.csv</code></a> and <a href="/research/drafts/lsp-for-small-models/data/statistical_tests.csv"><code>data/statistical_tests.csv</code></a> is computed by <a href="/research/drafts/lsp-for-small-models/check_data.py"><code>check_data.py</code></a> using two complementary procedures:</p>
+<ul>
+<li><strong>Family-cluster bootstrap (95% percentile CI):</strong> Resamples <span class="math inline">\(k\)</span> task families with replacement for <code>10,000</code> draws (<code>random.Random(8817)</code>), preserving paired tasks within each family (three languages per migration in <code>code_challenge</code>, <span class="math inline">\(k = 12\)</span>; <code>routes:dev</code> (4), <code>transfers:dev</code> (4), and three <code>topology</code> tasks in <code>lean_dev</code>, <span class="math inline">\(k = 5\)</span>; one task per family in <code>lean_challenge</code> and <code>pi_lean_12</code>). On <code>code_dev</code>, <span class="math inline">\(k = 2\)</span> yields only three discrete bootstrap values, so its interval is not a calibrated 95% confidence interval.</li>
+<li><strong>Exact two-sided paired tests:</strong> Reports the exact two-sided McNemar <span class="math inline">\(p\)</span>-value on discordant pass/fail pairs (<code>after_only</code>, <code>before_only</code>) and the exact two-sided binomial sign-test <span class="math inline">\(p\)</span>-value on per-task wall-time direction (<code>faster / slower</code> task counts). Both exact tests treat individual tasks as exchangeable rather than clustered and are reported unadjusted across contrasts.</li>
+</ul>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Group</th>
+<th style="text-align: left;">Contrast</th>
+<th style="text-align: right;"><span class="math inline">\(n\)</span> (<span class="math inline">\(k\)</span>)</th>
+<th style="text-align: right;">Pass Δ (pp) [95% CI]</th>
+<th style="text-align: right;">McNemar <span class="math inline">\(p\)</span></th>
+<th style="text-align: right;">Wall saved (%) [95% CI]</th>
+<th style="text-align: right;">Faster/slower (sign <span class="math inline">\(p\)</span>)</th>
+<th style="text-align: right;">Output saved (%) [95% CI]</th>
+<th style="text-align: right;">Total saved (%) [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>lean_challenge_12</code></td>
+<td style="text-align: left;"><code>native_pi</code> → <code>pi_lsp</code></td>
+<td style="text-align: right;">12 (12)</td>
+<td style="text-align: right;">+16.7 [0.0, +41.7]</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">−63.7 [−139.7, −16.8]</td>
+<td style="text-align: right;">4/8 (0.3877)</td>
+<td style="text-align: right;">−13.2 [−63.6, +22.7]</td>
+<td style="text-align: right;">−35.8 [−144.9, +15.7]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lean_dev</code></td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">11 (5)</td>
+<td style="text-align: right;">+9.1 [0.0, +21.4]</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">+37.5 [−29.8, +53.7]</td>
+<td style="text-align: right;">10/1 (0.0117)</td>
+<td style="text-align: right;">+50.3 [+29.0, +55.5]</td>
+<td style="text-align: right;">+65.3 [+13.1, +77.0]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lean_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">11 (5)</td>
+<td style="text-align: right;">0.0 [0.0, 0.0]</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">+29.2 [+6.0, +38.9]</td>
+<td style="text-align: right;">10/1 (0.0117)</td>
+<td style="text-align: right;">+8.7 [−28.0, +51.7]</td>
+<td style="text-align: right;">−3.8 [−41.4, +32.9]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lean_challenge</code></td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">37 (37)</td>
+<td style="text-align: right;">+2.7 [0.0, +8.1]</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">+22.8 [+9.2, +33.9]</td>
+<td style="text-align: right;">25/12 (0.0470)</td>
+<td style="text-align: right;">+6.0 [−18.8, +26.1]</td>
+<td style="text-align: right;">−31.0 [−72.0, +1.2]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lean_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">37 (37)</td>
+<td style="text-align: right;">+5.4 [0.0, +13.5]</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">+27.0 [+15.4, +36.6]</td>
+<td style="text-align: right;">27/10 (0.0076)</td>
+<td style="text-align: right;">−7.4 [−36.2, +16.1]</td>
+<td style="text-align: right;">−36.8 [−77.6, −5.3]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lean_all</code></td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">48 (42)</td>
+<td style="text-align: right;">+4.2 [0.0, +9.8]</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">+23.7 [+10.7, +34.3]</td>
+<td style="text-align: right;">35/13 (0.0021)</td>
+<td style="text-align: right;">+7.9 [−16.2, +27.5]</td>
+<td style="text-align: right;">−25.5 [−65.1, +5.3]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lean_all</code></td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">48 (42)</td>
+<td style="text-align: right;">+4.2 [0.0, +11.1]</td>
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">+27.1 [+16.1, +36.3]</td>
+<td style="text-align: right;">37/11 (0.0002)</td>
+<td style="text-align: right;">−7.0 [−35.2, +16.6]</td>
+<td style="text-align: right;">−36.2 [−76.8, −3.9]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_dev</code></td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">6 (2)</td>
+<td style="text-align: right;">0.0 [0.0, 0.0]</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">+20.3 [−19.4, +42.2]</td>
+<td style="text-align: right;">3/3 (1.0000)</td>
+<td style="text-align: right;">+76.0 [−20.3, +88.0]</td>
+<td style="text-align: right;">−2.6 [−58.8, +20.3]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_dev</code></td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">6 (2)</td>
+<td style="text-align: right;">0.0 [0.0, 0.0]</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">−9.5 [−13.4, −5.4]</td>
+<td style="text-align: right;">0/6 (0.0312)</td>
+<td style="text-align: right;">−14.1 [−22.3, −5.3]</td>
+<td style="text-align: right;">−12.2 [−24.1, −4.0]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge</code></td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">36 (12)</td>
+<td style="text-align: right;">+13.9 [−5.6, +33.3]</td>
+<td style="text-align: right;">0.2668</td>
+<td style="text-align: right;">+37.6 [+19.9, +52.6]</td>
+<td style="text-align: right;">32/4 (&lt;0.0001)</td>
+<td style="text-align: right;">+73.4 [+60.1, +85.0]</td>
+<td style="text-align: right;">+11.5 [−13.9, +32.6]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge</code></td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">36 (12)</td>
+<td style="text-align: right;">−8.3 [−22.2, +5.6]</td>
+<td style="text-align: right;">0.3750</td>
+<td style="text-align: right;">−14.7 [−49.5, +12.5]</td>
+<td style="text-align: right;">19/17 (0.8679)</td>
+<td style="text-align: right;">−10.6 [−61.1, +31.3]</td>
+<td style="text-align: right;">−35.1 [−75.9, −2.3]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge_python</code></td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">12 (12)</td>
+<td style="text-align: right;">+50.0 [+25.0, +75.0]</td>
+<td style="text-align: right;">0.0312</td>
+<td style="text-align: right;">+41.6 [+15.5, +60.9]</td>
+<td style="text-align: right;">11/1 (0.0063)</td>
+<td style="text-align: right;">+85.8 [+80.8, +90.4]</td>
+<td style="text-align: right;">+5.9 [−42.4, +44.8]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge_python</code></td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">12 (12)</td>
+<td style="text-align: right;">0.0 [0.0, 0.0]</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">−7.6 [−88.5, +39.3]</td>
+<td style="text-align: right;">7/5 (0.7744)</td>
+<td style="text-align: right;">+47.0 [−72.4, +77.9]</td>
+<td style="text-align: right;">−51.5 [−147.4, +17.9]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge_typescript</code></td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">12 (12)</td>
+<td style="text-align: right;">+16.7 [−16.7, +50.0]</td>
+<td style="text-align: right;">0.6250</td>
+<td style="text-align: right;">+24.2 [−12.0, +51.5]</td>
+<td style="text-align: right;">10/2 (0.0386)</td>
+<td style="text-align: right;">+63.0 [+34.6, +84.1]</td>
+<td style="text-align: right;">+12.5 [−38.3, +46.0]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge_typescript</code></td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">12 (12)</td>
+<td style="text-align: right;">−8.3 [−25.0, 0.0]</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">−19.9 [−68.1, +17.2]</td>
+<td style="text-align: right;">5/7 (0.7744)</td>
+<td style="text-align: right;">−40.9 [−188.9, +42.1]</td>
+<td style="text-align: right;">−10.5 [−58.6, +18.4]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge_rust</code></td>
+<td style="text-align: left;"><code>raw</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">12 (12)</td>
+<td style="text-align: right;">−25.0 [−50.0, 0.0]</td>
+<td style="text-align: right;">0.2500</td>
+<td style="text-align: right;">+47.5 [+27.3, +63.5]</td>
+<td style="text-align: right;">11/1 (0.0063)</td>
+<td style="text-align: right;">+72.0 [+51.9, +89.5]</td>
+<td style="text-align: right;">+15.8 [−36.9, +47.5]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>code_challenge_rust</code></td>
+<td style="text-align: left;"><code>cold_harness</code> → <code>warm_lsp</code></td>
+<td style="text-align: right;">12 (12)</td>
+<td style="text-align: right;">−16.7 [−50.0, +16.7]</td>
+<td style="text-align: right;">0.6250</td>
+<td style="text-align: right;">−15.2 [−54.6, +18.1]</td>
+<td style="text-align: right;">7/5 (0.7744)</td>
+<td style="text-align: right;">−43.8 [−242.7, +52.7]</td>
+<td style="text-align: right;">−50.3 [−123.4, +1.9]</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="appendix-d" class="level2">
+<h2>Appendix D: Runtime configuration and reproducibility manifest</h2>
+<p>Recorded runtime parameters from <a href="/research/drafts/lsp-for-small-models/data/runtime.json"><code>data/runtime.json</code></a>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Field</th>
+<th style="text-align: left;">Recorded value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Model &amp; reasoning</td>
+<td style="text-align: left;"><code>gpt-6-luna</code> (<code>provider = openai</code>, <code>thinking = low</code>, <code>no_guardian = true</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Budgets (<code>pi_lean_12</code>)</td>
+<td style="text-align: left;"><code>max_calls = 40</code>, <code>max_output = 12,000</code>, <code>timeout = 900 s</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Budgets (<code>rl_gym</code>)</td>
+<td style="text-align: left;"><code>max_calls = 40</code>, <code>max_output = 12,000</code>, <code>timeout = 900 s</code>, <code>attempts = 16</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Seeds</td>
+<td style="text-align: left;"><code>pi_lean_12 = 123040</code>, <code>rl_gym = 610</code>; bootstrap <code>SEED = 8817</code> (<code>10,000</code> draws)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lean toolchain</td>
+<td style="text-align: left;"><code>Lean (version 4.37.0-rc1, aarch64-unknown-linux-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Other toolchains</td>
+<td style="text-align: left;"><code>Python 3.12.3</code>, <code>Node v24.19.0</code>, <code>tsc 5.9.3</code>, <code>rustc 1.100.0 (0ef1bc386 2026-11-09)</code>, <code>bubblewrap 0.9.0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Checker backends</td>
+<td style="text-align: left;">Lean: <code>lean --server</code> + normalized index (195,812 imported decls); Python: <code>ty server</code>; TS: <code>tsserver</code>; Rust: <code>rustc --edition=2021 --crate-type=lib --emit=metadata</code></td>
+</tr>
+</tbody>
+</table>
+<p>Current reproducibility status for this draft archive (details in <a href="/research/drafts/lsp-for-small-models/DATA.md"><code>DATA.md</code></a>):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Artifact category</th>
+<th style="text-align: left;">Status</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Aggregate CSVs, verification, and figure scripts</td>
+<td style="text-align: left;"><strong>Published</strong></td>
+<td style="text-align: left;"><code>check_data.py</code> verifies all raw invariants and reproduces all 5 derived CSVs byte-for-byte; <code>make_figures.py</code> renders all 3 figures</td>
+</tr>
+<tr>
+<td style="text-align: left;">Harness, LSP wrapper, and grader source code</td>
+<td style="text-align: left;"><strong>Not yet published</strong></td>
+<td style="text-align: left;">Needs pinned commit SHAs or archives for the Pi LSP extension, Mathlib index/<code>Did you mean</code> matcher, RL gym (<code>raw</code>/<code>cold_harness</code>/<code>warm_lsp</code>/<code>rewrite</code>/<code>type_at</code>), graders, and log exporter</td>
+</tr>
+<tr>
+<td style="text-align: left;">Task definitions and upstream commit pins</td>
+<td style="text-align: left;"><strong>Not yet published</strong></td>
+<td style="text-align: left;">Needs pinned <em>Topology by Example</em> and Mathlib commit SHAs, the 11 <code>dev</code> Lean tasks, selection criteria for the 12 Pi theorems, and the 42 code tasks with tests</td>
+</tr>
+<tr>
+<td style="text-align: left;">Prompts, tool schemas, and sampling/pricing metadata</td>
+<td style="text-align: left;"><strong>Not yet published</strong></td>
+<td style="text-align: left;">Needs exact prompts (including Pi <code>guided</code>), tool JSON schemas, definitions of <code>no_guardian</code> and seeds, model snapshot/date, sampling parameters, and pricing table</td>
+</tr>
+<tr>
+<td style="text-align: left;">Software versions and host execution setup</td>
+<td style="text-align: left;"><strong>Partial</strong></td>
+<td style="text-align: left;">Missing <code>Pi</code> version, <code>ty</code> version, host CPU/RAM specs, concurrency level, and arm execution order</td>
+</tr>
+<tr>
+<td style="text-align: left;">Raw transcripts / per-call logs</td>
+<td style="text-align: left;"><strong>Not yet published</strong></td>
+<td style="text-align: left;">Needed to audit the 1-call gap (<code>502</code> vs <code>501</code>) in <code>rl_lean_challenge</code> <code>raw</code> and inspect individual recoveries or failures</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="references" class="level2">
+<h2>References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
 <div id="ref-yang2024swe" class="csl-entry" role="listitem">
 Yang, John, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir Press. 2024. <span>“<span class="nocase">SWE-agent</span>: Agent-Computer Interfaces Enable Automated Software Engineering.”</span> arXiv. <a href="https://doi.org/10.48550/arXiv.2405.15793">https://doi.org/10.48550/arXiv.2405.15793</a>.
