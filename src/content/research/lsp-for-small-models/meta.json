@@ -7,7 +7,7 @@
   "authors": [
     "Lucas Wiman"
   ],
-  "abstract": "We evaluate adding persistent language servers (and metadata-only Rust compilation) for GPT-6 Luna (low reasoning) across 294 runs in two harnesses: an interactive coding workspace (Pi, 12 Lean 4 challenge theorems, 24 sessions) and an isolated Bubblewrap RL gym (48 Lean 4 theorems and 42 single-file Python, TypeScript, and Rust tasks across 3 arms, 270 episodes). In Lean 4, a persistent lean --server paired with partial-proof check and normalized Did-you-mean lookup cut RL wall-clock time by 27.1% against the cold-subprocess harness (95% CI [16.1%, 36.3%]) and 23.7% against the raw baseline (95% CI [10.7%, 34.3%]), cutting median prove latency by 7.1x-7.2x (1,609-1,619 ms to 226 ms). Pass rates rose by two tasks with zero regressions in every Lean contrast (4/12 to 6/12 in Pi; 17/48 to 19/48 against each RL baseline), though every pass-rate interval includes zero (McNemar exact p >= 0.50), warm_lsp solved no RL theorem outside the union of the two baselines, and Pi wall-clock time rose 63.7%. On single-file Python, TypeScript, and Rust migrations, adding ty server, tsserver, or rustc --emit=metadata alongside structural rewrite did not improve matched accuracy (35/36 vs 32/36, +1/-4) or speed (wall time +14.7%), static diagnostics fired 0 times, and hover lookup (type_at, exposed for Python and TypeScript) was called 0/73 times on challenge (0/6 on dev).",
+  "abstract": "We evaluate adding persistent language servers (and metadata-only Rust compilation) zero-shot on GPT-6 Luna (low reasoning) across 294 runs in two harnesses: an interactive coding workspace (Pi, 12 Lean 4 challenge theorems, 24 sessions) and an isolated Bubblewrap RL rollout harness (48 Lean 4 theorems and 42 single-file Python, TypeScript, and Rust editing tasks across 3 arms, 270 episodes). In Lean 4, a persistent lean --server paired with partial-proof check and normalized Did-you-mean lookup cut RL wall-clock time by 27.1% against the cold-subprocess harness (95% CI [16.1%, 36.3%]) and 23.7% against the raw baseline (95% CI [10.7%, 34.3%]), cutting median prove latency by 7.1x-7.2x (1,609-1,619 ms to 226 ms). Pass rates rose by two tasks with zero regressions in every Lean contrast (4/12 to 6/12 in Pi; 17/48 to 19/48 against each RL baseline), though every pass-rate interval includes zero (McNemar exact p >= 0.50), warm_lsp solved no RL theorem outside the union of the two baselines, Pi tested a solvable-skewed subset (7/12 vs 1/25 RL-solvable), and Pi wall-clock time rose 63.7%. On single-file Python, TypeScript, and Rust API migrations, adding ty server, tsserver, or rustc --emit=metadata alongside structural rewrite did not improve matched accuracy (35/36 vs 32/36, +1/-4) or speed (wall time +14.7%), static diagnostics fired 0 times, and hover lookup (type_at, exposed for Python and TypeScript) was called 0/73 times on challenge (0/6 on dev).",
   "description": "Evaluation of warm language servers for GPT-6 Luna (low reasoning) across Lean 4 theorem proving and single-file Python, TypeScript, and Rust editing tasks.",
   "tags": [
     "coding-agents",
@@ -25,7 +25,7 @@
     {
       "path": "lsp-for-small-models.zip",
       "label": "Complete bundle: data, scripts, figures, source, and SHA256SUMS (ZIP)",
-      "bytes": 188533
+      "bytes": 191317
     },
     {
       "path": "DATA.md",
@@ -117,5 +117,5 @@
       "url": "https://pi.dev/"
     }
   ],
-  "built_from": "35a1363f76fa70e40b56a8ffbf745bf0c8fb70dc"
+  "built_from": "73882007e3e9eae8ee7f495a7faf5e695c9d2f34"
 }
