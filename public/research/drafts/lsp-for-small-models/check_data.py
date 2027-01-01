@@ -15,6 +15,13 @@ DATA = Path(__file__).resolve().parent / "data"
 DRAWS = 10_000
 SEED = 8817
 
+# Exact per-token USD rates recovered from all 294 rows (max residual < 1e-6):
+# $0.10/1M uncached input, $0.01/1M cache read, $0.125/1M cache write, $0.50/1M output.
+RATE_IN = 0.10e-6
+RATE_CACHE_READ = 0.01e-6
+RATE_CACHE_WRITE = 0.125e-6
+RATE_OUT = 0.50e-6
+
 
 def read_csv(name: str) -> list[dict[str, str]]:
     with (DATA / f"{name}.csv").open(newline="") as f:
@@ -23,6 +30,28 @@ def read_csv(name: str) -> list[dict[str, str]]:
 
 def pct_saved(before: float, after: float) -> float | None:
     return round(100.0 * (before - after) / before, 2) if before else None
+
+
+def pct_change(before: float, after: float) -> float | None:
+    return round(100.0 * (after - before) / before, 2) if before else None
+
+
+def model_usd(row: dict[str, str]) -> float:
+    return (
+        int(row["input_tokens"]) * RATE_IN
+        + int(row["cache_read_tokens"]) * RATE_CACHE_READ
+        + int(row["cache_write_tokens"]) * RATE_CACHE_WRITE
+        + int(row["output_tokens"]) * RATE_OUT
+    )
+
+
+def warm_prefix_usd(row: dict[str, str]) -> float:
+    """Rebill uncached input_tokens at the cache_read rate ($0.01/1M) to remove turn-1 cache-warming bias."""
+    return (
+        (int(row["input_tokens"]) + int(row["cache_read_tokens"])) * RATE_CACHE_READ
+        + int(row["cache_write_tokens"]) * RATE_CACHE_WRITE
+        + int(row["output_tokens"]) * RATE_OUT
+    )
 
 
 def exact_sign_p(pos: int, neg: int) -> float:
@@ -36,7 +65,7 @@ def exact_sign_p(pos: int, neg: int) -> float:
 
 
 def bootstrap_ci(clusters: list[tuple[int, int, float, float, int, int, int, int]]) -> dict[str, float | None]:
-    """Cluster-bootstrap 95% CIs over family clusters (preserving paired tasks within families)."""
+    """Cluster-bootstrap 95% CIs over family clusters (preserving comparisons.csv RNG stream exactly)."""
     rng = random.Random(SEED)
     gains, wall_saved, out_saved, tot_saved = [], [], [], []
     k = len(clusters)
@@ -77,6 +106,38 @@ def bootstrap_ci(clusters: list[tuple[int, int, float, float, int, int, int, int
     }
 
 
+def bootstrap_cost_ci(cost_clusters: list[tuple[float, float, float, float]]) -> dict[str, float | None]:
+    """Cluster-bootstrap 95% CIs for actual and cache-normalized API cost change (%)."""
+    rng = random.Random(SEED)
+    usd_chg, norm_chg = [], []
+    k = len(cost_clusters)
+    for _ in range(DRAWS):
+        bu = au = bnu = anu = 0.0
+        for cbu, cau, cbnu, canu in rng.choices(cost_clusters, k=k):
+            bu += cbu
+            au += cau
+            bnu += cbnu
+            anu += canu
+        if bu > 0:
+            usd_chg.append(pct_change(bu, au))
+        if bnu > 0:
+            norm_chg.append(pct_change(bnu, anu))
+
+    def bounds(prefix: str, vals: list[float | None]) -> dict[str, float | None]:
+        xs = sorted(v for v in vals if v is not None)
+        if not xs:
+            return {f"{prefix}_lo": None, f"{prefix}_hi": None}
+        return {
+            f"{prefix}_lo": xs[int(0.025 * (len(xs) - 1))],
+            f"{prefix}_hi": xs[int(0.975 * (len(xs) - 1))],
+        }
+
+    return {
+        **bounds("usd_change_pct", usd_chg),
+        **bounds("norm_usd_change_pct", norm_chg),
+    }
+
+
 def compare_pairs(study: str, group: str, before_arm: str, after_arm: str, pairs: list[tuple[str, dict, dict]]) -> tuple[dict, dict]:
     assert pairs, (study, group, before_arm, after_arm)
     by_family: dict[str, list[tuple[dict, dict]]] = defaultdict(list)
@@ -84,6 +145,7 @@ def compare_pairs(study: str, group: str, before_arm: str, after_arm: str, pairs
         by_family[fam].append((b, a))
 
     clusters = []
+    cost_clusters = []
     for fam in sorted(by_family):
         items = by_family[fam]
         clusters.append((
@@ -95,6 +157,12 @@ def compare_pairs(study: str, group: str, before_arm: str, after_arm: str, pairs
             sum(int(a["output_tokens"]) for _, a in items),
             sum(int(b["total_tokens"]) for b, _ in items),
             sum(int(a["total_tokens"]) for _, a in items),
+        ))
+        cost_clusters.append((
+            sum(float(b["usd"]) for b, _ in items),
+            sum(float(a["usd"]) for _, a in items),
+            sum(warm_prefix_usd(b) for b, _ in items),
+            sum(warm_prefix_usd(a) for _, a in items),
         ))
 
     n = len(pairs)
@@ -111,9 +179,14 @@ def compare_pairs(study: str, group: str, before_arm: str, after_arm: str, pairs
     a_out = sum(int(a["output_tokens"]) for _, _, a in pairs)
     b_tot = sum(int(b["total_tokens"]) for _, b, _ in pairs)
     a_tot = sum(int(a["total_tokens"]) for _, _, a in pairs)
-    b_usd = round(sum(float(b["usd"]) for _, b, _ in pairs), 4)
-    a_usd = round(sum(float(a["usd"]) for _, _, a in pairs), 4)
+    b_usd_raw = sum(float(b["usd"]) for _, b, _ in pairs)
+    a_usd_raw = sum(float(a["usd"]) for _, _, a in pairs)
+    b_nusd_raw = sum(warm_prefix_usd(b) for _, b, _ in pairs)
+    a_nusd_raw = sum(warm_prefix_usd(a) for _, _, a in pairs)
+    b_usd = round(b_usd_raw, 4)
+    a_usd = round(a_usd_raw, 4)
     ci = bootstrap_ci(clusters)
+    cost_ci = bootstrap_cost_ci(cost_clusters)
 
     wall_faster = sum(float(a["seconds"]) < float(b["seconds"]) for _, b, a in pairs)
     wall_slower = sum(float(a["seconds"]) > float(b["seconds"]) for _, b, a in pairs)
@@ -162,18 +235,28 @@ def compare_pairs(study: str, group: str, before_arm: str, after_arm: str, pairs
         "gain_pp_lo": ci["gain_pp_lo"],
         "gain_pp_hi": ci["gain_pp_hi"],
         "mcnemar_exact_p": exact_sign_p(a_only, b_only),
-        "wall_saved_pct": comp_row["wall_saved_pct"],
-        "wall_saved_pct_lo": ci["wall_saved_pct_lo"],
-        "wall_saved_pct_hi": ci["wall_saved_pct_hi"],
-        "wall_faster_count": wall_faster,
-        "wall_slower_count": wall_slower,
-        "wall_sign_exact_p": exact_sign_p(wall_faster, wall_slower),
+        "before_usd": b_usd,
+        "after_usd": a_usd,
+        "usd_change_pct": pct_change(b_usd_raw, a_usd_raw),
+        "usd_change_pct_lo": cost_ci["usd_change_pct_lo"],
+        "usd_change_pct_hi": cost_ci["usd_change_pct_hi"],
+        "before_norm_usd": round(b_nusd_raw, 4),
+        "after_norm_usd": round(a_nusd_raw, 4),
+        "norm_usd_change_pct": pct_change(b_nusd_raw, a_nusd_raw),
+        "norm_usd_change_pct_lo": cost_ci["norm_usd_change_pct_lo"],
+        "norm_usd_change_pct_hi": cost_ci["norm_usd_change_pct_hi"],
         "output_saved_pct": comp_row["output_saved_pct"],
         "output_saved_pct_lo": ci["output_saved_pct_lo"],
         "output_saved_pct_hi": ci["output_saved_pct_hi"],
         "total_saved_pct": comp_row["total_saved_pct"],
         "total_saved_pct_lo": ci["total_saved_pct_lo"],
         "total_saved_pct_hi": ci["total_saved_pct_hi"],
+        "wall_saved_pct": comp_row["wall_saved_pct"],
+        "wall_saved_pct_lo": ci["wall_saved_pct_lo"],
+        "wall_saved_pct_hi": ci["wall_saved_pct_hi"],
+        "wall_faster_count": wall_faster,
+        "wall_slower_count": wall_slower,
+        "wall_sign_exact_p": exact_sign_p(wall_faster, wall_slower),
     }
     return comp_row, stat_row
 
@@ -196,13 +279,14 @@ def validate_and_derive() -> dict[str, list[dict]]:
     assert runtime["counts"]["pi_lean_12_sessions"] == len(pi) == 24
     assert runtime["counts"]["rl_gym_episodes"] == len(rl) == 270
 
-    # Check Pi row invariants
+    # Check Pi row invariants & exact pricing identity
     pi_by_task: dict[str, dict[str, dict]] = defaultdict(dict)
     for row in pi:
         assert row["status"] == "ok", row
         tot = sum(int(row[k]) for k in ("input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens"))
         assert tot == int(row["total_tokens"]), row
         assert 0 <= int(row["reasoning_tokens"]) <= int(row["output_tokens"]), row
+        assert abs(model_usd(row) - float(row["usd"])) < 1e-6, row
         assert int(row["errors"]) <= int(row["calls"])
         assert int(row["bash_errors"]) <= int(row["bash_calls"])
         assert int(row["lsp_errors"]) <= int(row["lsp_calls"])
@@ -212,13 +296,14 @@ def validate_and_derive() -> dict[str, list[dict]]:
     assert len(pi_by_task) == 12
     assert all(set(v) == {"native_pi", "pi_lsp"} for v in pi_by_task.values())
 
-    # Check RL row invariants
+    # Check RL row invariants & exact pricing identity
     rl_by_key: dict[tuple[str, str, str, str, str], dict[str, dict]] = defaultdict(dict)
     for row in rl:
         assert row["status"] == "ok", row
         tot = sum(int(row[k]) for k in ("input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens"))
         assert tot == int(row["total_tokens"]), row
         assert 0 <= int(row["reasoning_tokens"]) <= int(row["output_tokens"]), row
+        assert abs(model_usd(row) - float(row["usd"])) < 1e-6, row
         assert int(row["errors"]) <= int(row["calls"])
         if row["language"] == "rust":
             assert int(row["type_at_calls"]) == 0, row
@@ -228,6 +313,16 @@ def validate_and_derive() -> dict[str, list[dict]]:
     assert all(set(v) == {"raw", "cold_harness", "warm_lsp"} for v in rl_by_key.values())
     rl_lean_challenge_tasks = {k[4] for k in rl_by_key if k[0] == "lean" and k[1] == "challenge"}
     assert set(pi_by_task) <= rl_lean_challenge_tasks
+
+    # Verify every discordant Lean baseline failure (where the LSP arm passed) ended via voluntary early stop (turns == calls + 1)
+    for arms in pi_by_task.values():
+        if int(arms["pi_lsp"]["verified"]) == 1 and int(arms["native_pi"]["verified"]) == 0:
+            assert int(arms["native_pi"]["turns"]) == int(arms["native_pi"]["calls"]) + 1
+    for k, arms in rl_by_key.items():
+        if k[0] == "lean" and int(arms["warm_lsp"]["verified"]) == 1:
+            for base in ("raw", "cold_harness"):
+                if int(arms[base]["verified"]) == 0:
+                    assert int(arms[base]["turns"]) == int(arms[base]["calls"]) + 1
 
     # Reconcile tool_latencies call and error totals against episode tables
     lat_calls: dict[tuple[str, str], int] = defaultdict(int)
@@ -249,18 +344,24 @@ def validate_and_derive() -> dict[str, list[dict]]:
         ep_errors = sum(int(r["errors"]) for r in sub)
         l_calls = lat_calls[(study, arm)]
         l_errors = lat_errors[(study, arm)]
-        all_in = sum(
-            int(r["input_tokens"]) + int(r["cache_read_tokens"]) + int(r["cache_write_tokens"])
-            for r in sub
-        )
+        in_uncached = sum(int(r["input_tokens"]) for r in sub)
+        cr_tok = sum(int(r["cache_read_tokens"]) for r in sub)
+        cw_tok = sum(int(r["cache_write_tokens"]) for r in sub)
+        all_in = in_uncached + cr_tok + cw_tok
         out_tok = sum(int(r["output_tokens"]) for r in sub)
         tot_tok = sum(int(r["total_tokens"]) for r in sub)
+        hard_fail = sum(int(r["verified"]) == 0 and int(r["turns"]) == int(r["calls"]) for r in sub)
+        vol_fail = sum(int(r["verified"]) == 0 and int(r["turns"]) == int(r["calls"]) + 1 for r in sub)
         reconciliation.append({
             "study": study,
             "arm": arm,
             "episodes": len(sub),
             "ok_episodes": sum(r["status"] == "ok" for r in sub),
             "passed": sum(int(r["verified"]) for r in sub),
+            "hard_stop_failures": hard_fail,
+            "voluntary_stop_failures": vol_fail,
+            "zero_reasoning_episodes": sum(int(r["reasoning_tokens"]) == 0 for r in sub),
+            "uncached_turn1_episodes": sum(int(r["input_tokens"]) >= 500 for r in sub),
             "wall_s_sum": round(sum(float(r["seconds"]) for r in sub), 1),
             "wall_s_median": round(statistics.median(float(r["seconds"]) for r in sub), 1),
             "turns": turns,
@@ -269,11 +370,15 @@ def validate_and_derive() -> dict[str, list[dict]]:
             "call_gap": ep_calls - l_calls,
             "episode_errors": ep_errors,
             "latency_errors": l_errors,
+            "uncached_input": in_uncached,
+            "cache_read": cr_tok,
+            "cache_write": cw_tok,
             "input_tokens_all": all_in,
             "input_per_turn": round(all_in / turns, 1),
             "output_tokens": out_tok,
             "total_tokens": tot_tok,
             "usd": round(sum(float(r["usd"]) for r in sub), 4),
+            "warm_prefix_usd": round(sum(warm_prefix_usd(r) for r in sub), 4),
         })
 
     for arm in ("native_pi", "pi_lsp"):
@@ -348,6 +453,14 @@ def validate_and_derive() -> dict[str, list[dict]]:
             comparisons.append(c_row)
             stat_tests.append(s_row)
 
+    # Also add pure structural-rewrite contrast (raw -> cold_harness) on code_challenge to statistical_tests.csv
+    code_chal_sel = [(k, arms) for k, arms in sorted(rl_by_key.items()) if k[0] == "code" and k[1] == "challenge"]
+    _, rewrite_stat = compare_pairs(
+        "rl_gym", "code_challenge", "raw", "cold_harness",
+        [(f"{arms['raw']['suite']}:{arms['raw']['family']}", arms["raw"], arms["cold_harness"]) for _, arms in code_chal_sel],
+    )
+    stat_tests.append(rewrite_stat)
+
     # Derive per-theorem Lean matrix (48 rows)
     lean_matrix: list[dict] = []
     for k, arms in sorted(rl_by_key.items(), key=lambda kv: (kv[0][1] != "dev", kv[0][3], kv[0][4])):
@@ -365,9 +478,12 @@ def validate_and_derive() -> dict[str, list[dict]]:
             "rl_raw_pass": int(r_raw["verified"]),
             "rl_cold_pass": int(r_cold["verified"]),
             "rl_warm_pass": int(r_warm["verified"]),
-            "rl_raw_s": round(float(r_raw["seconds"]), 1),
-            "rl_cold_s": round(float(r_cold["seconds"]), 1),
-            "rl_warm_s": round(float(r_warm["seconds"]), 1),
+            "rl_raw_total": int(r_raw["total_tokens"]),
+            "rl_cold_total": int(r_cold["total_tokens"]),
+            "rl_warm_total": int(r_warm["total_tokens"]),
+            "rl_raw_usd": round(float(r_raw["usd"]), 4),
+            "rl_cold_usd": round(float(r_cold["usd"]), 4),
+            "rl_warm_usd": round(float(r_warm["usd"]), 4),
             "rl_raw_calls": int(r_raw["calls"]),
             "rl_cold_calls": int(r_cold["calls"]),
             "rl_warm_calls": int(r_warm["calls"]),
@@ -378,14 +494,15 @@ def validate_and_derive() -> dict[str, list[dict]]:
             "rl_warm_hints": int(r_warm["hints"]),
             "pi_native_pass": int(p["native_pi"]["verified"]) if p else "",
             "pi_lsp_pass": int(p["pi_lsp"]["verified"]) if p else "",
-            "pi_native_s": round(float(p["native_pi"]["seconds"]), 1) if p else "",
-            "pi_lsp_s": round(float(p["pi_lsp"]["seconds"]), 1) if p else "",
+            "pi_native_total": int(p["native_pi"]["total_tokens"]) if p else "",
+            "pi_lsp_total": int(p["pi_lsp"]["total_tokens"]) if p else "",
+            "pi_native_usd": round(float(p["native_pi"]["usd"]), 4) if p else "",
+            "pi_lsp_usd": round(float(p["pi_lsp"]["usd"]), 4) if p else "",
             "pi_native_calls": int(p["native_pi"]["calls"]) if p else "",
             "pi_lsp_calls": int(p["pi_lsp"]["calls"]) if p else "",
             "pi_lsp_dym": int(p["pi_lsp"]["did_you_mean"]) if p else "",
         })
     assert len(lean_matrix) == 48
-    # Verify RL warm_lsp solved exactly the union of raw and cold_harness across all 48 theorems
     assert all(r["rl_warm_pass"] == max(r["rl_raw_pass"], r["rl_cold_pass"]) for r in lean_matrix)
 
     # Derive per-task code matrix (42 rows)
@@ -403,9 +520,6 @@ def validate_and_derive() -> dict[str, list[dict]]:
             "raw_pass": int(r_raw["verified"]),
             "cold_pass": int(r_cold["verified"]),
             "warm_pass": int(r_warm["verified"]),
-            "raw_s": round(float(r_raw["seconds"]), 1),
-            "cold_s": round(float(r_cold["seconds"]), 1),
-            "warm_s": round(float(r_warm["seconds"]), 1),
             "raw_calls": int(r_raw["calls"]),
             "cold_calls": int(r_cold["calls"]),
             "warm_calls": int(r_warm["calls"]),
@@ -415,6 +529,9 @@ def validate_and_derive() -> dict[str, list[dict]]:
             "raw_total": int(r_raw["total_tokens"]),
             "cold_total": int(r_cold["total_tokens"]),
             "warm_total": int(r_warm["total_tokens"]),
+            "raw_usd": round(float(r_raw["usd"]), 4),
+            "cold_usd": round(float(r_cold["usd"]), 4),
+            "warm_usd": round(float(r_warm["usd"]), 4),
             "warm_type_at": int(r_warm["type_at_calls"]),
             "warm_lsp_diag": int(r_warm["lsp_diag_hits"]),
         })
@@ -446,7 +563,8 @@ def main() -> None:
             assert target.read_text() == text, f"{fname} is stale; run python check_data.py --write"
     print(
         f"OK: verified 24 Pi sessions, 270 RL episodes, {len(tables['comparisons.csv'])} paired comparisons, "
-        f"{len(tables['reconciliation.csv'])} reconciliation rows, 48 Lean tasks, and 42 code tasks."
+        f"{len(tables['statistical_tests.csv'])} statistical tests, {len(tables['reconciliation.csv'])} reconciliation rows, "
+        "48 Lean tasks, and 42 code tasks."
     )
 
 

@@ -1,14 +1,14 @@
 {
   "slug": "lsp-for-small-models",
   "title": "How much does an LSP add for a small model?",
-  "subtitle": "Warm language servers for Lean 4 theorem proving and multi-language code editing",
+  "subtitle": "Completion rates, tokens, and cache-adjusted API cost in Lean 4 and multi-language code editing",
   "date": "2026-12-31",
   "updated": null,
   "authors": [
     "Lucas Wiman"
   ],
-  "abstract": "We evaluate adding persistent language servers (and metadata-only Rust compilation) zero-shot on GPT-6 Luna (low reasoning) across 294 runs in two harnesses: an interactive coding workspace (Pi, 12 Lean 4 challenge theorems, 24 sessions) and an isolated Bubblewrap RL rollout harness (48 Lean 4 theorems and 42 single-file Python, TypeScript, and Rust editing tasks across 3 arms, 270 episodes). In Lean 4, a persistent lean --server paired with partial-proof check and normalized Did-you-mean lookup cut RL wall-clock time by 27.1% against the cold-subprocess harness (95% CI [16.1%, 36.3%]) and 23.7% against the raw baseline (95% CI [10.7%, 34.3%]), cutting median prove latency by 7.1x-7.2x (1,609-1,619 ms to 226 ms). Pass rates rose by two tasks with zero regressions in every Lean contrast (4/12 to 6/12 in Pi; 17/48 to 19/48 against each RL baseline), though every pass-rate interval includes zero (McNemar exact p >= 0.50), warm_lsp solved no RL theorem outside the union of the two baselines, Pi tested a solvable-skewed subset (7/12 vs 1/25 RL-solvable), and Pi wall-clock time rose 63.7%. On single-file Python, TypeScript, and Rust API migrations, adding ty server, tsserver, or rustc --emit=metadata alongside structural rewrite did not improve matched accuracy (35/36 vs 32/36, +1/-4) or speed (wall time +14.7%), static diagnostics fired 0 times, and hover lookup (type_at, exposed for Python and TypeScript) was called 0/73 times on challenge (0/6 on dev).",
-  "description": "Evaluation of warm language servers for GPT-6 Luna (low reasoning) across Lean 4 theorem proving and single-file Python, TypeScript, and Rust editing tasks.",
+  "abstract": "Across 294 zero-shot runs of GPT-6 Luna (low reasoning) on 48 Lean 4 theorems and 42 single-file Python, TypeScript, and Rust tasks, warm LSP tools did not reliably improve completion rates and raised both tokens and cache-adjusted API cost. In Lean 4, pass rates rose by two tasks per contrast (4/12 to 6/12 in Pi; 17/48 to 19/48 vs each RL baseline; all p >= 0.50), with no RL solves beyond the baselines' union and every discordant baseline failure stopping early; total tokens rose 36% and API cost rose 19%-25% (24%-30% cache-normalized). On 36 code migrations, structural rewrite cut API cost 59% (27/36 to 35/36, p = 0.022), while adding static checkers and type_at fired zero diagnostics, 0/73 hover calls, fell to 32/36, and raised cost 12.5%.",
+  "description": "Evaluation of warm language servers for GPT-6 Luna (low reasoning) by task completion, tokens, and cache-adjusted API cost across Lean 4 and Python, TypeScript, and Rust.",
   "tags": [
     "coding-agents",
     "lsp",
@@ -25,12 +25,12 @@
     {
       "path": "lsp-for-small-models.zip",
       "label": "Complete bundle: data, scripts, figures, source, and SHA256SUMS (ZIP)",
-      "bytes": 191317
+      "bytes": 206439
     },
     {
       "path": "DATA.md",
       "label": "Data dictionary, verification rules, and reproducibility manifest (Markdown)",
-      "bytes": 6977
+      "bytes": 7585
     },
     {
       "path": "data/comparisons.csv",
@@ -39,23 +39,23 @@
     },
     {
       "path": "data/statistical_tests.csv",
-      "label": "Exact McNemar tests, paired wall-time sign tests, and bootstrap CIs across all 17 contrasts (CSV)",
-      "bytes": 2777
+      "label": "Exact McNemar tests, cache-adjusted and cache-normalized cost CIs across 18 contrasts (CSV)",
+      "bytes": 4263
     },
     {
       "path": "data/reconciliation.csv",
-      "label": "Per-study, per-arm call/error reconciliation, per-turn input tokens, and API cost (CSV)",
-      "bytes": 1462
+      "label": "Per-study, per-arm token tiers, stopping modes, reasoning counts, and API cost (CSV)",
+      "bytes": 2080
     },
     {
       "path": "data/lean_task_matrix.csv",
-      "label": "Per-theorem outcome, timing, and mechanism matrix across all 48 Lean 4 theorems (CSV)",
-      "bytes": 5683
+      "label": "Per-theorem outcome, token, cost, and mechanism matrix across all 48 Lean 4 theorems (CSV)",
+      "bytes": 7179
     },
     {
       "path": "data/code_task_matrix.csv",
-      "label": "Per-task outcome, timing, token, and checker matrix across all 42 code tasks (CSV)",
-      "bytes": 4076
+      "label": "Per-task outcome, token, cost, and checker matrix across all 42 code tasks (CSV)",
+      "bytes": 4437
     },
     {
       "path": "data/pi_lean_tasks.csv",
@@ -64,12 +64,12 @@
     },
     {
       "path": "data/rl_episodes.csv",
-      "label": "Raw per-episode records for all 270 isolated RL gym rollouts (CSV)",
+      "label": "Raw per-episode records for all 270 isolated RL rollout episodes (CSV)",
       "bytes": 36027
     },
     {
       "path": "data/tool_latencies.csv",
-      "label": "Per-tool call counts, error counts, and median/p90 latencies (CSV)",
+      "label": "Per-tool call counts, error counts, and median/p90 timings (CSV)",
       "bytes": 2348
     },
     {
@@ -79,13 +79,13 @@
     },
     {
       "path": "check_data.py",
-      "label": "Verification, reconciliation, and derived-table script (Python 3.12+, stdlib only)",
-      "bytes": 19769
+      "label": "Verification, pricing/reconciliation, and derived-table script (Python 3.12+, stdlib only)",
+      "bytes": 25345
     },
     {
       "path": "make_figures.py",
       "label": "Publication figure rendering script (Python)",
-      "bytes": 14402
+      "bytes": 14253
     },
     {
       "path": "make_bundle.py",
@@ -117,5 +117,5 @@
       "url": "https://pi.dev/"
     }
   ],
-  "built_from": "73882007e3e9eae8ee7f495a7faf5e695c9d2f34"
+  "built_from": "bd7c139081965b2911807eee740cb0eda34489f5"
 }
